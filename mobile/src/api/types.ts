@@ -102,7 +102,7 @@ export type Order = {
   listing: {
     id: string
     event_id: string
-    kind: string
+    kind: 'qr' | 'transfer'
     side_id: string | null
     tier: string | null
     note: string | null

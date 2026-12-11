@@ -36,6 +36,13 @@ export function getAuthToken() {
   return authToken
 }
 
+let onUnauthorized: (() => void) | null = null
+
+/** Called when an authenticated call gets 401 (expired or revoked session). */
+export function setOnUnauthorized(fn: (() => void) | null) {
+  onUnauthorized = fn
+}
+
 export async function apiFetch<T>(
   path: string,
   { method = 'GET', body, auth = false }: { method?: Method; body?: unknown; auth?: boolean } = {},
@@ -60,6 +67,7 @@ export async function apiFetch<T>(
   const data = json as ({ ok?: boolean } & Record<string, unknown>) | null
   if (!res.ok || !data || data.ok === false) {
     const err = (data ?? { ok: false, error: `http_${res.status}` }) as ApiErrorBody
+    if (auth && res.status === 401) onUnauthorized?.()
     throw new ApiError(res.status, String(err.error || `http_${res.status}`), err)
   }
   return data as T
@@ -77,6 +85,14 @@ export const api = {
   // CoinGecko-backed (server-side) value of 1 USDC in each supported currency.
   rates: () => apiFetch<UsdcRates>('/pay?rates=1'),
 
+  // Dry-run QR check (nothing saved): is this the right Luma check-in QR for that side event?
+  checkQr: (body: { event_id: string; side_id: string; qr?: string; qr_text?: string }) =>
+    apiFetch<{ verdict: string; reason: string; evt?: string }>('/listings?check=1', {
+      method: 'POST',
+      auth: true,
+      body,
+    }),
+
   listings: (event?: string) => apiFetch<{ listings: Listing[] }>(`/listings${event ? `?${qs({ event })}` : ''}`),
   myListings: () => apiFetch<{ listings: Listing[] }>('/listings?mine=1', { auth: true }),
 
@@ -84,7 +100,8 @@ export const api = {
   walletTokens: (address: string, need?: number) => apiFetch<WalletTokens>(`/pay?${qs({ tokens: 1, address, need })}`),
 
   orders: () => apiFetch<{ orders: Order[] }>('/orders', { auth: true }),
-  order: (id: string) => apiFetch<{ order: Order }>(`/orders?${qs({ id })}`, { auth: true }),
+  order: (id: string, withQr = false) =>
+    apiFetch<{ order: Order & { qr?: string } }>(`/orders?${qs({ id, qr: withQr ? 1 : undefined })}`, { auth: true }),
   createOrder: (listing_id: string, ticket_email?: string) =>
     apiFetch<CreatedOrder>('/orders', { method: 'POST', auth: true, body: { listing_id, ticket_email } }),
   submitOrder: (id: string, tx: string) =>

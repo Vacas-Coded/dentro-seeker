@@ -2,6 +2,7 @@ import '../global.css'
 
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
+import { useAlertsWatcher } from '@/features/alerts/use-alerts-watcher'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
@@ -15,6 +16,7 @@ export default function Layout() {
 
 function AppTabs() {
   const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
+  useAlertsWatcher()
 
   return (
     <Tabs
@@ -31,12 +33,30 @@ function AppTabs() {
       }}
     >
       <Tabs.Screen
+        name="market"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'storefront' : 'storefront-outline'} size={size} />
+          ),
+          title: 'Market',
+        }}
+      />
+      <Tabs.Screen
+        name="tickets"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'qr-code' : 'qr-code-outline'} size={size} />
+          ),
+          title: 'Tickets',
+        }}
+      />
+      <Tabs.Screen
         name="(wallet)"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'ticket' : 'ticket-outline'} size={size} />
+            <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
           ),
-          title: 'Home',
+          title: 'Wallet',
         }}
       />
       <Tabs.Screen
@@ -45,6 +65,7 @@ function AppTabs() {
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
           ),
+          href: null,
           title: 'Tools',
         }}
       />

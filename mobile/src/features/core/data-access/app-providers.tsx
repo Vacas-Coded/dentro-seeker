@@ -9,6 +9,8 @@ import type { PropsWithChildren, ReactNode } from 'react'
 import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
+import { setOnUnauthorized } from '@/api/client'
+import { clearSession, loadSession } from '@/features/session/session-store'
 
 const identity: AppIdentity = {
   name: 'Dentro',
@@ -17,6 +19,9 @@ const identity: AppIdentity = {
 }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
+
+void loadSession()
+setOnUnauthorized(() => void clearSession())
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
