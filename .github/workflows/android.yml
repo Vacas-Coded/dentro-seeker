@@ -104,7 +104,8 @@ jobs:
           OUT="dentro-seeker-${VERSION}-${SHA}.apk"
           cp android/app/build/outputs/apk/release/app-release.apk "$OUT"
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs "$OUT" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          "$APKSIGNER" verify --verbose --print-certs "$OUT" > apksigner.txt
+          grep -iE "verified using|certificate (DN|SHA-256)" apksigner.txt || cat apksigner.txt
           ls -la "$OUT"
           echo "file=mobile/$OUT" >> "$GITHUB_OUTPUT"
           echo "name=$OUT" >> "$GITHUB_OUTPUT"
