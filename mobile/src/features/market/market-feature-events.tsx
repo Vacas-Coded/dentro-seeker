@@ -1,4 +1,5 @@
 import { Link } from 'expo-router'
+import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Pressable, Text, View } from 'react-native'
 
@@ -20,6 +21,9 @@ export function MarketFeatureEvents() {
           the event.
         </Text>
         <MarketUiCurrencyPicker />
+        <Link asChild href="/market/scan">
+          <Button variant="outline">Check a ticket QR with the camera</Button>
+        </Link>
       </View>
       {listings.isError ? (
         <Text className="text-sm text-red-600">Could not load listings. Pull to retry later.</Text>

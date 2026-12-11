@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native'
 
+import { AlertsFeatureCard } from '@/features/alerts/alerts-feature-card'
 import { eventDates, eventOf } from '@/features/catalog/catalog'
 import { useCurrency, useRates } from '@/features/catalog/money'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
@@ -40,6 +41,7 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
       {list.map((l) => (
         <MarketUiListingRow key={l.id} cur={cur} listing={l} rates={rates.data} />
       ))}
+      <AlertsFeatureCard eventId={eventId} listings={listings.data?.listings ?? []} />
       <DentroUiAttribution extra="local-currency prices converted with live rates" />
     </ShellUiPage>
   )

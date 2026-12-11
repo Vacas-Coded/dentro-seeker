@@ -2,6 +2,7 @@ import '../global.css'
 
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
+import { useAlertsWatcher } from '@/features/alerts/use-alerts-watcher'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
@@ -15,6 +16,7 @@ export default function Layout() {
 
 function AppTabs() {
   const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
+  useAlertsWatcher()
 
   return (
     <Tabs
