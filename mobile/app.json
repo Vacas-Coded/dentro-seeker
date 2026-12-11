@@ -2,14 +2,13 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#8B93F8",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
-      "package": "com.anonymous.mobile",
-      "predictiveBackGestureEnabled": false
+      "package": "fun.dentro.seeker",
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 1
     },
     "experiments": {
       "reactCompiler": true,
@@ -19,7 +18,7 @@
     "ios": {
       "icon": "./assets/expo.icon"
     },
-    "name": "Mobile",
+    "name": "Dentro",
     "orientation": "portrait",
     "plugins": [
       [
@@ -35,20 +34,25 @@
         {
           "android": {
             "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
+            "imageWidth": 120
           },
-          "backgroundColor": "#208AEF"
+          "backgroundColor": "#0B0B12"
         }
       ],
       "expo-status-bar",
       "expo-font"
     ],
-    "scheme": "mobile",
-    "slug": "mobile",
+    "scheme": "dentro",
+    "slug": "dentro",
     "userInterfaceStyle": "automatic",
     "web": {
       "favicon": "./assets/images/favicon.png",
       "output": "static"
+    },
+    "version": "0.1.0",
+    "extra": {
+      "apiBase": "https://sides-preview.vercel.app/api",
+      "network": "devnet"
     }
   }
 }

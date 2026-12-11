@@ -1,0 +1,97 @@
+import { API_BASE } from '@/api/config'
+import type {
+  ApiErrorBody,
+  CreatedOrder,
+  DeploymentWallet,
+  FaucetResult,
+  Health,
+  Listing,
+  Order,
+  SubmittedOrder,
+  UsdcRates,
+  WalletTokens,
+} from '@/api/types'
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    readonly body?: ApiErrorBody,
+  ) {
+    super(body?.reason || code)
+    this.name = 'ApiError'
+  }
+}
+
+type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
+
+let authToken: string | null = null
+
+/** Bearer token used on authenticated calls (a wallet sign-in `dw1.…` token). */
+export function setAuthToken(token: string | null) {
+  authToken = token
+}
+
+export function getAuthToken() {
+  return authToken
+}
+
+export async function apiFetch<T>(
+  path: string,
+  { method = 'GET', body, auth = false }: { method?: Method; body?: unknown; auth?: boolean } = {},
+): Promise<T> {
+  const headers: Record<string, string> = { accept: 'application/json' }
+  if (body !== undefined) headers['content-type'] = 'application/json'
+  if (auth) {
+    if (!authToken) throw new ApiError(401, 'not_signed_in')
+    headers.authorization = `Bearer ${authToken}`
+  }
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  let json: unknown = null
+  try {
+    json = await res.json()
+  } catch {
+    // Non-JSON answer (e.g. a 404 page): handled below.
+  }
+  const data = json as ({ ok?: boolean } & Record<string, unknown>) | null
+  if (!res.ok || !data || data.ok === false) {
+    const err = (data ?? { ok: false, error: `http_${res.status}` }) as ApiErrorBody
+    throw new ApiError(res.status, String(err.error || `http_${res.status}`), err)
+  }
+  return data as T
+}
+
+const qs = (params: Record<string, string | number | undefined>) =>
+  Object.entries(params)
+    .filter(([, v]) => v !== undefined)
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+    .join('&')
+
+export const api = {
+  health: () => apiFetch<Health>('/health'),
+
+  // CoinGecko-backed (server-side) value of 1 USDC in each supported currency.
+  rates: () => apiFetch<UsdcRates>('/pay?rates=1'),
+
+  listings: (event?: string) => apiFetch<{ listings: Listing[] }>(`/listings${event ? `?${qs({ event })}` : ''}`),
+  myListings: () => apiFetch<{ listings: Listing[] }>('/listings?mine=1', { auth: true }),
+
+  // Mainnet: values every token of any wallet with CoinGecko and says which can pay `need` USDC.
+  walletTokens: (address: string, need?: number) => apiFetch<WalletTokens>(`/pay?${qs({ tokens: 1, address, need })}`),
+
+  orders: () => apiFetch<{ orders: Order[] }>('/orders', { auth: true }),
+  order: (id: string) => apiFetch<{ order: Order }>(`/orders?${qs({ id })}`, { auth: true }),
+  createOrder: (listing_id: string, ticket_email?: string) =>
+    apiFetch<CreatedOrder>('/orders', { method: 'POST', auth: true, body: { listing_id, ticket_email } }),
+  submitOrder: (id: string, tx: string) =>
+    apiFetch<SubmittedOrder>('/orders?action=submit', { method: 'POST', auth: true, body: { id, tx } }),
+  cancelOrder: (id: string) =>
+    apiFetch<{ state: string }>('/orders?action=cancel', { method: 'POST', auth: true, body: { id } }),
+
+  wallet: () => apiFetch<DeploymentWallet>('/wallet', { auth: true }),
+  faucet: () => apiFetch<FaucetResult>('/wallet', { method: 'POST', auth: true, body: { action: 'faucet' } }),
+}

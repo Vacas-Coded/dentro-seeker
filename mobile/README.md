@@ -1,4 +1,21 @@
-# mobile
+# Dentro for Seeker (mobile)
+
+Native Android app of [Dentro](https://sides-preview.vercel.app) for Solana Seeker, built with Expo / React Native.
+It started from the official Solana Mobile template **expo-kit-wallet**:
+
+```bash
+npx solana-mobile@0.7.0 create mobile -t expo-kit-wallet --pm npm --skip-git --skip-install
+```
+
+- Connect and sign with **Mobile Wallet Adapter** (devnet). Home screen: connect, show the address, sign a test
+  message, sign in to Dentro with the wallet (Sign In With Solana).
+- Data comes only from the Dentro API (`expo.extra.apiBase` in `app.json`, default
+  `https://sides-preview.vercel.app/api`), which calls CoinGecko server-side. **No API key is in the app.**
+  Every screen with CoinGecko data shows "Data by CoinGecko API". Endpoints: [API-MAP.md](./API-MAP.md).
+- The APK is built by GitHub Actions (`.github/workflows/android.yml`): `expo prebuild` + Gradle `assembleRelease`,
+  signed with the upload keystore kept in repo secrets. Tags `v*` publish a GitHub Release with the APK.
+
+---
 
 This is an [Expo](https://expo.dev) development-client app template for Solana Mobile wallets. It uses
 [@solana/kit](https://www.solanakit.com/) and [@wallet-ui/react-native-kit](https://wallet-ui.dev/) to connect to a
