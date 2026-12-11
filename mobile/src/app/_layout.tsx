@@ -31,12 +31,30 @@ function AppTabs() {
       }}
     >
       <Tabs.Screen
+        name="market"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'storefront' : 'storefront-outline'} size={size} />
+          ),
+          title: 'Market',
+        }}
+      />
+      <Tabs.Screen
+        name="tickets"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'qr-code' : 'qr-code-outline'} size={size} />
+          ),
+          title: 'Tickets',
+        }}
+      />
+      <Tabs.Screen
         name="(wallet)"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'ticket' : 'ticket-outline'} size={size} />
+            <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
           ),
-          title: 'Home',
+          title: 'Wallet',
         }}
       />
       <Tabs.Screen
@@ -45,6 +63,7 @@ function AppTabs() {
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
           ),
+          href: null,
           title: 'Tools',
         }}
       />

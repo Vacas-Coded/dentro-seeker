@@ -1,0 +1,163 @@
+// Bundled copy of the Dentro event catalogue (api/_catalog.js EVENTS + SIDE_WHEN days). There is no events endpoint:
+// the server only accepts these ids. Regenerate when the catalogue changes (see mobile/API-MAP.md).
+export type CatalogEvent = {
+  name: string
+  sideOnly: boolean
+  city: string
+  start: string
+  end: string
+  tiers: string[]
+  sides: Record<string, string>
+  sideDays: Record<string, string | null>
+}
+
+export const EVENTS: Record<string, CatalogEvent> = {
+  ethdenver27: {
+    name: 'ETHDenver 2027',
+    sideOnly: true,
+    city: 'Denver',
+    start: '2027-03-24T07:00:00Z',
+    end: '2027-03-26T07:00:00Z',
+    tiers: ['General Admission', 'VIP', 'Builder pass'],
+    sides: {
+      s1: 'Solana Builders Breakfast',
+      s2: 'AI Agents Night',
+      s3: 'RWA Founders Dinner',
+      s4: 'DePIN Rooftop',
+      s5: 'Restaking Coffee',
+      s6: 'Stablecoins & Payments Lunch',
+      s7: 'Robotics Demo Day',
+      s8: 'Tokenized Stocks Panel',
+    },
+    sideDays: {
+      s1: '2027-03-21',
+      s2: '2027-03-23',
+      s3: '2027-03-24',
+      s4: '2027-03-25',
+      s5: '2027-03-20',
+      s6: '2027-03-22',
+      s7: '2027-03-22',
+      s8: '2027-03-24',
+    },
+  },
+  token27: {
+    name: 'TOKEN2049 Dubai',
+    sideOnly: false,
+    city: 'Dubai',
+    start: '2027-04-20T20:00:00Z',
+    end: '2027-04-23T00:00:00Z',
+    tiers: ['General Admission', 'VIP', 'Builder pass'],
+    sides: {
+      t1: 'Stablecoin Summit Afterparty',
+      t2: 'Robotics x Crypto Brunch',
+      t3: 'Agents Hack Night',
+      t4: 'RWA Breakfast',
+    },
+    sideDays: {
+      t1: '2027-04-22',
+      t2: '2027-04-20',
+      t3: '2027-04-21',
+      t4: '2027-04-19',
+    },
+  },
+  breakpoint27: {
+    name: 'Solana Breakpoint 2027',
+    sideOnly: false,
+    city: 'San Francisco',
+    start: '2027-09-08T23:00:00Z',
+    end: '2027-09-11T07:00:00Z',
+    tiers: ['General Admission'],
+    sides: {},
+    sideDays: {},
+  },
+  dasnyc27: {
+    name: 'Digital Asset Summit NYC 2027',
+    sideOnly: false,
+    city: 'New York',
+    start: '2027-03-30T04:00:00Z',
+    end: '2027-04-02T04:00:00Z',
+    tiers: ['General Admission', 'GA Plus', 'VIP'],
+    sides: {},
+    sideDays: {},
+  },
+  ethcc27: {
+    name: 'EthCC[10]',
+    sideOnly: false,
+    city: 'Cannes',
+    start: '2027-04-11T22:00:00Z',
+    end: '2027-04-15T22:00:00Z',
+    tiers: ['Full Pass', 'Day Pass'],
+    sides: {},
+    sideDays: {},
+  },
+  hkweb3fest27: {
+    name: 'Hong Kong Web3 Festival 2027',
+    sideOnly: false,
+    city: 'Hong Kong',
+    start: '2027-04-18T16:00:00Z',
+    end: '2027-04-21T16:00:00Z',
+    tiers: ['Three Day Pass'],
+    sides: {},
+    sideDays: {},
+  },
+  btcprague27: {
+    name: 'BTC Prague 2027',
+    sideOnly: false,
+    city: 'Prague',
+    start: '2027-05-05T22:00:00Z',
+    end: '2027-05-08T22:00:00Z',
+    tiers: ['Bitcoin Expo', '2-day All Access', '3-day All Access', 'VIP'],
+    sides: {},
+    sideDays: {},
+  },
+  ethprague27: {
+    name: 'ETHPrague 2027',
+    sideOnly: false,
+    city: 'Prague',
+    start: '2027-05-27T22:00:00Z',
+    end: '2027-05-30T22:00:00Z',
+    tiers: ['Standard'],
+    sides: {},
+    sideDays: {},
+  },
+  ethconf27: {
+    name: 'ETHConf 2027',
+    sideOnly: false,
+    city: 'New York',
+    start: '2027-06-14T04:00:00Z',
+    end: '2027-06-17T04:00:00Z',
+    tiers: ['General Pass', 'Pro Pass', 'VIP Pass'],
+    sides: {},
+    sideDays: {},
+  },
+  bitcoin27: {
+    name: 'Bitcoin 2027',
+    sideOnly: false,
+    city: 'Nashville',
+    start: '2027-07-15T05:00:00Z',
+    end: '2027-07-18T05:00:00Z',
+    tiers: ['Conference pass'],
+    sides: {},
+    sideDays: {},
+  },
+  token2049sg27: {
+    name: 'TOKEN2049 Singapore 2027',
+    sideOnly: false,
+    city: 'Singapore',
+    start: '2027-10-05T16:00:00Z',
+    end: '2027-10-07T16:00:00Z',
+    tiers: ['General Admission', 'VIP'],
+    sides: {},
+    sideDays: {},
+  },
+  devcon9: {
+    name: 'Devcon IX',
+    sideOnly: false,
+    city: 'Lisbon',
+    start: '2027-10-11T23:00:00Z',
+    end: '2027-10-14T23:00:00Z',
+    tiers: ['General Admission'],
+    sides: {},
+    sideDays: {},
+  },
+}

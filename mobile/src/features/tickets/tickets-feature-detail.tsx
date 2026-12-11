@@ -1,0 +1,91 @@
+import { Card } from 'heroui-native/card'
+import { Image, Linking, Text, View } from 'react-native'
+
+import { eventOf, itemName } from '@/features/catalog/catalog'
+import { usdc } from '@/features/catalog/money'
+import { errorText } from '@/features/dentro/dentro-errors'
+import { SessionUiGate } from '@/features/session/session-ui-gate'
+import { useSession } from '@/features/session/use-session'
+import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { useTicket } from '@/features/tickets/tickets-data-access'
+import { STATE_LABEL } from '@/features/tickets/tickets-feature-list'
+
+const SIG_LABEL: Record<string, string> = {
+  create: 'Paid',
+  confirm: 'Released',
+  dispute: 'Frozen',
+  issue: 'Frozen',
+  resolve: 'Decision',
+  auto_released: 'Auto payout',
+}
+
+function Ticket({ id }: { id: string }) {
+  const { address, session } = useSession()
+  const q = useTicket(address, id, !!session)
+  if (q.isLoading) return <Text className="text-sm text-neutral-500">Loading ticket...</Text>
+  if (q.isError || !q.data) return <Text className="text-sm text-red-600">{errorText(q.error)}</Text>
+  const { order: o, qr, offline } = q.data
+  const e = eventOf(o.listing.event_id)
+  const sigs = (o.sigs as { k: string; sig: string; url: string }[] | undefined) ?? []
+
+  return (
+    <>
+      <View className="gap-1 pt-2">
+        <Text className="text-2xl font-bold text-neutral-900 dark:text-white">{itemName(o.listing)}</Text>
+        <Text className="text-sm text-neutral-500 dark:text-neutral-400">{e ? `${e.name} · ${e.city}` : ''}</Text>
+        <Text className="text-base font-semibold text-neutral-800 dark:text-neutral-200">
+          {STATE_LABEL[o.state] ?? o.state}
+        </Text>
+      </View>
+      {offline ? (
+        <Text className="text-sm text-amber-700 dark:text-amber-400">Offline · QR saved on this phone</Text>
+      ) : null}
+      {qr ? (
+        <Card className="items-center p-4">
+          <Image
+            accessibilityLabel="Ticket QR code"
+            resizeMode="contain"
+            source={{ uri: qr }}
+            style={{ width: 280, height: 280, backgroundColor: '#fff' }}
+          />
+          <Text className="mt-2 text-xs text-neutral-500">Show this QR at the door. It works without internet.</Text>
+        </Card>
+      ) : o.state === 'paid' ? (
+        <Text className="text-sm text-neutral-600 dark:text-neutral-300">
+          {o.listing.kind === 'transfer'
+            ? 'This ticket is transferred to your email by Dentro. Check the ticket site for it.'
+            : 'The QR is not saved on this phone yet. Open this ticket once with internet.'}
+        </Text>
+      ) : null}
+      <Card className="gap-1 p-4">
+        <Card.Body className="gap-1">
+          <Text className="text-sm text-neutral-700 dark:text-neutral-300">Paid {usdc(o.price)} (Solana devnet)</Text>
+          {o.state === 'paid' ? (
+            <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+              Your money is safe with Dentro: the seller gets paid after the event unless you report a problem.
+            </Text>
+          ) : null}
+          {sigs.map((s) => (
+            <Text
+              key={s.sig}
+              className="text-xs text-neutral-500 underline dark:text-neutral-400"
+              onPress={() => void Linking.openURL(s.url)}
+            >
+              {SIG_LABEL[s.k] ?? s.k} · view on Solana Explorer
+            </Text>
+          ))}
+        </Card.Body>
+      </Card>
+    </>
+  )
+}
+
+export function TicketsFeatureDetail({ id }: { id: string }) {
+  return (
+    <ShellUiPage>
+      <SessionUiGate why="Sign in with your wallet to open this ticket.">
+        <Ticket id={id} />
+      </SessionUiGate>
+    </ShellUiPage>
+  )
+}

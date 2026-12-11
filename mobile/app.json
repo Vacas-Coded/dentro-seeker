@@ -40,7 +40,22 @@
         }
       ],
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Dentro uses the camera to scan a ticket QR and check it before you buy or sell.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#8B93F8"
+        }
+      ]
     ],
     "scheme": "dentro",
     "slug": "dentro",

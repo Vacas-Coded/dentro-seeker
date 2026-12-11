@@ -1,13 +1,12 @@
-import { useQuery } from '@tanstack/react-query'
 import { Card } from 'heroui-native/card'
-import { Linking, Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
-import { api } from '@/api/client'
-import { COINGECKO_ATTRIBUTION } from '@/api/config'
+import { useRates } from '@/features/catalog/money'
+import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
 
 // Live USDC rates through the Dentro API (CoinGecko server-side). Shows CoinGecko attribution.
 export function DentroFeatureRates() {
-  const rates = useQuery({ queryKey: ['dentro', 'rates'], queryFn: api.rates, staleTime: 30_000 })
+  const rates = useRates()
   const usdc = rates.data?.usdc
 
   return (
@@ -26,11 +25,7 @@ export function DentroFeatureRates() {
             {rates.isError ? 'Rates unavailable right now.' : 'Loading rates...'}
           </Text>
         )}
-        <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(COINGECKO_ATTRIBUTION.url)}>
-          <Text className="text-xs text-neutral-500 underline dark:text-neutral-400">
-            {COINGECKO_ATTRIBUTION.label}
-          </Text>
-        </Pressable>
+        <DentroUiAttribution />
       </Card.Body>
     </Card>
   )

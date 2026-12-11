@@ -44,6 +44,20 @@ export default function WalletLayout() {
           title: 'Activity',
         }}
       />
+      <Stack.Screen
+        name="pay"
+        options={{
+          headerTitle: () => (
+            <ShellUiHeaderTitle
+              foregroundColor={foregroundColor}
+              icon="pie-chart-outline"
+              tintColor={tintColor}
+              title="What can pay"
+            />
+          ),
+          title: 'What can pay',
+        }}
+      />
     </Stack>
   )
 }
