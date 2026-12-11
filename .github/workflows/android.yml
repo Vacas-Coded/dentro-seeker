@@ -65,7 +65,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      # The ubuntu runner ships the Android SDK (ANDROID_HOME, licenses accepted); Gradle fetches missing SDK/NDK parts.
+      - name: Android SDK
+        run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME"
       - run: npm ci
       - name: Expo prebuild (android)
         run: npx expo prebuild -p android --no-install
