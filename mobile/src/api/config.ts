@@ -1,0 +1,18 @@
+import Constants from 'expo-constants'
+
+// The app only ever talks to the Dentro API, which proxies CoinGecko server-side.
+// No API keys live in the app: the CoinGecko key stays in the API's environment.
+const DEFAULT_API_BASE = 'https://sides-preview.vercel.app/api'
+
+type DentroExtra = { apiBase?: string; network?: string }
+
+const extra = (Constants.expoConfig?.extra ?? {}) as DentroExtra
+
+export const API_BASE = (extra.apiBase || DEFAULT_API_BASE).replace(/\/$/, '')
+export const API_NETWORK = extra.network || 'devnet'
+
+// Attribution required wherever CoinGecko data is shown.
+export const COINGECKO_ATTRIBUTION = {
+  label: 'Data by CoinGecko API',
+  url: 'https://www.coingecko.com/?utm_source=dentro-seeker&utm_medium=referral',
+} as const

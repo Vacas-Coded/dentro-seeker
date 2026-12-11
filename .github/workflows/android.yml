@@ -1,0 +1,123 @@
+name: android
+
+# Builds the Dentro for Seeker APK (mobile/, Expo + React Native from the official Solana Mobile template).
+# android/ is generated here with `expo prebuild`; the release is signed with the upload keystore from repo secrets.
+# Pushes to main and manual runs upload the APK as an artifact; tags v* also attach it to a GitHub Release.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: ["mobile/**", "tools/escanear_secretos.js", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["mobile/**", "tools/escanear_secretos.js", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Secret scanner
+        working-directory: .
+        run: node tools/escanear_secretos.js
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx expo lint
+      - name: Format
+        run: npx prettier --check .
+
+  apk:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      # Seeker is arm64; x86_64 keeps the APK usable on emulators.
+      ABIS: arm64-v8a,x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      # The ubuntu runner ships the Android SDK (ANDROID_HOME, licenses accepted); Gradle fetches missing SDK/NDK parts.
+      - name: Android SDK
+        run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME"
+      - run: npm ci
+      - name: Expo prebuild (android)
+        run: npx expo prebuild -p android --no-install
+      - name: Release signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/dentro-release.p12"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/dentro-release.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: release APK is signed with the debug keystore"
+          fi
+      - name: Patch build.gradle for release signing
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          node scripts/android-release-signing.js
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g/' android/gradle.properties
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Gradle assembleRelease
+        working-directory: mobile/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          NODE_ENV: production
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=$ABIS
+      - name: Name and verify APK
+        id: apk
+        run: |
+          VERSION=$(node -p "require('./app.json').expo.version")
+          SHA=$(git rev-parse --short HEAD)
+          OUT="dentro-seeker-${VERSION}-${SHA}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$OUT"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose --print-certs "$OUT" > apksigner.txt
+          grep -iE "verified using|certificate (DN|SHA-256)" apksigner.txt || cat apksigner.txt
+          ls -la "$OUT"
+          echo "file=mobile/$OUT" >> "$GITHUB_OUTPUT"
+          echo "name=$OUT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.file }}
+          if-no-files-found: error
+          retention-days: 30
+      - name: GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.apk.outputs.file }}
+          generate_release_notes: true
