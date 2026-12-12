@@ -4,10 +4,12 @@ import { Image, Linking, Text, View } from 'react-native'
 import { eventOf, itemName } from '@/features/catalog/catalog'
 import { usdc } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
+import { DentroUiOpenOnWeb } from '@/features/dentro/dentro-ui-open-on-web'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { useSession } from '@/features/session/use-session'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useTicket } from '@/features/tickets/tickets-data-access'
+import { TicketsFeatureReport } from '@/features/tickets/tickets-feature-report'
 import { STATE_LABEL } from '@/features/tickets/tickets-feature-list'
 
 const SIG_LABEL: Record<string, string> = {
@@ -76,6 +78,8 @@ function Ticket({ id }: { id: string }) {
           ))}
         </Card.Body>
       </Card>
+      {offline ? null : <TicketsFeatureReport order={o} />}
+      <DentroUiOpenOnWeb label="Chat with the seller or add evidence on the Dentro web app" path={`/#chats/${o.id}`} />
     </>
   )
 }

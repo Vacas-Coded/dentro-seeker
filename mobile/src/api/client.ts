@@ -2,6 +2,7 @@ import { API_BASE } from '@/api/config'
 import type {
   ApiErrorBody,
   CreatedOrder,
+  Currency,
   DeploymentWallet,
   FaucetResult,
   Health,
@@ -93,6 +94,32 @@ export const api = {
       body,
     }),
 
+  // Sell a side-event QR (same call as the web Sell form). Idempotent per client_id. `review`: Dentro checks it by hand.
+  createListing: (body: {
+    client_id: string
+    event_id: string
+    kind: 'qr'
+    side_id: string
+    price: number
+    currency: Currency
+    note?: string
+    qr: string
+    qr_text?: string
+  }) =>
+    apiFetch<{ listing: Listing; review: boolean; existing?: boolean }>('/listings', {
+      method: 'POST',
+      auth: true,
+      body,
+    }),
+
+  // Test app only: a valid sample Luma check-in QR for a side event, so the sell flow can be tried without a ticket.
+  sampleQr: (event_id: string, side_id: string) =>
+    apiFetch<{ text: string; qr: string; sample: true }>('/listings?sample_qr=1', {
+      method: 'POST',
+      auth: true,
+      body: { event_id, side_id },
+    }),
+
   listings: (event?: string) => apiFetch<{ listings: Listing[] }>(`/listings${event ? `?${qs({ event })}` : ''}`),
   myListings: () => apiFetch<{ listings: Listing[] }>('/listings?mine=1', { auth: true }),
 
@@ -108,6 +135,15 @@ export const api = {
     apiFetch<SubmittedOrder>('/orders?action=submit', { method: 'POST', auth: true, body: { id, tx } }),
   cancelOrder: (id: string) =>
     apiFetch<{ state: string }>('/orders?action=cancel', { method: 'POST', auth: true, body: { id } }),
+
+  // Buyer "Report a problem": freezes the escrow on-chain (open_dispute). Returns a tx to sign and send with submitOrder,
+  // or tx null when it was already frozen.
+  reportOrder: (id: string, reason: string, detail?: string) =>
+    apiFetch<{ tx: string | null; sign_with?: string; state?: string }>('/orders?action=report', {
+      method: 'POST',
+      auth: true,
+      body: { id, reason, detail },
+    }),
 
   wallet: () => apiFetch<DeploymentWallet>('/wallet', { auth: true }),
   faucet: () => apiFetch<FaucetResult>('/wallet', { method: 'POST', auth: true, body: { action: 'faucet' } }),

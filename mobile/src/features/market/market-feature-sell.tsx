@@ -1,0 +1,321 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { CameraView, useCameraPermissions } from 'expo-camera'
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
+import * as ImagePicker from 'expo-image-picker'
+import { router } from 'expo-router'
+import { Button } from 'heroui-native/button'
+import { Card } from 'heroui-native/card'
+import { Input } from 'heroui-native/input'
+import { useRef, useState } from 'react'
+import { Image, Pressable, Text, View } from 'react-native'
+
+import { api } from '@/api/client'
+import { API_NETWORK } from '@/api/config'
+import { EVENT_IDS, EVENTS } from '@/features/catalog/catalog'
+import { fiat, usdc, useCurrency, useRates } from '@/features/catalog/money'
+import { errorText } from '@/features/dentro/dentro-errors'
+import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
+import { MarketUiCurrencyPicker } from '@/features/market/market-ui-currency-picker'
+import { SessionUiGate } from '@/features/session/session-ui-gate'
+import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
+
+// Events that have side events whose Luma QR can be sold (same as the web Sell form for kind "qr").
+const WITH_SIDES = EVENT_IDS.filter(
+  (id) => Object.keys(EVENTS[id].sides).length > 0 && Date.parse(EVENTS[id].end) > Date.now(),
+)
+
+type Qr = { image: string; text?: string; source: 'camera' | 'photo' | 'sample' }
+type Status = { status: 'success' | 'danger'; title: string; description: string } | null
+
+const newClientId = () => `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
+
+/** Resized JPEG data URL (the API takes ≤ 1.2 MB and decodes the QR itself). */
+async function toDataUrl(uri: string) {
+  const ctx = ImageManipulator.manipulate(uri).resize({ width: 1000 })
+  const img = await (await ctx.renderAsync()).saveAsync({ base64: true, compress: 0.7, format: SaveFormat.JPEG })
+  return `data:image/jpeg;base64,${img.base64}`
+}
+
+function Chips({
+  items,
+  selected,
+  onSelect,
+}: {
+  items: [string, string][]
+  selected: string
+  onSelect: (id: string) => void
+}) {
+  return (
+    <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
+      {items.map(([id, label]) => (
+        <Pressable
+          key={id}
+          accessibilityRole="radio"
+          accessibilityState={{ selected: id === selected }}
+          onPress={() => onSelect(id)}
+          className={
+            id === selected
+              ? 'rounded-full bg-neutral-900 px-3 py-1 dark:bg-white'
+              : 'rounded-full border border-neutral-300 px-3 py-1 dark:border-neutral-700'
+          }
+        >
+          <Text
+            className={
+              id === selected ? 'text-xs text-white dark:text-black' : 'text-xs text-neutral-700 dark:text-neutral-300'
+            }
+          >
+            {label}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  )
+}
+
+function SellForm() {
+  const qc = useQueryClient()
+  const cur = useCurrency()
+  const rates = useRates()
+  const [permission, requestPermission] = useCameraPermissions()
+  const [eventId, setEventId] = useState(WITH_SIDES[0])
+  const [sideId, setSideId] = useState(Object.keys(EVENTS[WITH_SIDES[0]].sides)[0])
+  const [qr, setQr] = useState<Qr | null>(null)
+  const [scanning, setScanning] = useState(false)
+  const [price, setPrice] = useState('')
+  const [note, setNote] = useState('')
+  const [step, setStep] = useState<string | null>(null)
+  const [result, setResult] = useState<Status>(null)
+  const [clientId, setClientId] = useState(newClientId)
+  const camera = useRef<CameraView>(null)
+  const lock = useRef(false)
+
+  const amount = Number(price.replace(',', '.'))
+  const rate = rates.data?.usdc[cur.toLowerCase() as 'usd' | 'eur' | 'gbp' | 'aed']
+  const usdcValue = rate && amount > 0 ? Math.round((amount / rate) * 100) / 100 : null
+  const priceOk = usdcValue != null && usdcValue >= 1 && usdcValue <= 10_000
+  const busy = !!step
+
+  function resetQr() {
+    setQr(null)
+    setResult(null)
+    setClientId(newClientId())
+  }
+
+  async function onScanned(text: string) {
+    if (lock.current || !camera.current) return
+    lock.current = true
+    setStep('Reading the QR...')
+    try {
+      const photo = await camera.current.takePictureAsync({ quality: 0.8, shutterSound: false })
+      setQr({ image: await toDataUrl(photo.uri), text, source: 'camera' })
+      setResult(null)
+    } catch (e) {
+      setResult({ status: 'danger', title: 'Could not read the QR', description: errorText(e) })
+    } finally {
+      setScanning(false)
+      setStep(null)
+      lock.current = false
+    }
+  }
+
+  async function pickPhoto() {
+    setResult(null)
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 })
+    if (r.canceled || !r.assets[0]) return
+    setStep('Preparing the picture...')
+    try {
+      setQr({ image: await toDataUrl(r.assets[0].uri), source: 'photo' })
+    } catch (e) {
+      setResult({ status: 'danger', title: 'Could not use that picture', description: errorText(e) })
+    } finally {
+      setStep(null)
+    }
+  }
+
+  async function sample() {
+    setResult(null)
+    setStep('Getting a sample QR...')
+    try {
+      const s = await api.sampleQr(eventId, sideId)
+      setQr({ image: s.qr, text: s.text, source: 'sample' })
+    } catch (e) {
+      setResult({ status: 'danger', title: 'No sample QR', description: errorText(e) })
+    } finally {
+      setStep(null)
+    }
+  }
+
+  async function publish() {
+    if (!qr || !priceOk) return
+    setResult(null)
+    setStep('Checking the QR and putting it on sale...')
+    try {
+      const r = await api.createListing({
+        client_id: clientId,
+        event_id: eventId,
+        kind: 'qr',
+        side_id: sideId,
+        price: Math.round(amount * 100) / 100,
+        currency: cur,
+        note: note.trim() || undefined,
+        qr: qr.image,
+        qr_text: qr.text,
+      })
+      void qc.invalidateQueries({ queryKey: ['dentro', 'listings'] })
+      if (r.review || r.listing.status === 'review') {
+        setResult({
+          status: 'success',
+          title: 'Sent for review',
+          description: 'It looks like a Luma QR, so the Dentro team checks it by hand before it goes on sale.',
+        })
+      } else {
+        router.push({ pathname: '/market/listing/[id]', params: { id: r.listing.id } })
+        setResult({ status: 'success', title: 'On sale', description: 'Your QR passed the check and is now listed.' })
+      }
+      setQr(null)
+      setPrice('')
+      setNote('')
+      setClientId(newClientId())
+    } catch (e) {
+      setResult({ status: 'danger', title: 'Not listed', description: errorText(e) })
+    } finally {
+      setStep(null)
+    }
+  }
+
+  const sides = EVENTS[eventId].sides
+
+  return (
+    <>
+      <Text className="text-base text-neutral-600 dark:text-neutral-300">
+        Sell the Luma check-in QR of a side event you can&apos;t go to. Dentro checks the QR, the buyer pays into an
+        escrow and you are paid after the event.
+      </Text>
+
+      <Card className="gap-3 p-4">
+        <Card.Body className="gap-3">
+          <Card.Title className="text-base font-bold">1 · Which side event?</Card.Title>
+          <Chips
+            items={WITH_SIDES.map((id) => [id, EVENTS[id].name])}
+            selected={eventId}
+            onSelect={(id) => {
+              setEventId(id)
+              setSideId(Object.keys(EVENTS[id].sides)[0])
+              resetQr()
+            }}
+          />
+          <Chips
+            items={Object.entries(sides)}
+            selected={sideId}
+            onSelect={(id) => {
+              setSideId(id)
+              resetQr()
+            }}
+          />
+        </Card.Body>
+      </Card>
+
+      <Card className="gap-3 p-4">
+        <Card.Body className="gap-3">
+          <Card.Title className="text-base font-bold">2 · Your ticket QR</Card.Title>
+          {qr ? (
+            <View className="items-center gap-2">
+              <Image
+                accessibilityLabel="Ticket QR to sell"
+                resizeMode="contain"
+                source={{ uri: qr.image }}
+                style={{ height: 180, width: 180 }}
+              />
+              <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+                {qr.source === 'sample' ? 'Sample QR (test app)' : 'QR ready · checked when you publish'}
+              </Text>
+              <Button isDisabled={busy} variant="ghost" onPress={resetQr}>
+                Use another QR
+              </Button>
+            </View>
+          ) : scanning ? (
+            <View className="overflow-hidden rounded-xl">
+              <CameraView
+                ref={camera}
+                barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+                facing="back"
+                onBarcodeScanned={busy ? undefined : ({ data }) => void onScanned(data)}
+                style={{ height: 320, width: '100%' }}
+              />
+              <Button variant="ghost" onPress={() => setScanning(false)}>
+                Stop the camera
+              </Button>
+            </View>
+          ) : (
+            <View className="gap-2">
+              {permission?.granted ? (
+                <Button isDisabled={busy} variant="outline" onPress={() => setScanning(true)}>
+                  Scan it with the camera
+                </Button>
+              ) : (
+                <Button isDisabled={busy} variant="outline" onPress={() => void requestPermission()}>
+                  Allow the camera to scan it
+                </Button>
+              )}
+              <Button isDisabled={busy} variant="outline" onPress={() => void pickPhoto()}>
+                Pick a screenshot
+              </Button>
+              {API_NETWORK === 'devnet' ? (
+                <Button isDisabled={busy} variant="ghost" onPress={() => void sample()}>
+                  No ticket? Use a sample QR (test app)
+                </Button>
+              ) : null}
+            </View>
+          )}
+        </Card.Body>
+      </Card>
+
+      <Card className="gap-3 p-4">
+        <Card.Body className="gap-3">
+          <Card.Title className="text-base font-bold">3 · Your price</Card.Title>
+          <MarketUiCurrencyPicker />
+          <Input
+            accessibilityLabel={`Price in ${cur}`}
+            keyboardType="decimal-pad"
+            onChangeText={setPrice}
+            placeholder={`Price in ${cur}`}
+            value={price}
+          />
+          <Text className="text-sm text-neutral-700 dark:text-neutral-300">
+            {usdcValue != null
+              ? `${fiat(amount, cur)} ≈ ${usdc(usdcValue)} at today's rate`
+              : rates.isLoading
+                ? 'Loading the USDC rate...'
+                : `Buyers pay in USDC, converted from ${cur} with the live rate`}
+          </Text>
+          {usdcValue != null && !priceOk ? (
+            <Text className="text-xs text-red-600">Price must be between 1 and 10,000 USDC.</Text>
+          ) : null}
+          <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+            Buyers see your {cur} price; the USDC amount is recalculated with the live rate when they pay. You are paid
+            in {API_NETWORK === 'devnet' ? 'test USDC (Solana devnet)' : 'USDC on Solana'} to your wallet.
+          </Text>
+          <DentroUiAttribution extra="USDC rate" />
+          <Input maxLength={280} onChangeText={setNote} placeholder="Note for buyers (optional)" value={note} />
+        </Card.Body>
+      </Card>
+
+      {result ? <ToolsUiStatusAlert {...result} /> : null}
+      {step ? <Text className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text> : null}
+      <Button isDisabled={busy || !qr || !priceOk} onPress={() => void publish()}>
+        {usdcValue != null ? `Put it on sale for ${fiat(amount, cur)}` : 'Put it on sale'}
+      </Button>
+    </>
+  )
+}
+
+export function MarketFeatureSell() {
+  return (
+    <ShellUiPage>
+      <SessionUiGate why="Sign in with your wallet to sell: it is your Dentro account and where you get paid.">
+        <SellForm />
+      </SessionUiGate>
+    </ShellUiPage>
+  )
+}
