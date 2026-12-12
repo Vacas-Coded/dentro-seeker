@@ -34,7 +34,7 @@ export function DentroFeatureSignIn() {
   return (
     <Card className="w-full gap-3 p-4">
       <Card.Body className="gap-3">
-        <Card.Title className="text-lg font-bold">
+        <Card.Title className="font-sans text-lg font-bold">
           {session ? 'Signed in to Dentro' : expired ? 'Session expired' : 'Sign in to Dentro'}
         </Card.Title>
         <Card.Description>

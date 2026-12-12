@@ -1,13 +1,20 @@
 import { useStore } from '@nanostores/react'
 import { Link } from 'expo-router'
 import { Button } from 'heroui-native/button'
-import { Card } from 'heroui-native/card'
 import { Pressable, Text, View } from 'react-native'
 
 import type { Order } from '@/api/types'
 import { itemName, eventOf } from '@/features/catalog/catalog'
 import { usdc } from '@/features/catalog/money'
 import { DentroUiEmptyState, DentroUiErrorState } from '@/features/dentro/dentro-ui-error-state'
+import {
+  type ChipTone,
+  DentroUiCard,
+  DentroUiChip,
+  DentroUiDateStub,
+  DentroUiSectionTitle,
+} from '@/features/dentro/dentro-ui-kit'
+import { listingDay } from '@/features/market/market-ui-listing-row'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { $expired } from '@/features/session/session-store'
 import { useSession } from '@/features/session/use-session'
@@ -25,21 +32,45 @@ export const STATE_LABEL: Record<string, string> = {
   pending: 'Payment not finished',
 }
 
+const STATE_TONE: Record<string, ChipTone> = {
+  paid: 'ok',
+  issue: 'warn',
+  dispute: 'warn',
+  released: 'neutral',
+  refunded: 'neutral',
+  pending: 'neg',
+}
+
+/** Ticket-like row (web My tickets .tkcard): date stub, title, event, state chip and price. */
 function TicketRow({ o }: { o: Order }) {
   const e = eventOf(o.listing.event_id)
+  const live = ['paid', 'issue', 'dispute'].includes(o.state)
   return (
     <Link asChild href={{ pathname: '/tickets/[id]', params: { id: o.id } }}>
       <Pressable accessibilityRole="button">
-        <Card className="gap-1 p-4">
-          <Card.Title className="text-base font-bold">{itemName(o.listing)}</Card.Title>
-          <Card.Description>{e ? `${e.name} · ${e.city}` : o.listing.event_id}</Card.Description>
-          <View className="flex-row justify-between">
-            <Text className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
-              {STATE_LABEL[o.state] ?? o.state}
+        <DentroUiCard style={{ flexDirection: 'row', gap: 12, opacity: live ? 1 : 0.82, padding: 12 }}>
+          <DentroUiDateStub
+            day={listingDay(o.listing)}
+            style={{ alignSelf: 'stretch' }}
+            tone={o.listing.kind === 'qr' ? 'brand' : 'ok'}
+          />
+          <View className="flex-1 gap-1.5">
+            <Text className="font-sans text-base font-bold text-neutral-900 dark:text-white" numberOfLines={2}>
+              {itemName(o.listing)}
             </Text>
-            <Text className="text-sm text-neutral-600 dark:text-neutral-400">{usdc(o.price)}</Text>
+            <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
+              {e ? `${e.name} · ${e.city}` : o.listing.event_id}
+            </Text>
+            <View className="flex-row items-center justify-between gap-2">
+              <DentroUiChip
+                icon={o.state === 'paid' ? 'checkmark-circle-outline' : undefined}
+                label={STATE_LABEL[o.state] ?? o.state}
+                tone={STATE_TONE[o.state] ?? 'neutral'}
+              />
+              <Text className="font-mono text-sm text-neutral-600 dark:text-neutral-400">{usdc(o.price)}</Text>
+            </View>
           </View>
-        </Card>
+        </DentroUiCard>
       </Pressable>
     </Link>
   )
@@ -55,11 +86,13 @@ function TicketsList() {
   return (
     <>
       {q.data?.offline ? (
-        <Text className="text-sm text-amber-700 dark:text-amber-400">
-          Offline · showing the tickets saved on this phone
-        </Text>
+        <DentroUiChip
+          icon="cloud-offline-outline"
+          label="Offline · showing the tickets saved on this phone"
+          tone="warn"
+        />
       ) : null}
-      {q.isLoading ? <Text className="text-sm text-neutral-500">Loading your tickets...</Text> : null}
+      {q.isLoading ? <Text className="font-sans text-sm text-neutral-500">Loading your tickets...</Text> : null}
       {q.isError ? (
         <DentroUiErrorState
           error={q.error}
@@ -81,11 +114,11 @@ function TicketsList() {
           </Link>
         </DentroUiEmptyState>
       ) : null}
-      {active.length ? <Text className="text-lg font-bold text-neutral-900 dark:text-white">Active</Text> : null}
+      {active.length ? <DentroUiSectionTitle>Active</DentroUiSectionTitle> : null}
       {active.map((o) => (
         <TicketRow key={o.id} o={o} />
       ))}
-      {past.length ? <Text className="text-lg font-bold text-neutral-900 dark:text-white">Past</Text> : null}
+      {past.length ? <DentroUiSectionTitle>Past</DentroUiSectionTitle> : null}
       {past.map((o) => (
         <TicketRow key={o.id} o={o} />
       ))}
@@ -99,7 +132,7 @@ function SavedTickets({ address }: { address: string }) {
   if (!saved.length) return null
   return (
     <>
-      <Text className="text-lg font-bold text-neutral-900 dark:text-white">Saved on this phone</Text>
+      <DentroUiSectionTitle>Saved on this phone</DentroUiSectionTitle>
       {saved.map((o) => (
         <TicketRow key={o.id} o={o} />
       ))}

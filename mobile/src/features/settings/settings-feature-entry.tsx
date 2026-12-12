@@ -10,6 +10,7 @@ import { DentroUiNetworkBadge } from '@/features/dentro/dentro-ui-network-badge'
 import { reopenIntro } from '@/features/onboarding/onboarding-store'
 import { useSession } from '@/features/session/use-session'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { colors } from '@/features/shell/theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
 
@@ -29,11 +30,24 @@ function Row({
   const { tintColor } = useTheme()
   return (
     <Pressable accessibilityRole="button" className="flex-row items-center gap-3 py-3" onPress={onPress}>
-      <Ionicons color={danger ? '#DC2626' : tintColor} name={icon} size={20} />
-      <Text className={`flex-1 text-base ${danger ? 'text-red-600' : 'text-neutral-900 dark:text-white'}`}>
+      <View
+        style={{
+          alignItems: 'center',
+          backgroundColor: danger ? 'rgba(248,113,113,0.1)' : 'rgba(167,139,250,0.12)',
+          borderRadius: 10,
+          height: 34,
+          justifyContent: 'center',
+          width: 34,
+        }}
+      >
+        <Ionicons color={danger ? colors.neg : tintColor} name={icon} size={18} />
+      </View>
+      <Text
+        className={`font-sans flex-1 text-base ${danger ? 'text-red-600 dark:text-red-400' : 'text-neutral-900 dark:text-white'}`}
+      >
         {label}
       </Text>
-      <Ionicons color="#9CA3AF" name="chevron-forward" size={16} />
+      <Ionicons color={colors.mut} name="chevron-forward" size={16} />
     </Pressable>
   )
 }
@@ -51,14 +65,14 @@ export function SettingsFeatureEntry() {
     <ShellUiPage>
       <Card className="gap-2 p-5">
         <View className="flex-row items-center justify-between">
-          <Card.Title className="text-xl font-bold">Network</Card.Title>
+          <Card.Title className="font-sans text-xl font-bold">Network</Card.Title>
           <DentroUiNetworkBadge />
         </View>
         <Card.Description className="leading-relaxed">
           {`This app runs on Solana ${NETWORK_LABEL}: payments use free test USDC and the escrow program on ${NETWORK_LABEL}. No real money moves. "What can pay" only reads your mainnet balances.`}
         </Card.Description>
         <Text
-          className="text-xs text-neutral-500 underline dark:text-neutral-400"
+          className="font-sans text-xs text-neutral-500 underline dark:text-neutral-400"
           onPress={open(`https://explorer.solana.com/address/${ESCROW_PROGRAM}?cluster=devnet`)}
         >
           Escrow program on Solana Explorer
@@ -91,7 +105,7 @@ export function SettingsFeatureEntry() {
       <ShellUiThemeSwitcher />
       <View className="items-center gap-1 pb-3">
         <DentroUiAttribution />
-        <Text className="text-center text-xs text-muted">{`${appName} for Seeker v${appVersion}`}</Text>
+        <Text className="font-sans text-center text-xs text-muted">{`${appName} for Seeker v${appVersion}`}</Text>
       </View>
     </ShellUiPage>
   )

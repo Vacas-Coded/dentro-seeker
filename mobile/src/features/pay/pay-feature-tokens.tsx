@@ -33,8 +33,10 @@ const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
 function Metric({ label, value, cls }: { label: string; value: string; cls?: string }) {
   return (
     <View className="min-w-[72px] flex-1 rounded-lg bg-neutral-100 px-2 py-1.5 dark:bg-neutral-900">
-      <Text className="text-[10px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">{label}</Text>
-      <Text className={cls ?? 'text-sm font-semibold text-neutral-900 dark:text-white'}>{value}</Text>
+      <Text className="font-sans text-[10px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+        {label}
+      </Text>
+      <Text className={cls ?? 'font-sans text-sm font-semibold text-neutral-900 dark:text-white'}>{value}</Text>
     </View>
   )
 }
@@ -59,18 +61,18 @@ function TokenCard({ t, cur, rates }: { t: WalletToken; cur: Currency; rates?: U
         )}
         <View className="flex-1">
           <View className="flex-row flex-wrap items-center gap-2">
-            <Text className="text-base font-bold text-neutral-900 dark:text-white">
+            <Text className="font-sans text-base font-bold text-neutral-900 dark:text-white">
               {t.symbol || ellipsify(t.mint, 4)}
             </Text>
-            <Text className={`overflow-hidden rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.cls}`}>
+            <Text className={`font-sans overflow-hidden rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.cls}`}>
               {c.text}
             </Text>
           </View>
-          <Text className="text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
+          <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
             {compactAmount(t.amount)} {t.name || t.symbol || ''}
           </Text>
         </View>
-        <Text className="text-base font-bold text-neutral-900 dark:text-white">{value ?? '—'}</Text>
+        <Text className="font-sans text-base font-bold text-neutral-900 dark:text-white">{value ?? '—'}</Text>
       </View>
       {t.status !== 'usdc' && t.price_usd != null ? (
         <View className="flex-row flex-wrap gap-2">
@@ -88,13 +90,15 @@ function TokenCard({ t, cur, rates }: { t: WalletToken; cur: Currency; rates?: U
       ) : null}
       <Text
         className={
-          blocked ? 'text-xs text-red-700 dark:text-red-300' : 'text-xs text-neutral-600 dark:text-neutral-300'
+          blocked
+            ? 'font-sans text-xs text-red-700 dark:text-red-300'
+            : 'font-sans text-xs text-neutral-600 dark:text-neutral-300'
         }
       >
         {blocked ? `Why not: ${t.reason}` : t.reason}
       </Text>
       {src || t.pool ? (
-        <Text className="text-[11px] text-neutral-400" numberOfLines={1}>
+        <Text className="font-sans text-[11px] text-neutral-400" numberOfLines={1}>
           {[src, t.pool ? `deepest pool ${t.pool.name} (${compactUsd(t.pool.liquidity_usd)})` : null]
             .filter(Boolean)
             .join(' · ')}
@@ -110,7 +114,7 @@ function Rules({ rules }: { rules: WalletTokens['rules'] }) {
   return (
     <Card className="gap-2 p-4">
       <Pressable accessibilityRole="button" onPress={() => setOpen(!open)}>
-        <Text className="text-sm font-semibold text-neutral-900 dark:text-white">
+        <Text className="font-sans text-sm font-semibold text-neutral-900 dark:text-white">
           {open ? '▾' : '▸'} How Dentro decides with CoinGecko data
         </Text>
       </Pressable>
@@ -123,7 +127,7 @@ function Rules({ rules }: { rules: WalletTokens['rules'] }) {
             `The payment must be under ${pct(rules.maxShareOfPool)} of the deepest pool, so the swap doesn't move the price.`,
             `A ${(rules.slippageBps ?? 100) / 100}% margin is added; SOL keeps ${rules.solReserve ?? 0.01} SOL for fees.`,
           ].map((r) => (
-            <Text key={r} className="text-xs text-neutral-600 dark:text-neutral-300">
+            <Text key={r} className="font-sans text-xs text-neutral-600 dark:text-neutral-300">
               • {r}
             </Text>
           ))}
@@ -158,8 +162,8 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
   return (
     <ShellUiPage onRefresh={address ? () => void q.refetch() : undefined} refreshing={q.isRefetching}>
       <View className="gap-2 pt-2">
-        <Text className="text-2xl font-bold text-neutral-900 dark:text-white">What can pay</Text>
-        <Text className="text-sm text-neutral-600 dark:text-neutral-300">
+        <Text className="font-display text-3xl text-neutral-900 dark:text-white">What can pay</Text>
+        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
           {`Every token in a Solana wallet, valued live by CoinGecko: price, 24 h change and liquidity decide which ones could pay a ${need.toFixed(2)} USDC ticket, and why the others can't.`}
         </Text>
         <MarketUiCurrencyPicker />
@@ -194,7 +198,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
             Check
           </Button>
         </View>
-        <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+        <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
           Read-only, Solana mainnet. Payments in this test app use devnet test USDC; on the main app these tokens are
           swapped to USDC at checkout.
         </Text>
@@ -211,7 +215,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
           </WalletUiConnectButton>
         </DentroUiEmptyState>
       ) : q.isLoading ? (
-        <Text className="text-sm text-neutral-500">
+        <Text className="font-sans text-sm text-neutral-500">
           Reading {ellipsify(address)} on mainnet and asking CoinGecko...
         </Text>
       ) : q.isError ? (
@@ -235,11 +239,11 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
         <>
           <Card className="gap-1 p-4">
             <Card.Body className="gap-2">
-              <Text className="text-xs uppercase tracking-wide text-neutral-500">
+              <Text className="font-sans text-xs uppercase tracking-wide text-neutral-500">
                 {other ? (other === EXAMPLE_ADDRESS ? 'Example wallet' : ellipsify(other, 6)) : 'Your wallet'} · total
                 value
               </Text>
-              <Text className="text-3xl font-bold text-neutral-900 dark:text-white">
+              <Text className="font-sans text-3xl font-bold text-neutral-900 dark:text-white">
                 {toLocal(total, cur, rates.data) ?? '—'}
               </Text>
               <View className="flex-row gap-2">
@@ -251,7 +255,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
                 <Metric cls="text-lg font-bold text-red-700 dark:text-red-400" label="Blocked" value={`${blocked}`} />
                 <Metric label="Priced" value={`${list.filter((t) => t.value_usd != null).length}/${list.length}`} />
               </View>
-              <Text className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+              <Text className="font-sans text-sm font-semibold text-neutral-800 dark:text-neutral-200">
                 {payable.length
                   ? `You can pay ${need.toFixed(2)} USDC with ${payable
                       .slice(0, 3)
@@ -266,9 +270,9 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
             <TokenCard key={t.mint} cur={cur} rates={rates.data} t={t} />
           ))}
           {q.data?.hidden ? (
-            <Text className="text-xs text-neutral-500">+ {q.data.hidden} more tokens not shown</Text>
+            <Text className="font-sans text-xs text-neutral-500">+ {q.data.hidden} more tokens not shown</Text>
           ) : null}
-          <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+          <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
             Read-only: Dentro never moves these tokens unless you approve a payment.
           </Text>
         </>

@@ -3,3 +3,135 @@
 
 @import 'heroui-native/styles';
 @source '../node_modules/heroui-native/lib';
+
+/*
+ * Dentro look, taken from the web app (web/index.html :root and the 9-10 Dec redesign):
+ * near-black violet background, violet→blue brand gradient, Righteous for display titles, Inter for text,
+ * JetBrains Mono for kickers and codes. The same values live in src/features/shell/theme.ts for inline styles.
+ */
+@theme {
+  --font-sans: Inter;
+  --font-display: Righteous;
+  --font-mono: JetBrainsMono;
+
+  /* Brand + status (web --acc, --acc2, --ok, --neg, --warn) */
+  --color-brand: #a78bfa;
+  --color-brand2: #60a5fa;
+  --color-brand-soft: #c4b5fd;
+  --color-brand-ink: #141416;
+  --color-ok: #5eead4;
+  --color-neg: #f87171;
+  --color-warn: #fbbf24;
+  --color-warn-soft: #fde68a;
+  --color-card: #17171f;
+  --color-line: #262632;
+  --color-line2: #373746;
+
+  /* The grey ramp the screens use, retuned to the web's violet-tinted greys (web --bg, --bg2, --bd, --mut...) */
+  --color-black: #0d0d12;
+  --color-neutral-50: #fafaf7;
+  --color-neutral-100: #f5f5f0;
+  --color-neutral-200: #e4e4e9;
+  --color-neutral-300: #c9c9d1;
+  --color-neutral-400: #a1a1aa;
+  --color-neutral-500: #8a8a96;
+  --color-neutral-600: #5f5f6c;
+  --color-neutral-700: #373746;
+  --color-neutral-800: #262632;
+  --color-neutral-900: #16161e;
+  --color-neutral-950: #0d0d12;
+
+  /* Status ramps the screens use (green/amber/red), tuned to the web's --ok / --warn / --neg on dark */
+  --color-green-100: #ccfbf1;
+  --color-green-300: #99f6e4;
+  --color-green-400: #5eead4;
+  --color-green-700: #0f766e;
+  --color-green-800: #115e59;
+  --color-green-950: #0e2a28;
+  --color-amber-300: #fde68a;
+  --color-amber-400: #fbbf24;
+  --color-amber-950: #2a2208;
+  --color-red-300: #fca5a5;
+  --color-red-400: #f87171;
+  --color-red-950: #2c1418;
+
+  --radius: 0.75rem;
+}
+
+@layer theme {
+  :root {
+    @variant dark {
+      --background: #0d0d12;
+      --foreground: #f5f5f0;
+      --surface: #17171f;
+      --surface-foreground: #f5f5f0;
+      --surface-secondary: #20202a;
+      --surface-secondary-foreground: #f5f5f0;
+      --surface-tertiary: #25252f;
+      --surface-tertiary-foreground: #f5f5f0;
+      --overlay: #1a1a23;
+      --overlay-foreground: #f5f5f0;
+      --muted: #a1a1aa;
+      --default: #20202a;
+      --default-foreground: #f5f5f0;
+      --accent: #a78bfa;
+      --accent-foreground: #141416;
+      --field-background: #0d0d12;
+      --field-foreground: #f5f5f0;
+      --field-placeholder: #8a8a96;
+      --field-border: #373746;
+      --field-border-width: 1px;
+      --success: #5eead4;
+      --success-foreground: #141416;
+      --warning: #fbbf24;
+      --warning-foreground: #141416;
+      --danger: #f87171;
+      --danger-foreground: #141416;
+      --segment: #2c2c3a;
+      --segment-foreground: #f5f5f0;
+      --border: #262632;
+      --separator: #373746;
+      --focus: #a78bfa;
+      --link: #c4b5fd;
+      --surface-shadow: 0 0 0 1px #262632;
+      --field-shadow: 0 0 0 0 transparent;
+    }
+
+    @variant light {
+      --background: #f6f5fb;
+      --foreground: #16161e;
+      --surface: #ffffff;
+      --surface-secondary: #f0eef8;
+      --surface-tertiary: #e9e6f5;
+      --muted: #5f5f6c;
+      --accent: #7c5cf0;
+      --accent-foreground: #ffffff;
+      --field-border: #d9d6e8;
+      --field-border-width: 1px;
+      --border: #e4e2ef;
+      --link: #6d4fe0;
+      --surface-shadow: 0 0 0 1px #e4e2ef;
+    }
+  }
+}
+
+/* Buttons are pills with the brand gradient, like the web's .btn */
+@layer components {
+  .button__root--variant-primary {
+    background-image: linear-gradient(135deg, #a78bfa, #60a5fa);
+  }
+  .button__label {
+    font-family: Inter;
+    font-weight: 700;
+  }
+  .button__root--variant-outline {
+    border-color: var(--separator);
+  }
+  .card__label {
+    font-family: Inter;
+    font-weight: 700;
+  }
+  .card__description {
+    font-family: Inter;
+  }
+}

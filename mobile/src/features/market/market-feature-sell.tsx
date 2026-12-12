@@ -56,13 +56,15 @@ function Chips({
           onPress={() => onSelect(id)}
           className={
             id === selected
-              ? 'rounded-full bg-neutral-900 px-3 py-1 dark:bg-white'
-              : 'rounded-full border border-neutral-300 px-3 py-1 dark:border-neutral-700'
+              ? 'min-h-9 justify-center rounded-full border border-[#5b4ca0] bg-brand/15 px-3.5 py-1.5'
+              : 'min-h-9 justify-center rounded-full border border-neutral-300 px-3.5 py-1.5 dark:border-neutral-700'
           }
         >
           <Text
             className={
-              id === selected ? 'text-xs text-white dark:text-black' : 'text-xs text-neutral-700 dark:text-neutral-300'
+              id === selected
+                ? 'font-sans text-xs font-semibold text-[#5b3fd0] dark:text-[#ede9fe]'
+                : 'font-sans text-xs text-neutral-700 dark:text-neutral-300'
             }
           >
             {label}
@@ -188,14 +190,14 @@ function SellForm() {
 
   return (
     <>
-      <Text className="text-base text-neutral-600 dark:text-neutral-300">
+      <Text className="font-sans text-base text-neutral-600 dark:text-neutral-300">
         Sell the Luma check-in QR of a side event you can&apos;t go to. Dentro checks the QR, the buyer pays into an
         escrow and you are paid after the event.
       </Text>
 
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
-          <Card.Title className="text-base font-bold">1 · Which side event?</Card.Title>
+          <Card.Title className="font-sans text-base font-bold">1 · Which side event?</Card.Title>
           <Chips
             items={WITH_SIDES.map((id) => [id, EVENTS[id].name])}
             selected={eventId}
@@ -218,7 +220,7 @@ function SellForm() {
 
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
-          <Card.Title className="text-base font-bold">2 · Your ticket QR</Card.Title>
+          <Card.Title className="font-sans text-base font-bold">2 · Your ticket QR</Card.Title>
           {qr ? (
             <View className="items-center gap-2">
               <Image
@@ -227,7 +229,7 @@ function SellForm() {
                 source={{ uri: qr.image }}
                 style={{ height: 180, width: 180 }}
               />
-              <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+              <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
                 {qr.source === 'sample' ? 'Sample QR (test app)' : 'QR ready · checked when you publish'}
               </Text>
               <Button isDisabled={busy} variant="ghost" onPress={resetQr}>
@@ -273,7 +275,7 @@ function SellForm() {
 
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
-          <Card.Title className="text-base font-bold">3 · Your price</Card.Title>
+          <Card.Title className="font-sans text-base font-bold">3 · Your price</Card.Title>
           <MarketUiCurrencyPicker />
           <Input
             accessibilityLabel={`Price in ${cur}`}
@@ -282,7 +284,7 @@ function SellForm() {
             placeholder={`Price in ${cur}`}
             value={price}
           />
-          <Text className="text-sm text-neutral-700 dark:text-neutral-300">
+          <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
             {usdcValue != null
               ? `${fiat(amount, cur)} ≈ ${usdc(usdcValue)} at today's rate`
               : rates.isLoading
@@ -290,9 +292,9 @@ function SellForm() {
                 : `Buyers pay in USDC, converted from ${cur} with the live rate`}
           </Text>
           {usdcValue != null && !priceOk ? (
-            <Text className="text-xs text-red-600">Price must be between 1 and 10,000 USDC.</Text>
+            <Text className="font-sans text-xs text-red-600">Price must be between 1 and 10,000 USDC.</Text>
           ) : null}
-          <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+          <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
             Buyers see your {cur} price; the USDC amount is recalculated with the live rate when they pay. You are paid
             in {API_NETWORK === 'devnet' ? 'test USDC (Solana devnet)' : 'USDC on Solana'} to your wallet.
           </Text>
@@ -302,7 +304,9 @@ function SellForm() {
       </Card>
 
       {result ? <ToolsUiStatusAlert {...result} /> : null}
-      {step ? <Text className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text> : null}
+      {step ? (
+        <Text className="font-sans text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text>
+      ) : null}
       <Button isDisabled={busy || !qr || !priceOk} onPress={() => void publish()}>
         {usdcValue != null ? `Put it on sale for ${fiat(amount, cur)}` : 'Put it on sale'}
       </Button>

@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { Link } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Text, View } from 'react-native'
@@ -7,6 +8,13 @@ import { eventDates, eventOf } from '@/features/catalog/catalog'
 import { useCurrency, useRates } from '@/features/catalog/money'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
 import { DentroUiEmptyState, DentroUiErrorState } from '@/features/dentro/dentro-ui-error-state'
+import {
+  DentroUiChip,
+  DentroUiEventBanner,
+  DentroUiKicker,
+  DentroUiSectionTitle,
+  DentroUiTitle,
+} from '@/features/dentro/dentro-ui-kit'
 import { useListings } from '@/features/market/market-data-access'
 import { MarketUiCurrencyPicker } from '@/features/market/market-ui-currency-picker'
 import { MarketUiListingRow } from '@/features/market/market-ui-listing-row'
@@ -22,21 +30,44 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
   if (!e) {
     return (
       <ShellUiPage>
-        <Text className="text-base text-neutral-700 dark:text-neutral-300">This event is not on Dentro.</Text>
+        <Text className="font-sans text-base text-neutral-700 dark:text-neutral-300">This event is not on Dentro.</Text>
       </ShellUiPage>
     )
   }
 
   return (
     <ShellUiPage onRefresh={() => void listings.refetch()} refreshing={listings.isRefetching}>
-      <View className="gap-1 pt-2">
-        <Text className="text-2xl font-bold text-neutral-900 dark:text-white">{e.name}</Text>
-        <Text className="text-sm text-neutral-500 dark:text-neutral-400">
-          {e.city} · {eventDates(e)}
-        </Text>
+      <View className="pt-2">
+        <DentroUiEventBanner eventId={eventId} height={214}>
+          <DentroUiKicker color="rgba(255,255,255,0.75)">
+            {`${e.sideOnly ? 'Side events' : 'Tickets & side events'} · ${e.city}`}
+          </DentroUiKicker>
+          <DentroUiTitle color="#ffffff" size={32}>
+            {e.name}
+          </DentroUiTitle>
+          <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
+            <View className="flex-row items-center gap-1.5">
+              <Ionicons color="rgba(255,255,255,0.86)" name="calendar-outline" size={15} />
+              <Text className="font-sans text-sm" style={{ color: 'rgba(255,255,255,0.86)' }}>
+                {eventDates(e)}
+              </Text>
+            </View>
+            <View className="flex-row items-center gap-1.5">
+              <Ionicons color="rgba(255,255,255,0.86)" name="location-outline" size={15} />
+              <Text className="font-sans text-sm" style={{ color: 'rgba(255,255,255,0.86)' }}>
+                {e.city}
+              </Text>
+            </View>
+          </View>
+        </DentroUiEventBanner>
       </View>
       <MarketUiCurrencyPicker />
-      {listings.isLoading ? <Text className="text-sm text-neutral-500">Loading listings...</Text> : null}
+      {list.length ? (
+        <DentroUiSectionTitle right={<DentroUiChip label={String(list.length)} tone="brand" />}>
+          Listings
+        </DentroUiSectionTitle>
+      ) : null}
+      {listings.isLoading ? <Text className="font-sans text-sm text-neutral-500">Loading listings...</Text> : null}
       {listings.isError ? (
         <DentroUiErrorState
           error={listings.error}

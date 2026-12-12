@@ -4,7 +4,7 @@ export default function MarketLayout() {
   return (
     <ShellUiStackLayout
       screens={[
-        { name: 'index', title: 'Market', icon: 'storefront-outline' },
+        { name: 'index', title: 'Market', icon: 'bag-handle-outline', logo: true },
         { name: '[event]', title: 'Event', icon: 'calendar-outline' },
         { name: 'listing/[id]', title: 'Listing', icon: 'ticket-outline' },
         { name: 'scan', title: 'Check a QR', icon: 'qr-code-outline' },

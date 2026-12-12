@@ -92,7 +92,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
           </Button>
         ) : (
           <>
-            <Card.Title className="text-base font-bold">What went wrong?</Card.Title>
+            <Card.Title className="font-sans text-base font-bold">What went wrong?</Card.Title>
             <View className="gap-2" accessibilityRole="radiogroup">
               {REASONS.map((r) => (
                 <Pressable
@@ -103,15 +103,15 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
                   onPress={() => setReason(r)}
                   className={
                     r === reason
-                      ? 'rounded-xl bg-neutral-900 px-3 py-2 dark:bg-white'
+                      ? 'rounded-xl border border-[#5b4ca0] bg-brand/15 px-3 py-2'
                       : 'rounded-xl border border-neutral-300 px-3 py-2 dark:border-neutral-700'
                   }
                 >
                   <Text
                     className={
                       r === reason
-                        ? 'text-sm text-white dark:text-black'
-                        : 'text-sm text-neutral-700 dark:text-neutral-300'
+                        ? 'font-sans text-sm font-semibold text-[#5b3fd0] dark:text-[#ede9fe]'
+                        : 'font-sans text-sm text-neutral-700 dark:text-neutral-300'
                     }
                   >
                     {r}
@@ -127,11 +127,13 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
               placeholder="Details (optional)"
               value={detail}
             />
-            <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+            <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
               This freezes your payment in the escrow on-chain. Dentro reviews it within 7 days; the seller can answer
               with evidence for 72 h.
             </Text>
-            {step ? <Text className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text> : null}
+            {step ? (
+              <Text className="font-sans text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text>
+            ) : null}
             <Button isDisabled={!reason || !!step} onPress={() => void report()}>
               Freeze the payment and report
             </Button>

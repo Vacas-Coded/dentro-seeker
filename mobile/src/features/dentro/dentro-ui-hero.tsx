@@ -1,19 +1,21 @@
 import { Text, View } from 'react-native'
 
 import { API_NETWORK } from '@/api/config'
+import { DentroUiChip, DentroUiLogoMark } from '@/features/dentro/dentro-ui-kit'
+import { fonts } from '@/features/shell/theme'
 
+/** Brand block of the Wallet tab: logo tile, gradient-coloured wordmark in the display face, test-network chip. */
 export function DentroUiHero() {
   return (
-    <View className="items-center gap-2 pt-6 pb-2">
-      <Text className="text-5xl font-extrabold tracking-tight text-neutral-900 dark:text-white">Dentro</Text>
-      <Text className="text-center text-base text-neutral-500 dark:text-neutral-400">
+    <View className="items-center gap-3 pt-6 pb-2">
+      <DentroUiLogoMark size={64} />
+      <Text className="text-brand" style={{ fontFamily: fonts.display, fontSize: 44, lineHeight: 50 }}>
+        Dentro
+      </Text>
+      <Text className="text-center font-sans text-base leading-6 text-neutral-500 dark:text-neutral-400">
         Buy and sell event tickets safely. Payments wait in escrow until you are in.
       </Text>
-      <View className="mt-1 rounded-full bg-amber-100 px-3 py-1 dark:bg-amber-900">
-        <Text className="text-xs font-semibold uppercase text-amber-800 dark:text-amber-200">
-          Solana {API_NETWORK} · test app
-        </Text>
-      </View>
+      <DentroUiChip icon="flask-outline" label={`Solana ${API_NETWORK} · test app`} tone="warn" />
     </View>
   )
 }

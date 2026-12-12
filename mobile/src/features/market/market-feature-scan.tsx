@@ -65,7 +65,7 @@ function Scanner() {
 
   return (
     <>
-      <Text className="text-base text-neutral-600 dark:text-neutral-300">
+      <Text className="font-sans text-base text-neutral-600 dark:text-neutral-300">
         Scan a Luma side-event ticket QR to check it before you sell it or buy it in person. Nothing is saved.
       </Text>
       <View className="flex-row flex-wrap gap-2">
@@ -78,13 +78,15 @@ function Scanner() {
             }}
             className={
               id === eventId
-                ? 'rounded-full bg-neutral-900 px-3 py-1 dark:bg-white'
-                : 'rounded-full border border-neutral-300 px-3 py-1 dark:border-neutral-700'
+                ? 'min-h-9 justify-center rounded-full border border-[#5b4ca0] bg-brand/15 px-3.5 py-1.5'
+                : 'min-h-9 justify-center rounded-full border border-neutral-300 px-3.5 py-1.5 dark:border-neutral-700'
             }
           >
             <Text
               className={
-                id === eventId ? 'text-xs text-white dark:text-black' : 'text-xs text-neutral-700 dark:text-neutral-300'
+                id === eventId
+                  ? 'font-sans text-xs font-semibold text-[#5b3fd0] dark:text-[#ede9fe]'
+                  : 'font-sans text-xs text-neutral-700 dark:text-neutral-300'
               }
             >
               {EVENTS[id].name}
@@ -99,13 +101,15 @@ function Scanner() {
             onPress={() => setSideId(sid)}
             className={
               sid === sideId
-                ? 'rounded-full bg-neutral-900 px-3 py-1 dark:bg-white'
-                : 'rounded-full border border-neutral-300 px-3 py-1 dark:border-neutral-700'
+                ? 'min-h-9 justify-center rounded-full border border-[#5b4ca0] bg-brand/15 px-3.5 py-1.5'
+                : 'min-h-9 justify-center rounded-full border border-neutral-300 px-3.5 py-1.5 dark:border-neutral-700'
             }
           >
             <Text
               className={
-                sid === sideId ? 'text-xs text-white dark:text-black' : 'text-xs text-neutral-700 dark:text-neutral-300'
+                sid === sideId
+                  ? 'font-sans text-xs font-semibold text-[#5b3fd0] dark:text-[#ede9fe]'
+                  : 'font-sans text-xs text-neutral-700 dark:text-neutral-300'
               }
             >
               {name}
@@ -123,7 +127,7 @@ function Scanner() {
             onBarcodeScanned={busy ? undefined : ({ data }) => void onScanned(data)}
             style={{ height: 360, width: '100%' }}
           />
-          <Text className="p-3 text-center text-sm text-neutral-600 dark:text-neutral-300">
+          <Text className="font-sans p-3 text-center text-sm text-neutral-600 dark:text-neutral-300">
             {busy ? 'Checking the QR...' : 'Point the camera at the QR'}
           </Text>
         </Card>

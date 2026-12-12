@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native'
 
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { useGetBalance } from '@/features/wallet/data-access/use-get-balance'
+import { DentroUiPrice } from '@/features/dentro/dentro-ui-kit'
 import { formatError } from './util/format-error'
 import { WalletUiStatusAlert } from './ui/wallet-ui-status-alert'
 
@@ -36,7 +37,7 @@ export function WalletFeatureBalance({ account }: { account: Account }) {
         <View className="gap-1">
           <View className="flex-row items-center gap-2">
             <Ionicons color={tintColor} name="cash-outline" size={22} />
-            <Card.Title className="flex-1 text-xl font-bold">Balance</Card.Title>
+            <Card.Title className="font-sans flex-1 text-xl font-bold">Balance</Card.Title>
             <Pressable
               accessibilityLabel="Refresh balance"
               disabled={balance.isFetching}
@@ -47,9 +48,11 @@ export function WalletFeatureBalance({ account }: { account: Account }) {
           </View>
         </View>
         <View className="gap-1">
-          <Text className="text-2xl font-bold text-neutral-900 text-right dark:text-white">{balanceText}</Text>
+          <View className="items-end">
+            <DentroUiPrice size={26}>{balanceText}</DentroUiPrice>
+          </View>
           {isStale ? (
-            <Text className="text-right text-sm text-neutral-500 dark:text-neutral-400">
+            <Text className="font-sans text-right text-sm text-neutral-500 dark:text-neutral-400">
               Last known value; refresh failed
             </Text>
           ) : null}
