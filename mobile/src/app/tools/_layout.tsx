@@ -2,8 +2,10 @@ import { Stack } from 'expo-router/stack'
 
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiHeaderTitle } from '@/features/shell/ui/shell-ui-page-header'
+import { useT } from '@/i18n/i18n'
 
 export default function ToolsLayout() {
+  const t = useT()
   const { foregroundColor, navigationHeaderOptions, tintColor } = useTheme()
 
   return (
@@ -21,14 +23,14 @@ export default function ToolsLayout() {
               foregroundColor={foregroundColor}
               icon="construct-outline"
               tintColor={tintColor}
-              title="Tools"
+              title={t('Tools')}
             />
           ),
-          title: 'Tools',
+          title: t('Tools'),
         }}
       />
-      <Stack.Screen name="network" options={{ title: 'Network tools' }} />
-      <Stack.Screen name="transaction" options={{ title: 'Transaction tools' }} />
+      <Stack.Screen name="network" options={{ title: t('Network tools') }} />
+      <Stack.Screen name="transaction" options={{ title: t('Transaction tools') }} />
       <Stack.Screen
         name="wallet-actions"
         options={{
@@ -37,10 +39,10 @@ export default function ToolsLayout() {
               foregroundColor={foregroundColor}
               icon="wallet-outline"
               tintColor={tintColor}
-              title="Wallet actions"
+              title={t('Wallet actions')}
             />
           ),
-          title: 'Wallet actions',
+          title: t('Wallet actions'),
         }}
       />
     </Stack>

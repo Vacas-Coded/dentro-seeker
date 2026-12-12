@@ -15,6 +15,7 @@ import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-bu
 import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 import { formatError } from '@/features/wallet/util/format-error'
+import { locale, t, useT } from '@/i18n/i18n'
 
 type WalletActivityGroup = {
   dateKey: string
@@ -24,31 +25,24 @@ type WalletActivityGroup = {
 
 type WalletActivityTransaction = NonNullable<ReturnType<typeof useGetTransactionSignatures>['data']>[number]
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-})
-
-const timeFormatter = new Intl.DateTimeFormat(undefined, {
-  hour: 'numeric',
-  minute: '2-digit',
-})
-
 function formatDate(blockTime: WalletActivityTransaction['blockTime']) {
   if (blockTime === null) {
-    return 'Unknown date'
+    return t('Unknown date')
   }
 
-  return dateFormatter.format(new Date(Number(blockTime) * 1000))
+  return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(
+    new Date(Number(blockTime) * 1000),
+  )
 }
 
 function formatTime(blockTime: WalletActivityTransaction['blockTime']) {
   if (blockTime === null) {
-    return 'Time unavailable'
+    return t('Time unavailable')
   }
 
-  return timeFormatter.format(new Date(Number(blockTime) * 1000))
+  return new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' }).format(
+    new Date(Number(blockTime) * 1000),
+  )
 }
 
 function getDateKey(blockTime: WalletActivityTransaction['blockTime']) {
@@ -83,17 +77,18 @@ function getTransactionStatus(transaction: WalletActivityTransaction): {
   label: string
 } {
   if (transaction.err) {
-    return { color: 'danger', label: 'Failed' }
+    return { color: 'danger', label: t('Failed') }
   }
 
   if (transaction.confirmationStatus === 'finalized') {
-    return { color: 'success', label: 'Success' }
+    return { color: 'success', label: t('Success') }
   }
 
-  return { color: 'default', label: transaction.confirmationStatus === 'confirmed' ? 'Confirmed' : 'Pending' }
+  return { color: 'default', label: transaction.confirmationStatus === 'confirmed' ? t('Confirmed') : t('Pending') }
 }
 
 export function WalletFeatureActivity() {
+  useT()
   const wallet = useMobileWallet()
   const { account, connect } = wallet
 
@@ -102,13 +97,14 @@ export function WalletFeatureActivity() {
       {account ? (
         <WalletFeatureActivityList account={account} />
       ) : (
-        <WalletUiConnectButton connect={connect}>Connect Wallet</WalletUiConnectButton>
+        <WalletUiConnectButton connect={connect}>{t('Connect wallet')}</WalletUiConnectButton>
       )}
     </ShellUiPage>
   )
 }
 
 function WalletFeatureActivityList({ account }: { account: Account }) {
+  useT()
   const { cluster } = useAppCluster()
   const { tintColor } = useTheme()
   const activity = useGetTransactionSignatures(account.address)
@@ -125,10 +121,10 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-row items-center gap-2">
                 <Ionicons color={tintColor} name="time-outline" size={22} />
-                <Card.Title className="font-sans text-xl font-bold">Activity</Card.Title>
+                <Card.Title className="font-sans text-xl font-bold">{t('Activity')}</Card.Title>
               </View>
               <Button
-                accessibilityLabel="Refresh activity"
+                accessibilityLabel={t('Refresh activity')}
                 isDisabled={activity.isFetching}
                 isIconOnly
                 size="sm"
@@ -139,26 +135,32 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
               </Button>
             </View>
             <Card.Description className="leading-relaxed">
-              Latest confirmed transactions on {cluster.label}.
+              {t('Latest confirmed transactions on {cluster}.', { cluster: cluster.label })}
             </Card.Description>
           </View>
           {activity.isError ? (
-            <WalletUiStatusAlert description={formatError(activity.error)} status="danger" title="Activity error" />
+            <WalletUiStatusAlert
+              description={formatError(activity.error)}
+              status="danger"
+              title={t('Activity error')}
+            />
           ) : null}
         </Card.Body>
       </Card>
 
       {activity.isLoading ? (
-        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">Loading activity...</Text>
+        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">{t('Loading activity...')}</Text>
       ) : transactions === undefined ? (
         // Without this branch a failed read falls through to the empty state and claims there is
         // no activity, which is indistinguishable from a genuinely empty history.
-        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">Unable to load activity.</Text>
+        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
+          {t('Unable to load activity.')}
+        </Text>
       ) : groups.length ? (
         <View className="gap-5">
           {isStale ? (
             <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400">
-              Last known activity; refresh failed
+              {t('Last known activity; refresh failed')}
             </Text>
           ) : null}
           {groups.map((group) => (
@@ -184,8 +186,10 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
                         <View className="flex-row items-start justify-between gap-3">
                           <View className="flex-1 flex-row items-center gap-2">
                             <Pressable
-                              accessibilityHint="Opens this transaction in Solana Explorer."
-                              accessibilityLabel={`Open transaction ${transaction.signature}`}
+                              accessibilityHint={t('Opens this transaction in Solana Explorer.')}
+                              accessibilityLabel={t('Open transaction {signature}', {
+                                signature: transaction.signature,
+                              })}
                               accessibilityRole="link"
                               onPress={() => void Linking.openURL(explorerUrl)}
                             >
@@ -201,7 +205,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
                         </View>
                         <View className="flex-row items-center justify-between gap-3">
                           <Text className="font-sans flex-1 text-sm text-neutral-600 dark:text-neutral-300">
-                            Slot {transaction.slot.toLocaleString()}
+                            {t('Slot {slot}', { slot: transaction.slot.toLocaleString(locale()) })}
                           </Text>
                           <Text className="font-sans text-right text-sm text-neutral-600 dark:text-neutral-300">
                             {formatTime(transaction.blockTime)}
@@ -216,7 +220,9 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
           ))}
         </View>
       ) : (
-        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">No recent activity found.</Text>
+        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
+          {t('No recent activity found.')}
+        </Text>
       )}
     </View>
   )

@@ -4,6 +4,7 @@ import type { Account, useMobileWallet } from '@wallet-ui/react-native-kit'
 import type { SolanaClient } from '@/features/cluster/data-access/create-solana-client'
 import { ToolsUiActionCard } from '@/features/tools/ui/tools-ui-action-card'
 import { executeWalletSignTransaction } from '@/features/wallet/util/execute-wallet-sign-transaction'
+import { useT } from '@/i18n/i18n'
 
 export function ToolsFeatureSignTransaction({
   account,
@@ -14,26 +15,27 @@ export function ToolsFeatureSignTransaction({
   client: SolanaClient
   signTransactions: ReturnType<typeof useMobileWallet>['signTransactions']
 }) {
+  const t = useT()
   const { isPending, mutateAsync } = useMutation({
     mutationFn: (text: string) => executeWalletSignTransaction({ account, client, signTransactions, text }),
   })
 
   return (
     <ToolsUiActionCard
-      actionLabel="Sign Transaction"
+      actionLabel={t('Sign Transaction')}
       defaultText="Hello Solana!"
-      description="Create a memo transaction and request a wallet signature."
+      description={t('Create a memo transaction and request a wallet signature.')}
       isLoading={isPending}
       onSubmit={async (text) => {
         const signature = await mutateAsync(text)
 
         return {
-          description: `Signature: ${signature}`,
+          description: t('Signature: {signature}', { signature }),
           status: 'success',
-          title: 'Transaction signed',
+          title: t('Transaction signed'),
         }
       }}
-      title="Sign Transaction"
+      title={t('Sign Transaction')}
     />
   )
 }

@@ -7,8 +7,10 @@ import { ToolsFeatureSignIn } from '@/features/tools/tools-feature-sign-in'
 import { ToolsFeatureSignMessage } from '@/features/tools/tools-feature-sign-message'
 import { ToolsFeatureSignTransaction } from '@/features/tools/tools-feature-sign-transaction'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
+import { useT } from '@/i18n/i18n'
 
 export function ToolsFeatureWalletActions() {
+  const t = useT()
   const wallet = useMobileWallet()
   const { client, cluster } = useAppCluster()
   const { account, connect } = wallet
@@ -28,7 +30,7 @@ export function ToolsFeatureWalletActions() {
         </>
       ) : (
         <WalletUiConnectButton connect={connect} size="lg">
-          Connect Wallet
+          {t('Connect wallet')}
         </WalletUiConnectButton>
       )}
     </ShellUiPage>

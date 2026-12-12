@@ -25,6 +25,7 @@ import {
 } from '@/features/dentro/dentro-ui-kit'
 import { DentroUiOpenOnWeb } from '@/features/dentro/dentro-ui-open-on-web'
 import { useListing } from '@/features/market/market-data-access'
+import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
 import { listingDay } from '@/features/market/market-ui-listing-row'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { useSession } from '@/features/session/use-session'
@@ -35,11 +36,13 @@ import { showWalletMissing } from '@/features/wallet/ui/wallet-ui-missing'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
 import { isWalletCancelled, isWalletNotFound } from '@/features/wallet/util/wallet-errors'
 import type { Listing } from '@/api/types'
+import { useT } from '@/i18n/i18n'
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 export function MarketFeatureListing({ id }: { id: string }) {
   const { listing, isLoading, isError, error, refetch, isFetching } = useListing(id)
+  const t = useT()
   const rates = useRates()
   const cur = useCurrency()
 
@@ -50,7 +53,7 @@ export function MarketFeatureListing({ id }: { id: string }) {
           error={error}
           onRetry={() => void refetch()}
           retrying={isFetching}
-          title="Couldn't load this listing"
+          title={t("Couldn't load this listing")}
         />
       </ShellUiPage>
     )
@@ -59,7 +62,7 @@ export function MarketFeatureListing({ id }: { id: string }) {
     return (
       <ShellUiPage>
         <Text className="font-sans text-base text-neutral-700 dark:text-neutral-300">
-          {isLoading ? 'Loading...' : "This listing isn't on sale any more."}
+          {isLoading ? t('Loading...') : t("This listing isn't on sale any more.")}
         </Text>
       </ShellUiPage>
     )
@@ -80,7 +83,7 @@ export function MarketFeatureListing({ id }: { id: string }) {
           </DentroUiTitle>
           <DentroUiChip
             icon={listing.kind === 'qr' ? 'qr-code-outline' : 'swap-horizontal-outline'}
-            label={listing.kind === 'qr' ? 'Guest-list QR' : 'Ticket transfer'}
+            label={listing.kind === 'qr' ? t('Guest-list QR') : t('Ticket transfer')}
             tone={listing.kind === 'qr' ? 'warn' : 'ok'}
           />
         </DentroUiEventBanner>
@@ -94,15 +97,17 @@ export function MarketFeatureListing({ id }: { id: string }) {
           </View>
         </View>
         <View className="border-neutral-200 dark:border-neutral-800" style={{ borderTopWidth: 1, paddingTop: 6 }}>
-          <CostRow label="Ticket" value={usdc(listing.price_usdc)} />
-          <CostRow label="Dentro fee (2.5%)" value={usdc(cost.fee)} />
-          <CostRow label="Network" value={usdc(cost.net)} />
-          <CostRow strong label="You pay" value={usdc(cost.tot)} />
+          <CostRow label={t('Ticket')} value={usdc(listing.price_usdc)} />
+          <CostRow label={t('Dentro fee (2.5%)')} value={usdc(cost.fee)} />
+          <CostRow label={t('Network')} value={usdc(cost.net)} />
+          <CostRow strong label={t('You pay')} value={usdc(cost.tot)} />
         </View>
         {listing.currency && listing.price_fiat != null ? (
           <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-            Seller&apos;s price: {listing.price_fiat} {listing.currency}. The USDC amount is recalculated with the live
-            rate when you pay.
+            {t("Seller's price: {price} {currency}. The USDC amount is recalculated with the live rate when you pay.", {
+              price: listing.price_fiat,
+              currency: listing.currency,
+            })}
           </Text>
         ) : null}
         <DentroUiAttribution />
@@ -112,10 +117,10 @@ export function MarketFeatureListing({ id }: { id: string }) {
           <DentroUiAvatar seller={listing.seller} size={40} />
           <View className="flex-1">
             <Text className="font-sans text-base font-bold text-neutral-900 dark:text-white">
-              {listing.seller?.name || 'Dentro user'}
+              {listing.seller?.name || t('Dentro user')}
             </Text>
             <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400">
-              {listing.seller?.sales ? `${listing.seller.sales} sold on Dentro` : 'Seller'}
+              {listing.seller?.sales ? t('{n} sold on Dentro', { n: listing.seller.sales }) : t('Seller')}
             </Text>
           </View>
         </View>
@@ -136,16 +141,17 @@ export function MarketFeatureListing({ id }: { id: string }) {
         >
           <Ionicons color={colors.warnSoft} name="shield-checkmark-outline" size={16} style={{ marginTop: 1 }} />
           <Text className="flex-1 font-sans text-xs leading-5" style={{ color: colors.warnSoft }}>
-            Your payment waits in an on-chain escrow until the event is over. Test app: Solana devnet with test USDC, no
-            real money moves.
+            {t(
+              'Your payment waits in an on-chain escrow until the event is over. Test app: Solana devnet with test USDC, no real money moves.',
+            )}
           </Text>
         </View>
       </DentroUiCard>
-      <SessionUiGate why="Buying needs your wallet: you approve the payment in it, in one step.">
+      <SessionUiGate why={t('Buying needs your wallet: you approve the payment in it, in one step.')}>
         <MarketFeatureBuy listing={listing} total={cost.tot} />
       </SessionUiGate>
       <DentroUiOpenOnWeb
-        label="Make a lower offer or message the seller on the Dentro web app"
+        label={t('Make a lower offer or message the seller on the Dentro web app')}
         path={`/?l=${listing.id}`}
       />
     </ShellUiPage>
@@ -181,6 +187,7 @@ function CostRow({ label, value, strong }: { label: string; value: string; stron
 type Status = { status: 'success' | 'danger'; title: string; description: string } | null
 
 function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number }) {
+  const t = useT()
   const { wallet, address } = useSession()
   const qc = useQueryClient()
   const balance = useQuery({ queryKey: ['dentro', 'wallet'], queryFn: api.wallet, staleTime: 10_000 })
@@ -188,18 +195,22 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
   const [result, setResult] = useState<Status>(null)
   const [email, setEmail] = useState('')
   const needsEmail = listing.custody_flow === 'platform'
+  // Issue #17: with a Luma account linked in Profile, the ticket goes there and the email field is not shown.
+  const { linked } = useProfile()
+  const lumaEmail = linked?.luma_email ?? null
+  const ticketEmail = lumaEmail ?? email.trim()
   const have = balance.data?.usdc ?? 0
   const enough = have + 1e-9 >= total
 
   async function faucet() {
-    setStep('Minting 100 test USDC to your wallet...')
+    setStep(t('Minting 100 test USDC to your wallet...'))
     setResult(null)
     try {
       await api.faucet()
       await balance.refetch()
-      setResult({ status: 'success', title: '+100 test USDC', description: 'Free test money, nothing real.' })
+      setResult({ status: 'success', title: t('+100 test USDC'), description: t('Free test money, nothing real.') })
     } catch (e) {
-      setResult({ status: 'danger', title: 'Could not get test USDC', description: errorText(e) })
+      setResult({ status: 'danger', title: t('Could not get test USDC'), description: errorText(e) })
     } finally {
       setStep(null)
     }
@@ -210,10 +221,10 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
     setResult(null)
     let orderId: string | null = null
     try {
-      setStep('Reserving the listing...')
-      const created = await api.createOrder(listing.id, needsEmail ? email.trim() : undefined)
+      setStep(t('Reserving the listing...'))
+      const created = await api.createOrder(listing.id, needsEmail ? ticketEmail : undefined)
       orderId = created.order.id
-      setStep('Approve the payment in your wallet...')
+      setStep(t('Approve the payment in your wallet...'))
       let signed: string
       try {
         signed = await signServerTransaction({
@@ -226,7 +237,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
         await api.cancelOrder(orderId).catch(() => undefined)
         throw e
       }
-      setStep('Locking the test USDC in the escrow (Solana devnet)...')
+      setStep(t('Locking the test USDC in the escrow (Solana devnet)...'))
       let state = (await api.submitOrder(orderId, signed)).state
       for (let i = 0; state === 'confirming' && i < 24; i++) {
         await sleep(2500)
@@ -237,8 +248,8 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
       void qc.invalidateQueries({ queryKey: ['dentro'] })
       setResult({
         status: 'success',
-        title: state === 'confirming' ? 'Payment sent · confirming on devnet' : 'Paid · QR unlocked',
-        description: 'Find it in My tickets.',
+        title: state === 'confirming' ? t('Payment sent · confirming on devnet') : t('Paid · QR unlocked'),
+        description: t('Find it in My tickets.'),
       })
       if (state !== 'confirming') router.push({ pathname: '/tickets/[id]', params: { id: orderId } })
     } catch (e) {
@@ -246,9 +257,9 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
       if (isWalletNotFound(e)) showWalletMissing()
       setResult({
         status: 'danger',
-        title: cancelled ? 'Payment cancelled' : 'Payment not completed',
+        title: cancelled ? t('Payment cancelled') : t('Payment not completed'),
         description: cancelled
-          ? 'You closed the wallet without approving. The listing was released and nothing was paid.'
+          ? t('You closed the wallet without approving. The listing was released and nothing was paid.')
           : errorText(e),
       })
       void balance.refetch()
@@ -261,39 +272,71 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
     <Card className="gap-3 p-4">
       <Card.Body className="gap-3">
         <View className="flex-row items-center justify-between">
-          <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">Your devnet wallet</Text>
+          <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">{t('Your devnet wallet')}</Text>
           <Text className="font-mono text-sm font-bold text-neutral-900 dark:text-white">
             {balance.isLoading ? '...' : usdc(have)}
           </Text>
         </View>
-        {needsEmail ? (
-          <Input
-            autoCapitalize="none"
-            keyboardType="email-address"
-            onChangeText={setEmail}
-            placeholder="Email for the ticket transfer"
-            value={email}
-          />
+        {needsEmail && lumaEmail ? (
+          <View
+            style={{
+              alignItems: 'center',
+              backgroundColor: 'rgba(94,234,212,0.07)',
+              borderColor: 'rgba(94,234,212,0.25)',
+              borderRadius: 12,
+              borderWidth: 1,
+              flexDirection: 'row',
+              gap: 10,
+              paddingHorizontal: 12,
+              paddingVertical: 10,
+            }}
+          >
+            <Ionicons color={colors.ok} name="calendar-outline" size={18} />
+            <View className="flex-1">
+              <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">
+                {t('Sent to your Luma account')}
+              </Text>
+              <Text className="font-mono text-xs text-neutral-600 dark:text-neutral-300" numberOfLines={1}>
+                {lumaEmail}
+              </Text>
+            </View>
+            <Text className="font-sans text-xs text-brand underline" onPress={() => router.navigate('/profile')}>
+              {t('Change')}
+            </Text>
+          </View>
+        ) : needsEmail ? (
+          <View className="gap-1">
+            <Input
+              autoCapitalize="none"
+              keyboardType="email-address"
+              onChangeText={setEmail}
+              placeholder={t('Email for the ticket transfer')}
+              value={email}
+            />
+            <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+              {t('Tip: link your Luma account in Profile and skip this next time.')}
+            </Text>
+          </View>
         ) : null}
         {result ? <ToolsUiStatusAlert {...result} /> : null}
         {step ? <Text className="font-sans text-sm font-semibold text-brand">{step}</Text> : null}
         {enough ? (
-          <Button isDisabled={!!step || (needsEmail && !email.includes('@'))} onPress={() => void buy()}>
-            {`Pay ${usdc(total)}`}
+          <Button isDisabled={!!step || (needsEmail && !EMAIL_RE.test(ticketEmail))} onPress={() => void buy()}>
+            {t('Pay {amount}', { amount: usdc(total) })}
           </Button>
         ) : (
           <Button isDisabled={!!step || balance.isLoading} onPress={() => void faucet()}>
-            {`Get 100 test USDC to pay ${usdc(total)}`}
+            {t('Get 100 test USDC to pay {amount}', { amount: usdc(total) })}
           </Button>
         )}
         <Link asChild href={{ pathname: '/pay', params: { need: String(total) } }}>
-          <Button variant="ghost">See which of your tokens could pay</Button>
+          <Button variant="ghost">{t('See which of your tokens could pay')}</Button>
         </Link>
         <Text
           className="font-sans text-xs text-neutral-500 underline dark:text-neutral-400"
           onPress={() => void Linking.openURL('https://explorer.solana.com/?cluster=devnet')}
         >
-          Payments run on Solana devnet
+          {t('Payments run on Solana devnet')}
         </Text>
       </Card.Body>
     </Card>

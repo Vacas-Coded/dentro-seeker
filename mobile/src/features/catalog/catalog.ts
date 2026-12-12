@@ -1,5 +1,6 @@
 import type { Listing } from '@/api/types'
 import { EVENTS, type CatalogEvent } from '@/features/catalog/catalog-data'
+import { locale, t } from '@/i18n/i18n'
 
 export { EVENTS, type CatalogEvent }
 
@@ -12,17 +13,17 @@ export function eventOf(id: string): CatalogEvent | null {
 /** Same naming as api/_catalog.js itemName(): side-event QR or ticket tier. */
 export function itemName(l: Pick<Listing, 'event_id' | 'kind' | 'side_id' | 'tier'>) {
   const e = eventOf(l.event_id)
-  if (!e) return 'Listing'
+  if (!e) return t('Listing')
   return l.kind === 'qr'
-    ? `${(l.side_id && e.sides[l.side_id]) || 'Side event'} · QR`
-    : `${l.tier || 'Ticket'} · ${e.name}`
+    ? `${(l.side_id && e.sides[l.side_id]) || t('Side event')} · QR`
+    : `${l.tier || t('Ticket')} · ${e.name}`
 }
 
 export function eventDates(e: CatalogEvent) {
   const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }
   const start = new Date(e.start)
   const lastDay = new Date(Date.parse(e.end) - 1)
-  return `${start.toLocaleDateString('en-US', opts)} – ${lastDay.toLocaleDateString('en-US', { ...opts, year: 'numeric' })}`
+  return `${start.toLocaleDateString(locale(), opts)} – ${lastDay.toLocaleDateString(locale(), { ...opts, year: 'numeric' })}`
 }
 
 // Buyer cost, same maths as web/app.js buyCost(): 2.5% Dentro fee + fixed network fee (0.05 USDC on the test app).

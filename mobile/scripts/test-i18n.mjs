@@ -36,7 +36,12 @@ const dynamic = []
 for (const p of files.filter((f) => !f.includes('/i18n/'))) {
   const sf = parse(p)
   const visit = (n) => {
-    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && (n.expression.text === 't' || n.expression.text === 'tk') && n.arguments.length) {
+    if (
+      ts.isCallExpression(n) &&
+      ts.isIdentifier(n.expression) &&
+      (n.expression.text === 't' || n.expression.text === 'tk') &&
+      n.arguments.length
+    ) {
       const s = lit(n.arguments[0])
       const where = `${p.slice(root.length)}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`
       if (s == null) {
@@ -48,10 +53,16 @@ for (const p of files.filter((f) => !f.includes('/i18n/'))) {
   visit(sf)
 }
 
-const ph = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',')
+const ph = (s) =>
+  [...s.matchAll(/\{(\w+)\}/g)]
+    .map((m) => m[1])
+    .sort()
+    .join(',')
 const missing = [...used].filter(([s]) => !es.has(s))
 const badPh = [...used].filter(([s]) => es.has(s) && ph(s) !== ph(es.get(s)))
 for (const [s, w] of missing) console.log(`✘ no Spanish for ${JSON.stringify(s)} (${w})`)
 for (const [s, w] of badPh) console.log(`✘ placeholders differ for ${JSON.stringify(s)} (${w})`)
-console.log(`${missing.length || badPh.length ? '✘' : '✔'} i18n: ${used.size} strings used, ${es.size} Spanish entries, ${missing.length} missing, ${badPh.length} placeholder mismatches, ${dynamic.length} t() calls with a non-literal key`)
+console.log(
+  `${missing.length || badPh.length ? '✘' : '✔'} i18n: ${used.size} strings used, ${es.size} Spanish entries, ${missing.length} missing, ${badPh.length} placeholder mismatches, ${dynamic.length} t() calls with a non-literal key`,
+)
 if (missing.length || badPh.length) process.exit(1)

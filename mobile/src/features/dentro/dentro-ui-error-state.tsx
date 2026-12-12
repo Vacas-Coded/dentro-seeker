@@ -5,11 +5,12 @@ import { Text, View } from 'react-native'
 import { errorText, OFFLINE_TEXT } from '@/features/dentro/dentro-errors'
 import { DentroUiCard, DentroUiIconTile } from '@/features/dentro/dentro-ui-kit'
 import { colors } from '@/features/shell/theme'
+import { useT } from '@/i18n/i18n'
 
 /** Plain-language error (offline, server, wallet) with a retry button. */
 export function DentroUiErrorState({
   error,
-  title = "Couldn't load this",
+  title,
   onRetry,
   retrying,
 }: {
@@ -18,8 +19,9 @@ export function DentroUiErrorState({
   onRetry?: () => void
   retrying?: boolean
 }) {
+  const t = useT()
   const text = errorText(error)
-  const offline = text === OFFLINE_TEXT
+  const offline = text === t(OFFLINE_TEXT)
   return (
     <DentroUiCard style={{ alignItems: 'center', gap: 8, padding: 20 }}>
       <Ionicons
@@ -28,12 +30,12 @@ export function DentroUiErrorState({
         size={32}
       />
       <Text className="text-center font-sans text-base font-bold text-neutral-900 dark:text-white">
-        {offline ? "You're offline" : title}
+        {offline ? t("You're offline") : (title ?? t("Couldn't load this"))}
       </Text>
       <Text className="text-center font-sans text-sm text-neutral-600 dark:text-neutral-300">{text}</Text>
       {onRetry ? (
         <Button isDisabled={retrying} size="sm" variant="outline" onPress={onRetry}>
-          {retrying ? 'Trying again...' : 'Try again'}
+          {retrying ? t('Trying again...') : t('Try again')}
         </Button>
       ) : null}
     </DentroUiCard>

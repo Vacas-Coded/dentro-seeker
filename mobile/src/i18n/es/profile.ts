@@ -1,2 +1,45 @@
-// Spanish UI strings (profile). Keys are the exact English strings passed to t().
-export const profile: Record<string, string> = {}
+// Spanish UI strings (profile + settings). Keys are the exact English strings passed to t().
+export const profile: Record<string, string> = {
+  Profile: 'Perfil',
+  Settings: 'Ajustes',
+  Guest: 'Invitado',
+  'Signed in with wallet': 'Sesión iniciada con wallet',
+  'Not signed in': 'Sin sesión',
+  'Your wallet is your Dentro account. Sign in to link your email and Luma account.':
+    'Tu wallet es tu cuenta de Dentro. Inicia sesión para enlazar tu email y tu cuenta de Luma.',
+  'My tickets': 'Mis entradas',
+  'Linked accounts': 'Cuentas enlazadas',
+  'For receipts and to reach you about an order.': 'Para recibos y para contactarte sobre un pedido.',
+  Email: 'Email',
+  'The email of your Luma account. Luma tickets you buy on Dentro are transferred there.':
+    'El email de tu cuenta de Luma. Las entradas de Luma que compres en Dentro se transfieren ahí.',
+  'Luma account': 'Cuenta de Luma',
+  'Saved on this phone. It will sync to your Dentro account when the server supports it.':
+    'Guardado en este móvil. Se sincronizará con tu cuenta de Dentro cuando el servidor lo admita.',
+  'Not linked': 'Sin enlazar',
+  Link: 'Enlazar',
+  'Use {email}': 'Usar {email}',
+  'Saving…': 'Guardando…',
+  Save: 'Guardar',
+  Unlink: 'Desenlazar',
+  Cancel: 'Cancelar',
+  'Could not save': 'No se pudo guardar',
+  'Currency and language': 'Moneda e idioma',
+  'Prices show in this currency, converted with live CoinGecko rates.':
+    'Los precios se muestran en esta moneda, convertidos con los cambios en vivo de CoinGecko.',
+  'This app runs on Solana {network}: payments use free test USDC and the escrow program on {network}. No real money moves. "What can pay" only reads your mainnet balances.':
+    'Esta app funciona en Solana {network}: los pagos usan USDC de prueba gratis y el programa de escrow de {network}. No se mueve dinero real. «Qué puede pagar» solo lee tus saldos de mainnet.',
+  'Escrow program on Solana Explorer': 'Programa de escrow en Solana Explorer',
+  'Show the intro again': 'Ver la introducción otra vez',
+  'Privacy policy': 'Política de privacidad',
+  'Terms of service': 'Condiciones del servicio',
+  'Source code': 'Código fuente',
+  'Contact support': 'Contactar con soporte',
+  'Dentro for Seeker: help': 'Dentro para Seeker: ayuda',
+  '(not connected)': '(sin conectar)',
+  'Delete my account': 'Borrar mi cuenta',
+  'Dentro: delete my account': 'Dentro: borrar mi cuenta',
+  'Please delete my Dentro account and data.': 'Por favor, borrad mi cuenta y mis datos de Dentro.',
+  '(connect your wallet first, or paste its address here)': '(conecta antes tu wallet, o pega aquí su dirección)',
+  '{app} for Seeker v{version}': '{app} para Seeker v{version}',
+}

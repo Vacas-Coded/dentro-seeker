@@ -4,6 +4,7 @@ import { createMMKV } from 'react-native-mmkv'
 import { Uniwind, useUniwind } from 'uniwind'
 
 import { colors, fonts } from '@/features/shell/theme'
+import { tk } from '@/i18n/i18n'
 
 export type Theme = 'dark' | 'light' | 'system'
 export type ThemeOption = { label: string; name: Theme }
@@ -28,9 +29,9 @@ export function applySavedTheme() {
 }
 
 const themes: ThemeOption[] = [
-  { label: 'Dark', name: 'dark' },
-  { label: 'Light', name: 'light' },
-  { label: 'System', name: 'system' },
+  { label: tk('Dark'), name: 'dark' },
+  { label: tk('Light'), name: 'light' },
+  { label: tk('System'), name: 'system' },
 ]
 
 export interface UseThemeResult {

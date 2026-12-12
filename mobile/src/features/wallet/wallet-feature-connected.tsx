@@ -7,6 +7,7 @@ import { View } from 'react-native'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { WalletFeatureAccount } from '@/features/wallet/wallet-feature-account'
 import { WalletFeatureBalance } from '@/features/wallet/wallet-feature-balance'
+import { useT } from '@/i18n/i18n'
 
 export function WalletFeatureConnected({
   account,
@@ -15,6 +16,7 @@ export function WalletFeatureConnected({
   account: Account
   wallet: ReturnType<typeof useMobileWallet>
 }) {
+  const t = useT()
   const { tintColor } = useTheme()
 
   return (
@@ -25,7 +27,7 @@ export function WalletFeatureConnected({
         <Button variant="outline">
           <View className="flex-row items-center justify-center gap-2">
             <Ionicons color={tintColor} name="time-outline" size={18} />
-            <Button.Label>Activity</Button.Label>
+            <Button.Label>{t('Activity')}</Button.Label>
           </View>
         </Button>
       </Link>

@@ -10,8 +10,10 @@ import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { AppClusterSwitcher } from '@/features/core/ui/app-cluster-switcher'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { useT } from '@/i18n/i18n'
 
 export function SettingsFeatureCluster() {
+  const t = useT()
   const { cluster, clusters, resetClusters, updateClusterUrl } = useAppCluster()
   const { tintColor } = useTheme()
   const [selectedClusterId, setSelectedClusterId] = useState<SolanaClusterId>(cluster.id)
@@ -26,9 +28,9 @@ export function SettingsFeatureCluster() {
         <Card.Body className="gap-1">
           <View className="flex-row items-center gap-2">
             <Ionicons color={tintColor} name="server-outline" size={22} />
-            <Card.Title className="font-sans text-xl font-bold">Cluster</Card.Title>
+            <Card.Title className="font-sans text-xl font-bold">{t('Cluster')}</Card.Title>
           </View>
-          <Card.Description className="leading-relaxed">RPC and wallet authorization target.</Card.Description>
+          <Card.Description className="leading-relaxed">{t('RPC and wallet authorization target.')}</Card.Description>
         </Card.Body>
         <AppClusterSwitcher
           onSelectCluster={(clusterId) => {
@@ -43,10 +45,12 @@ export function SettingsFeatureCluster() {
           <Card.Body className="gap-1">
             <View className="flex-row items-center gap-2">
               <Ionicons color={tintColor} name="link-outline" size={22} />
-              <Card.Title className="font-sans text-xl font-bold">{selectedCluster.label} URL</Card.Title>
+              <Card.Title className="font-sans text-xl font-bold">
+                {t('{cluster} URL', { cluster: selectedCluster.label })}
+              </Card.Title>
             </View>
             <Card.Description className="leading-relaxed">
-              Leave the URL empty to keep this cluster visible but disabled.
+              {t('Leave the URL empty to keep this cluster visible but disabled.')}
             </Card.Description>
           </Card.Body>
           <Input
@@ -59,7 +63,7 @@ export function SettingsFeatureCluster() {
                 [selectedCluster.id]: value,
               }))
             }}
-            placeholder="RPC URL"
+            placeholder={t('RPC URL')}
             value={url}
           />
           {status ? <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">{status}</Text> : null}
@@ -74,23 +78,23 @@ export function SettingsFeatureCluster() {
                     delete next[selectedCluster.id]
                     return next
                   })
-                  setStatus(`${selectedCluster.label} URL updated.`)
+                  setStatus(t('{cluster} URL updated.', { cluster: selectedCluster.label }))
                 } catch (error) {
-                  setStatus(error instanceof Error ? error.message : 'Unable to update cluster URL.')
+                  setStatus(error instanceof Error ? error.message : t('Unable to update cluster URL.'))
                 }
               }}
             >
-              Update URL
+              {t('Update URL')}
             </Button>
             <Button
               variant="ghost"
               onPress={() => {
                 resetClusters()
                 setDraftUrls({})
-                setStatus('Cluster settings reset to default.')
+                setStatus(t('Cluster settings reset to default.'))
               }}
             >
-              Reset to Default
+              {t('Reset to Default')}
             </Button>
           </View>
         </Card>

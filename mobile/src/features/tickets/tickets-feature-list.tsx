@@ -21,15 +21,16 @@ import { useSession } from '@/features/session/use-session'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ACTIVE, useMyOrders } from '@/features/tickets/tickets-data-access'
 import { loadOrders } from '@/features/tickets/tickets-store'
+import { tk, useT } from '@/i18n/i18n'
 
 // Same chips as web/tickets.js.
 export const STATE_LABEL: Record<string, string> = {
-  paid: 'Ready to use',
-  issue: 'Problem reported',
-  dispute: 'Problem reported',
-  released: 'Completed',
-  refunded: 'Refunded',
-  pending: 'Payment not finished',
+  paid: tk('Ready to use'),
+  issue: tk('Problem reported'),
+  dispute: tk('Problem reported'),
+  released: tk('Completed'),
+  refunded: tk('Refunded'),
+  pending: tk('Payment not finished'),
 }
 
 const STATE_TONE: Record<string, ChipTone> = {
@@ -43,6 +44,7 @@ const STATE_TONE: Record<string, ChipTone> = {
 
 /** Ticket-like row (web My tickets .tkcard): date stub, title, event, state chip and price. */
 function TicketRow({ o }: { o: Order }) {
+  const t = useT()
   const e = eventOf(o.listing.event_id)
   const live = ['paid', 'issue', 'dispute'].includes(o.state)
   return (
@@ -64,7 +66,7 @@ function TicketRow({ o }: { o: Order }) {
             <View className="flex-row items-center justify-between gap-2">
               <DentroUiChip
                 icon={o.state === 'paid' ? 'checkmark-circle-outline' : undefined}
-                label={STATE_LABEL[o.state] ?? o.state}
+                label={STATE_LABEL[o.state] ? t(STATE_LABEL[o.state]) : o.state}
                 tone={STATE_TONE[o.state] ?? 'neutral'}
               />
               <Text className="font-mono text-sm text-neutral-600 dark:text-neutral-400">{usdc(o.price)}</Text>
@@ -77,6 +79,7 @@ function TicketRow({ o }: { o: Order }) {
 }
 
 function TicketsList() {
+  const t = useT()
   const { address, session } = useSession()
   const q = useMyOrders(address, !!session)
   const mine = (q.data?.orders ?? []).filter((o) => o.role === 'buyer')
@@ -88,37 +91,39 @@ function TicketsList() {
       {q.data?.offline ? (
         <DentroUiChip
           icon="cloud-offline-outline"
-          label="Offline · showing the tickets saved on this phone"
+          label={t('Offline · showing the tickets saved on this phone')}
           tone="warn"
         />
       ) : null}
-      {q.isLoading ? <Text className="font-sans text-sm text-neutral-500">Loading your tickets...</Text> : null}
+      {q.isLoading ? <Text className="font-sans text-sm text-neutral-500">{t('Loading your tickets...')}</Text> : null}
       {q.isError ? (
         <DentroUiErrorState
           error={q.error}
           onRetry={() => void q.refetch()}
           retrying={q.isFetching}
-          title="Couldn't load your tickets"
+          title={t("Couldn't load your tickets")}
         />
       ) : null}
       {!q.isLoading && !q.isError && !mine.length ? (
         <DentroUiEmptyState
           icon="ticket-outline"
-          text="Buy one in Market: its QR shows up here and is saved on your phone, so it opens at the door without internet."
-          title="No tickets yet"
+          text={t(
+            'Buy one in Market: its QR shows up here and is saved on your phone, so it opens at the door without internet.',
+          )}
+          title={t('No tickets yet')}
         >
           <Link asChild href="/market">
             <Button size="sm" variant="outline">
-              Browse the market
+              {t('Browse the market')}
             </Button>
           </Link>
         </DentroUiEmptyState>
       ) : null}
-      {active.length ? <DentroUiSectionTitle>Active</DentroUiSectionTitle> : null}
+      {active.length ? <DentroUiSectionTitle>{t('Active')}</DentroUiSectionTitle> : null}
       {active.map((o) => (
         <TicketRow key={o.id} o={o} />
       ))}
-      {past.length ? <DentroUiSectionTitle>Past</DentroUiSectionTitle> : null}
+      {past.length ? <DentroUiSectionTitle>{t('Past')}</DentroUiSectionTitle> : null}
       {past.map((o) => (
         <TicketRow key={o.id} o={o} />
       ))}
@@ -128,11 +133,12 @@ function TicketsList() {
 
 /** Tickets saved on the phone, listed while signed out after a session expired. */
 function SavedTickets({ address }: { address: string }) {
+  const t = useT()
   const saved = (loadOrders(address) ?? []).filter((o) => o.role === 'buyer' && ACTIVE.has(o.state))
   if (!saved.length) return null
   return (
     <>
-      <DentroUiSectionTitle>Saved on this phone</DentroUiSectionTitle>
+      <DentroUiSectionTitle>{t('Saved on this phone')}</DentroUiSectionTitle>
       {saved.map((o) => (
         <TicketRow key={o.id} o={o} />
       ))}
@@ -141,6 +147,7 @@ function SavedTickets({ address }: { address: string }) {
 }
 
 export function TicketsFeatureList() {
+  const t = useT()
   const { address } = useSession()
   const expired = useStore($expired)
   const savedFor = address ?? expired
@@ -148,7 +155,7 @@ export function TicketsFeatureList() {
     <ShellUiPage>
       <SessionUiGate
         fallback={savedFor ? <SavedTickets address={savedFor} /> : null}
-        why="Sign in with your wallet to see the tickets you bought. Their QR stays on this phone for offline use."
+        why={t('Sign in with your wallet to see the tickets you bought. Their QR stays on this phone for offline use.')}
       >
         <TicketsList />
       </SessionUiGate>

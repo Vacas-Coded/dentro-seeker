@@ -6,6 +6,7 @@ import { createMMKV } from 'react-native-mmkv'
 
 import type { Listing } from '@/api/types'
 import { eventOf, itemName } from '@/features/catalog/catalog'
+import { t } from '@/i18n/i18n'
 
 // Price alerts, kept on the phone: "tell me when something for <event> is on sale at or under <max> USDC".
 // Checked while Dentro is open (every minute and whenever listings load); a local notification fires once per listing.
@@ -43,9 +44,9 @@ Notifications.setNotificationHandler({
 
 export async function setAlert(eventId: string, maxUsdc: number, current: Listing[]) {
   const perm = await Notifications.requestPermissionsAsync()
-  if (!perm.granted) throw new Error('Allow notifications for Dentro to get price alerts.')
+  if (!perm.granted) throw new Error(t('Allow notifications for Dentro to get price alerts.'))
   await Notifications.setNotificationChannelAsync('price-alerts', {
-    name: 'Price alerts',
+    name: t('Price alerts'),
     importance: AndroidImportance.DEFAULT,
   })
   // Listings already on sale at that price count as seen: only new matches notify.
@@ -75,7 +76,7 @@ export async function checkAlerts(listings: Listing[]) {
       await Notifications.scheduleNotificationAsync({
         content: {
           title: `${eventOf(l.event_id)?.name ?? 'Dentro'}: ${l.price_usdc.toFixed(2)} USDC`,
-          body: `${itemName(l)} is on sale under your ${a.maxUsdc} USDC alert.`,
+          body: t('{item} is on sale under your {max} USDC alert.', { item: itemName(l), max: a.maxUsdc }),
           data: { listingId: l.id },
         },
         trigger: { channelId: 'price-alerts' },

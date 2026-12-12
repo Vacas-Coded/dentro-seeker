@@ -3,9 +3,11 @@ import { Linking, Pressable, Text, View } from 'react-native'
 
 import { WEB_BASE } from '@/api/config'
 import { colors, fonts, radii } from '@/features/shell/theme'
+import { useT } from '@/i18n/i18n'
 
 /** Link to the Dentro web app for what the phone app doesn't do yet (offers, chat). */
 export function DentroUiOpenOnWeb({ label, path = '/' }: { label: string; path?: string }) {
+  const t = useT()
   return (
     <Pressable
       accessibilityRole="link"
@@ -29,7 +31,7 @@ export function DentroUiOpenOnWeb({ label, path = '/' }: { label: string; path?:
           {label} ↗
         </Text>
         <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-          The web app has its own sign-in (email or wallet), separate from this app for now.
+          {t('The web app has its own sign-in (email or wallet), separate from this app for now.')}
         </Text>
       </View>
     </Pressable>

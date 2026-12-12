@@ -10,9 +10,11 @@ import { useSession } from '@/features/session/use-session'
 import { showWalletMissing } from '@/features/wallet/ui/wallet-ui-missing'
 import { isWalletNotFound } from '@/features/wallet/util/wallet-errors'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
+import { locale, useT } from '@/i18n/i18n'
 
 // Sign In With Solana against the Dentro API (wallet_challenge -> MWA signIn -> wallet_login). Token kept in SecureStore.
 export function DentroFeatureSignIn() {
+  const t = useT()
   const { session, signIn, signOut } = useSession()
   const expired = useStore($expired)
   const [busy, setBusy] = useState(false)
@@ -25,7 +27,7 @@ export function DentroFeatureSignIn() {
       await signIn()
     } catch (e) {
       if (isWalletNotFound(e)) showWalletMissing()
-      setError(e instanceof WalletAuthUnavailable ? 'Wallet sign-in is coming to Dentro soon.' : errorText(e))
+      setError(e instanceof WalletAuthUnavailable ? t('Wallet sign-in is coming to Dentro soon.') : errorText(e))
     } finally {
       setBusy(false)
     }
@@ -35,23 +37,25 @@ export function DentroFeatureSignIn() {
     <Card className="w-full gap-3 p-4">
       <Card.Body className="gap-3">
         <Card.Title className="font-sans text-lg font-bold">
-          {session ? 'Signed in to Dentro' : expired ? 'Session expired' : 'Sign in to Dentro'}
+          {session ? t('Signed in to Dentro') : expired ? t('Session expired') : t('Sign in to Dentro')}
         </Card.Title>
         <Card.Description>
           {session
-            ? `${session.display_name ? `Hello ${session.display_name}. ` : ''}Session valid until ${new Date(session.expires_at).toLocaleDateString()}.`
+            ? `${session.display_name ? `${t('Hello {name}.', { name: session.display_name })} ` : ''}${t('Session valid until {date}.', { date: new Date(session.expires_at).toLocaleDateString(locale()) })}`
             : expired
-              ? 'For your security, sign in again: one tap in your wallet, nothing is paid. Your saved tickets are still here.'
-              : 'Use your wallet as your Dentro account. No email or password, nothing is paid.'}
+              ? t(
+                  'For your security, sign in again: one tap in your wallet, nothing is paid. Your saved tickets are still here.',
+                )
+              : t('Use your wallet as your Dentro account. No email or password, nothing is paid.')}
         </Card.Description>
-        {error ? <ToolsUiStatusAlert description={error} status="danger" title="Sign-in failed" /> : null}
+        {error ? <ToolsUiStatusAlert description={error} status="danger" title={t('Sign-in failed')} /> : null}
         {session ? (
           <Button variant="ghost" onPress={() => void signOut()}>
-            Sign out of Dentro
+            {t('Sign out of Dentro')}
           </Button>
         ) : (
           <Button isDisabled={busy} variant="outline" onPress={() => void handlePress()}>
-            {busy ? 'Waiting for wallet...' : expired ? 'Sign in again' : 'Sign in with wallet'}
+            {busy ? t('Waiting for wallet...') : expired ? t('Sign in again') : t('Sign in with wallet')}
           </Button>
         )}
       </Card.Body>

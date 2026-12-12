@@ -5,8 +5,10 @@ import type {
   Currency,
   DeploymentWallet,
   FaucetResult,
+  FeedbackBody,
   Health,
   Listing,
+  MeResponse,
   Order,
   SubmittedOrder,
   UsdcRates,
@@ -52,11 +54,15 @@ export function setOnUnauthorized(fn: (() => void) | null) {
 
 export async function apiFetch<T>(
   path: string,
-  { method = 'GET', body, auth = false }: { method?: Method; body?: unknown; auth?: boolean } = {},
+  { method = 'GET', body, auth = false }: { method?: Method; body?: unknown; auth?: boolean | 'optional' } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { accept: 'application/json' }
   if (body !== undefined) headers['content-type'] = 'application/json'
-  if (auth) {
+  // 'optional': send the session when there is one (e.g. feedback), never block without it.
+  if (auth === 'optional') {
+    if (authToken && !(authExpiresAt && Date.parse(authExpiresAt) <= Date.now()))
+      headers.authorization = `Bearer ${authToken}`
+  } else if (auth) {
     if (!authToken) throw new ApiError(401, 'not_signed_in')
     if (authExpiresAt && Date.parse(authExpiresAt) <= Date.now()) {
       onUnauthorized?.()
@@ -78,7 +84,7 @@ export async function apiFetch<T>(
   const data = json as ({ ok?: boolean } & Record<string, unknown>) | null
   if (!res.ok || !data || data.ok === false) {
     const err = (data ?? { ok: false, error: `http_${res.status}` }) as ApiErrorBody
-    if (auth && res.status === 401) onUnauthorized?.()
+    if (auth === true && res.status === 401) onUnauthorized?.()
     const retry = Number(res.headers.get('retry-after'))
     const action =
       body && typeof body === 'object' && 'action' in body ? String((body as { action: unknown }).action) : undefined
@@ -163,6 +169,15 @@ export const api = {
       auth: true,
       body: { id, reason, detail },
     }),
+
+  // Profile (GET /api/me) and linked email / Luma account (sides-app#585: POST /api/me {action:"link"}).
+  // Older APIs ignore the link action and answer without `linked`: the app then keeps the values on the phone.
+  me: () => apiFetch<MeResponse>('/me', { auth: true }),
+  link: (body: { email?: string | null; luma_email?: string | null }) =>
+    apiFetch<MeResponse>('/me', { method: 'POST', auth: true, body: { action: 'link', ...body } }),
+
+  // In-app feedback, same endpoint and storage as the web's Feedback button (api/_feedback.js). Works signed out too.
+  feedback: (body: FeedbackBody) => apiFetch<{ id: string }>('/feedback', { method: 'POST', auth: 'optional', body }),
 
   wallet: () => apiFetch<DeploymentWallet>('/wallet', { auth: true }),
   faucet: () => apiFetch<FaucetResult>('/wallet', { method: 'POST', auth: true, body: { action: 'faucet' } }),

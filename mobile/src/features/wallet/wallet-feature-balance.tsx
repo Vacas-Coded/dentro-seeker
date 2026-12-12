@@ -9,6 +9,7 @@ import { useGetBalance } from '@/features/wallet/data-access/use-get-balance'
 import { DentroUiPrice } from '@/features/dentro/dentro-ui-kit'
 import { formatError } from './util/format-error'
 import { WalletUiStatusAlert } from './ui/wallet-ui-status-alert'
+import { useT } from '@/i18n/i18n'
 
 export const LAMPORTS_PER_SOL = 1_000_000_000n
 function formatLamports(lamports: Lamports) {
@@ -24,10 +25,12 @@ function formatLamports(lamports: Lamports) {
 }
 
 export function WalletFeatureBalance({ account }: { account: Account }) {
+  const t = useT()
   const balance = useGetBalance(account.address)
   const { tintColor } = useTheme()
   const value = balance.data?.value
-  const balanceText = value !== undefined ? formatLamports(value) : balance.isError ? 'Unable to load' : 'Loading...'
+  const balanceText =
+    value !== undefined ? formatLamports(value) : balance.isError ? t('Unable to load') : t('Loading...')
   // A failed refetch keeps the last value, so say so rather than passing it off as current.
   const isStale = value !== undefined && balance.isError
 
@@ -37,9 +40,9 @@ export function WalletFeatureBalance({ account }: { account: Account }) {
         <View className="gap-1">
           <View className="flex-row items-center gap-2">
             <Ionicons color={tintColor} name="cash-outline" size={22} />
-            <Card.Title className="font-sans flex-1 text-xl font-bold">Balance</Card.Title>
+            <Card.Title className="font-sans flex-1 text-xl font-bold">{t('Balance')}</Card.Title>
             <Pressable
-              accessibilityLabel="Refresh balance"
+              accessibilityLabel={t('Refresh balance')}
               disabled={balance.isFetching}
               onPress={() => void balance.refetch()}
             >
@@ -53,12 +56,12 @@ export function WalletFeatureBalance({ account }: { account: Account }) {
           </View>
           {isStale ? (
             <Text className="font-sans text-right text-sm text-neutral-500 dark:text-neutral-400">
-              Last known value; refresh failed
+              {t('Last known value; refresh failed')}
             </Text>
           ) : null}
         </View>
         {balance.isError ? (
-          <WalletUiStatusAlert description={formatError(balance.error)} status="danger" title="Balance error" />
+          <WalletUiStatusAlert description={formatError(balance.error)} status="danger" title={t('Balance error')} />
         ) : null}
       </Card.Body>
     </Card>

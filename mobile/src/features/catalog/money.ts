@@ -5,8 +5,16 @@ import { createMMKV } from 'react-native-mmkv'
 
 import { api } from '@/api/client'
 import type { Currency, Listing, UsdcRates } from '@/api/types'
+import { locale, tk } from '@/i18n/i18n'
 
 export const CURRENCIES: Currency[] = ['USD', 'EUR', 'GBP', 'AED']
+/** Names for the currency choice (onboarding + Settings). Translated where shown. */
+export const CURRENCY_NAME: Record<Currency, string> = {
+  USD: tk('US dollar'),
+  EUR: tk('Euro'),
+  GBP: tk('British pound'),
+  AED: tk('UAE dirham'),
+}
 const SYMBOL: Record<Currency, string> = { USD: '$', EUR: '€', GBP: '£', AED: 'AED ' }
 
 const prefs = createMMKV({ id: 'dentro-prefs' })
@@ -28,11 +36,11 @@ export function useRates() {
 }
 
 export function fiat(amount: number, cur: Currency) {
-  return `${SYMBOL[cur]}${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return `${SYMBOL[cur]}${amount.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 export function usdc(amount: number) {
-  return `${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC`
+  return `${amount.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC`
 }
 
 /**
