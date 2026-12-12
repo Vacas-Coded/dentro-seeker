@@ -40,6 +40,8 @@ shot 02-intro-coingecko 3
 tap_text Next
 shot 03-intro-escrow 3
 tap_text "Get started"
+sleep 2
+link "dentro:///market"
 shot 04-market 8
 
 EVENT=$(curl -s "$API/listings" | python3 -I -c "import json,sys,collections; d=json.load(sys.stdin)['listings']; print(collections.Counter(l['event_id'] for l in d).most_common(1)[0][0])")
@@ -51,7 +53,9 @@ link "dentro:///market/listing/$LISTING"
 shot 06-listing 8
 link "dentro:///pay?example=1&need=25"
 shot 07-what-can-pay 20
-adb shell input swipe 540 1500 540 600 400
+adb shell input swipe 540 1600 540 300 400
+sleep 1
+adb shell input swipe 540 1600 540 700 400
 shot 08-what-can-pay-tokens 3
 link "dentro:///market/sell"
 shot 09-sell 8

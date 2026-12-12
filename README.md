@@ -7,7 +7,7 @@ escrow, the seller is paid after the event, and every price is shown in your own
 **Bounty track:** Long Tail — *Seeker Mobile Apps with CoinGecko Data* (Solana Mobile × CoinGecko × Superteam). One project, one track.
 
 **Download the APK:** [GitHub Releases → latest](https://github.com/Vacas-Coded/dentro-seeker/releases/latest)
-(v0.2.0: [release page](https://github.com/Vacas-Coded/dentro-seeker/releases/tag/v0.2.0)). Runs on **Solana devnet** with free test USDC: no real money moves.
+(v0.3.0: [release page](https://github.com/Vacas-Coded/dentro-seeker/releases/tag/v0.3.0)). Runs on **Solana devnet** with free test USDC: no real money moves.
 
 ## Try it in 2 minutes (judges)
 
@@ -19,15 +19,19 @@ escrow, the seller is paid after the event, and every price is shown in your own
    The payment is locked in the escrow on devnet; the ticket QR appears in **Tickets** and stays there offline.
 5. **Market** → **Sell a side-event ticket** → pick a side event → **Use a sample QR** (or scan / pick a screenshot of a real Luma QR)
    → type a price in your currency (you see the USDC value from CoinGecko) → **Put it on sale**.
-6. **Wallet** → **What can pay**: every token in any Solana wallet valued by CoinGecko, and which ones could pay and why.
+6. **Wallet** → **What can pay**: every token in any Solana wallet valued by CoinGecko (price, 24 h change, liquidity), and which
+   ones could pay and why. A fresh devnet wallet has no mainnet tokens: tap **Example wallet** or paste any address.
+
+No wallet app yet? Market, listings, prices in 4 currencies and What can pay (example wallet) work without one; the app explains
+how to get a Mobile Wallet Adapter wallet when you tap Connect.
 
 ## Screenshots
 
-_Real-phone screenshots go in `docs/screenshots/seeker/` (pending: taken by the team on a device)._
+_Taken by CI from the release APK on an Android emulator (1080x1920), see `dapp-store/screenshots/`; real-phone shots from the team will be added._
 
-| Market in your currency | Listing → pay with MWA | Sell a side-event QR | What can pay (CoinGecko) |
+| Market in your currency | Listing → pay into escrow with MWA | What can pay (CoinGecko) | Price, 24 h change, liquidity, why not |
 |---|---|---|---|
-| _pending: `docs/screenshots/seeker/market.png`_ | _pending: `docs/screenshots/seeker/buy.png`_ | _pending: `docs/screenshots/seeker/sell.png`_ | _pending: `docs/screenshots/seeker/pay.png`_ |
+| ![](dapp-store/screenshots/01-market-in-your-currency.png) | ![](dapp-store/screenshots/02-listing-escrow.png) | ![](dapp-store/screenshots/03-what-can-pay.png) | ![](dapp-store/screenshots/04-what-can-pay-tokens.png) |
 
 ## How CoinGecko API is used
 
@@ -40,8 +44,8 @@ CoinGecko data carries **"Data by CoinGecko API"** linking to coingecko.com ([`D
 |---|---|---|
 | Market, event list, listing, price alerts: prices in USD/EUR/GBP/AED; Sell: "€25 ≈ 27.16 USDC" while typing | `GET /api/pay?rates=1` | `GET /simple/price?ids=usd-coin&vs_currencies=usd,eur,aed,gbp&include_last_updated_at=true` |
 | Sell → publish: the listing's USDC price is fixed from your currency at the live rate (recomputed when someone pays) | `POST /api/listings` | same `simple/price` (usd-coin) |
-| **What can pay**: value of each token in a wallet, cross-check against DEX prices | `GET /api/pay?tokens=1&address=…` | `GET /simple/token_price/solana?contract_addresses=…&vs_currencies=usd` |
-| What can pay: SOL value | same | `GET /simple/price?ids=solana&vs_currencies=usd` |
+| **What can pay**: value and 24 h change of each token in a wallet, cross-check against DEX prices | `GET /api/pay?tokens=1&address=…` | `GET /simple/token_price/solana?contract_addresses=…&vs_currencies=usd&include_24hr_change=true` |
+| What can pay: SOL value and 24 h change | same | `GET /simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true` |
 | What can pay: liquidity, 24 h volume, deepest pool, on-chain price, logo (decides "can pay" / "too little liquidity") | same | `GET /onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` |
 
 Safety rules applied to that data (`api/pay.js`): a token can pay only if CoinGecko prices it, the DEX price is within 10% of CoinGecko's,
@@ -65,6 +69,8 @@ liquidity ≥ $25k with recent volume, and the payment is < 2% of the deepest po
 - **Phone-only features:** camera QR scan (check a Luma QR before buying/selling, and sell it), photo picker for ticket screenshots,
   local notifications for price alerts, tickets stored on the phone so the QR opens offline at the door, `.skr` domain and Seeker Genesis
   Token badge from the template.
+- **Solana dApp Store:** release APK signed with Dentro's own key (not debug), `versionCode` bumped per release, listing kit
+  (icon, banner, screenshots, texts, reviewer notes) and a step-by-step guide for the publisher account in [`dapp-store/`](dapp-store/).
 
 ## Setup
 
@@ -84,8 +90,11 @@ cd mobile && npm ci && npx expo run:android     # needs Android SDK + a device/e
 
 - **Mobile app (11–15 Dec, this repo, `mobile/`):** template scaffold + CI APK (#2); market with CoinGecko local-currency prices, buy into
   the escrow with MWA, What can pay, offline tickets, test-USDC faucet, camera QR check, price alerts (#3); SIWS domain/chain fixes and
-  server-signature handling (#5); sell a side-event QR, Report a problem, "Open on web" (#6).
-- **Shared backend for the app:** Sign In With Solana for MWA wallets (Redox-Coding/sides-app#475).
+  server-signature handling (#5); sell a side-event QR, Report a problem, "Open on web" (#6); first-run intro, "Network: Devnet" badge,
+  What can pay with CoinGecko 24 h change / liquidity / example wallet, offline and error states, wallet-missing / cancel / expired-session
+  handling (#8); Solana dApp Store listing kit in [`dapp-store/`](dapp-store/) (#9).
+- **Shared backend for the app:** Sign In With Solana for MWA wallets (Redox-Coding/sides-app#475), CoinGecko 24 h change in What can pay
+  (sides-app#574), Privacy/Terms covering the Android app (sides-app#573).
 - **Everything the app relies on was also built since 1 Dec** in the Dentro web app (local-currency prices, "what can pay", escrow
   release/disputes, QR reviewer, offers): see the web section below. The marketplace idea, escrow program skeleton and login predate it.
 
