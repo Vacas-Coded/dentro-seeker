@@ -40,6 +40,14 @@ const ERR: Record<string, string> = {
   challenge_expired: 'The sign-in request expired · try again',
   bad_signature: "The wallet signature didn't match · try again",
   wrong_network: 'Your wallet is on another network · switch it to devnet',
+  wrong_domain: 'This wallet signed for another app · update Dentro and try again',
+  wallet_changed_tx: 'Your wallet changed the payment, so Dentro could not accept it · nothing was charged',
+  bad_listing: 'Check the price (1 to 10,000 USDC) and the side event',
+  bad_currency: 'Pick USD, EUR, GBP or AED',
+  bad_note: 'The note is too long (max 280 characters)',
+  too_many_listings: 'You have 50 tickets on sale · remove one first',
+  no_sample_for_side: 'No sample QR for this side event · pick another one',
+  tickets_not_sold_for_this_event: 'Only side-event tickets are sold for this event',
 }
 
 export function errorText(error: unknown): string {
@@ -47,6 +55,7 @@ export function errorText(error: unknown): string {
     return ERR[error.code] || error.body?.reason || error.code.replace(/_/g, ' ')
   }
   const m = formatError(error)
+  if (ERR[m]) return ERR[m]
   if (/reject|cancel|denied|declined/i.test(m)) return 'Cancelled in the wallet'
   return m
 }

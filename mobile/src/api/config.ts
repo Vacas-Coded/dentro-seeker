@@ -11,6 +11,10 @@ const extra = (Constants.expoConfig?.extra ?? {}) as DentroExtra
 export const API_BASE = (extra.apiBase || DEFAULT_API_BASE).replace(/\/$/, '')
 export const API_NETWORK = extra.network || 'devnet'
 
+// MWA app identity. Its host is also the SIWS sign-in domain, so wallets see a matching domain (no mismatch warning).
+export const APP_IDENTITY_URI = 'https://sides-preview.vercel.app'
+export const APP_DOMAIN = APP_IDENTITY_URI.replace(/^https?:\/\//, '').replace(/\/.*$/, '')
+
 // Attribution required wherever CoinGecko data is shown.
 export const COINGECKO_ATTRIBUTION = {
   label: 'Data by CoinGecko API',

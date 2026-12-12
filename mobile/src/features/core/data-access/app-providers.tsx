@@ -10,11 +10,12 @@ import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/c
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 import { setOnUnauthorized } from '@/api/client'
+import { APP_IDENTITY_URI } from '@/api/config'
 import { clearSession, loadSession } from '@/features/session/session-store'
 
 const identity: AppIdentity = {
   name: 'Dentro',
-  uri: 'https://sides-preview.vercel.app',
+  uri: APP_IDENTITY_URI,
   icon: 'icons/apple-touch-icon.png',
 }
 const queryClient = new QueryClient()

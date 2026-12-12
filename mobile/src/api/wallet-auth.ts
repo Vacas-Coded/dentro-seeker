@@ -11,6 +11,7 @@ import { getBase64Decoder } from '@solana/kit'
 import type { SignInOutput, SignInPayload } from '@wallet-ui/react-native-kit'
 
 import { ApiError, apiFetch, setAuthToken } from '@/api/client'
+import { APP_DOMAIN } from '@/api/config'
 
 export type WalletChallenge = {
   message: string | null
@@ -67,8 +68,19 @@ export class WalletAuthUnavailable extends Error {
 
 const b64 = getBase64Decoder()
 
+// `domain`: ask for the app's MWA identity host as SIWS domain (sides-app#556). Older APIs ignore it and answer
+// "dentro-seeker", which still signs in (some wallets then warn about the domain).
 export function walletChallenge() {
-  return apiFetch<WalletChallenge>('/me', { method: 'POST', body: { action: 'wallet_challenge' } })
+  return apiFetch<WalletChallenge>('/me', { method: 'POST', body: { action: 'wallet_challenge', domain: APP_DOMAIN } })
+}
+
+/**
+ * SIWS payload for MWA `signIn`. The API answers `chainId: "devnet"`; wallets and the MWA spec name chains
+ * `solana:devnet` (same as the MWA authorize chain), and the API accepts both, so send the namespaced form.
+ */
+export function toSignInPayload(fields: WalletChallenge['fields']): SignInPayload {
+  const chainId = fields.chainId && !fields.chainId.includes(':') ? `solana:${fields.chainId}` : fields.chainId
+  return { ...fields, chainId }
 }
 
 export function walletLogin(body: WalletLoginBody) {
@@ -99,7 +111,7 @@ export async function walletSignIn(signIn: (payload: SignInPayload) => Promise<S
     if (isUnsupported(error)) throw new WalletAuthUnavailable(error)
     throw error
   }
-  const output = await signIn(challenge.fields)
+  const output = await signIn(toSignInPayload(challenge.fields))
   const session = await walletLogin({
     action: 'wallet_login',
     signedMessage: b64.decode(output.signedMessage),
