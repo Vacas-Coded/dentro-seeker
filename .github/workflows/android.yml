@@ -123,6 +123,9 @@ jobs:
         with:
           files: ${{ steps.apk.outputs.file }}
           generate_release_notes: true
+          # Release candidates (vX.Y.Z-rc.N) are pre-releases and never "Latest" (release protocol, issue #12).
+          prerelease: ${{ contains(github.ref_name, '-rc') }}
+          make_latest: ${{ contains(github.ref_name, '-rc') && 'false' || 'true' }}
 
   # Real screenshots of the release APK on an emulator (1080x1920, dark mode) for the dApp Store listing and README.
   # Runs on main and manual runs only, and never blocks a release.
