@@ -2,6 +2,7 @@ import type Ionicons from '@expo/vector-icons/Ionicons'
 import { Stack } from 'expo-router/stack'
 import type { ComponentProps } from 'react'
 
+import { DentroUiNetworkBadge } from '@/features/dentro/dentro-ui-network-badge'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiHeaderTitle } from '@/features/shell/ui/shell-ui-page-header'
 
@@ -18,6 +19,7 @@ export function ShellUiStackLayout({ screens }: { screens: ShellStackScreen[] })
           key={s.name}
           name={s.name}
           options={{
+            headerRight: () => <DentroUiNetworkBadge />,
             headerTitle: () => (
               <ShellUiHeaderTitle
                 foregroundColor={foregroundColor}

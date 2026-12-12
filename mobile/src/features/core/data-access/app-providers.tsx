@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { AppIdentity } from '@wallet-ui/react-native-kit'
+import type { AppIdentity, SolanaClusterId } from '@wallet-ui/react-native-kit'
 import { MobileWalletProvider } from '@wallet-ui/react-native-kit'
 import { HeroUINativeProvider } from 'heroui-native/provider'
 import { View } from 'react-native'
@@ -10,8 +10,8 @@ import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/c
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 import { setOnUnauthorized } from '@/api/client'
-import { APP_IDENTITY_URI } from '@/api/config'
-import { clearSession, loadSession } from '@/features/session/session-store'
+import { APP_IDENTITY_URI, DENTRO_CLUSTER } from '@/api/config'
+import { expireSession, loadSession } from '@/features/session/session-store'
 
 const identity: AppIdentity = {
   name: 'Dentro',
@@ -22,7 +22,13 @@ const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 
 void loadSession()
-setOnUnauthorized(() => void clearSession())
+setOnUnauthorized(() => void expireSession())
+// Dentro runs on devnet only (escrow + test USDC): the wallet must never be authorized for another cluster.
+try {
+  clusterConfig.store.setCluster(DENTRO_CLUSTER as SolanaClusterId)
+} catch {
+  clusterConfig.store.resetClusters()
+}
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (

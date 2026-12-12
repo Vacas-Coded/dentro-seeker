@@ -1,5 +1,12 @@
 import { ApiError } from '@/api/client'
 import { formatError } from '@/features/wallet/util/format-error'
+import {
+  isNetworkError,
+  isWalletCancelled,
+  isWalletNotFound,
+  isWalletTimeout,
+  WALLET_NOT_FOUND_TEXT,
+} from '@/features/wallet/util/wallet-errors'
 
 // Same plain-English copy as the web app (web/real.js ERR), test-app wording.
 const ERR: Record<string, string> = {
@@ -52,14 +59,34 @@ const ERR: Record<string, string> = {
   escrow_closed: 'This payment is already closed',
   bad_state: 'This ticket can not be reported right now',
   tickets_not_sold_for_this_event: 'Only side-event tickets are sold for this event',
+  faucet_failed: 'Devnet did not confirm the test USDC · try again in a minute (devnet is sometimes busy)',
+  session_expired: 'Your session expired · sign in again with your wallet (one tap, nothing is paid)',
+  price_feed_unavailable: 'CoinGecko prices are not available right now · try again in a minute',
+  price_feed_needs_key: 'CoinGecko prices are not available right now · try again in a minute',
+}
+
+export const OFFLINE_TEXT = "You're offline or Dentro can't be reached · check your connection and try again"
+
+function hours(seconds: number) {
+  const h = Math.ceil(seconds / 3600)
+  return h <= 1 ? 'in about an hour' : `in about ${h} hours`
 }
 
 export function errorText(error: unknown): string {
   if (error instanceof ApiError) {
+    if (error.code === 'rate_limited' && error.action === 'faucet') {
+      return `You already got test USDC 3 times today · try again ${hours(error.retryAfter ?? 3600)}`
+    }
+    if (error.status >= 500 && error.code.startsWith('http_'))
+      return 'Dentro is having a problem · try again in a minute'
+    if (error.status === 401 && !ERR[error.code]) return ERR.session_expired
     return ERR[error.code] || error.body?.reason || error.code.replace(/_/g, ' ')
   }
+  if (isNetworkError(error)) return OFFLINE_TEXT
+  if (isWalletNotFound(error)) return WALLET_NOT_FOUND_TEXT
+  if (isWalletTimeout(error)) return 'The wallet took too long to answer · open it and try again'
+  if (isWalletCancelled(error)) return 'Cancelled in the wallet · nothing was signed or paid'
   const m = formatError(error)
   if (ERR[m]) return ERR[m]
-  if (/reject|cancel|denied|declined/i.test(m)) return 'Cancelled in the wallet'
   return m
 }

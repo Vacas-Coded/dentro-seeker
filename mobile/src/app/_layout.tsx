@@ -4,12 +4,14 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
 import { useAlertsWatcher } from '@/features/alerts/use-alerts-watcher'
 import { AppProviders } from '@/features/core/data-access/app-providers'
+import { OnboardingFeature } from '@/features/onboarding/onboarding-feature'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
 export default function Layout() {
   return (
     <AppProviders>
       <AppTabs />
+      <OnboardingFeature />
     </AppProviders>
   )
 }

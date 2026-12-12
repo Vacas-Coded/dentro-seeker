@@ -63,6 +63,8 @@ export type WalletToken = {
   aggregated_price_usd: number | null
   liquidity_usd: number | null
   volume_24h_usd: number | null
+  /** CoinGecko 24 h price change in % (sides-app#574); absent on older API deployments. */
+  change_24h_pct?: number | null
   pool: { address: string; name: string; liquidity_usd: number } | null
   value_usd: number | null
   status: TokenStatus

@@ -57,7 +57,8 @@ maxPriceImpact, maxOverpay, minVolume24hUsd, solReserve, maxSwapUsd}, plan, sour
 onchain_error}`.
   Token: `{mint, amount, decimals, symbol, name, image, price_usd, price_source, onchain_price_usd,
 aggregated_price_usd, liquidity_usd, volume_24h_usd, pool:{address,name,liquidity_usd}|null, value_usd, status,
-reason, estimate_in, data_source}`; `status` ∈ `usdc | ok | over_beta_limit | not_enough | low_liquidity |
+reason, estimate_in, data_source, change_24h_pct}` (`change_24h_pct`: CoinGecko 24 h price change in %, for SOL and the
+  6 most valuable tokens; from sides-app#574, absent on older deployments); `status` ∈ `usdc | ok | over_beta_limit | not_enough | low_liquidity |
 unreliable | no_liquidity_data | no_price` (sorted in that order), `reason` is plain English.
 - `GET /pay?quote=1&mint=&usdc=` — no auth. Jupiter ExactOut quote checked against CoinGecko:
   `{router:"jupiter", quote:{mint, symbol, usdc_out, in_amount, in_max, price_impact, cost_usd, overpay, route, ok,
