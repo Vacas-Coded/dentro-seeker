@@ -46,6 +46,8 @@ adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null
 shot 00-prefs-empty 20
 tap_text Continue
 tap_text USD
+adb shell input swipe 540 1300 540 700 300
+sleep 1
 tap_text English
 shot 00-prefs-picked 2
 tap_text Continue

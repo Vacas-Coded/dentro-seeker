@@ -150,8 +150,16 @@ export function OnboardingFeature() {
             ) : null}
           </View>
         ) : (
-          <ScrollView contentContainerStyle={{ flexGrow: 1, gap: 18, justifyContent: 'center', padding: 28 }}>
-            <DentroUiIconTile icon="globe-outline" size={96} solid />
+          <ScrollView
+            contentContainerStyle={{
+              flexGrow: 1,
+              gap: 14,
+              justifyContent: 'center',
+              paddingHorizontal: 24,
+              paddingVertical: 12,
+            }}
+            style={{ flex: 1 }}
+          >
             <Title>{t('Your currency and language')}</Title>
             <Text className="font-sans text-center text-base leading-6 text-neutral-600 dark:text-neutral-300">
               {t('Choose both to continue. You can change them later in Profile › Settings.')}
@@ -273,10 +281,10 @@ function Choice({
           borderWidth: 1,
           flexDirection: 'row',
           gap: 8,
-          minHeight: 48,
+          minHeight: 44,
           minWidth: '47%',
           paddingHorizontal: 14,
-          paddingVertical: 8,
+          paddingVertical: 6,
         },
         on ? { backgroundColor: 'rgba(167,139,250,0.14)', borderColor: '#5b4ca0' } : null,
       ]}
