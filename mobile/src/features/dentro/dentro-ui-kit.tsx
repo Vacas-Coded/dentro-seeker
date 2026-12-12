@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import type { ComponentProps, ReactNode } from 'react'
+import { type ComponentProps, type ReactNode, useState } from 'react'
 import { Image, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import { SvgXml } from 'react-native-svg'
 
@@ -234,8 +234,10 @@ export function DentroUiEventBanner({
 }) {
   const art = EVENT_ART[eventId]
   const accent = EVENT_ACCENT[eventId] ?? 'rgb(124,108,255)'
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null)
   return (
     <View
+      onLayout={(ev) => setBox({ w: ev.nativeEvent.layout.width, h: ev.nativeEvent.layout.height })}
       style={{
         backgroundColor: '#100c26',
         borderColor: 'rgba(255,255,255,0.08)',
@@ -247,12 +249,19 @@ export function DentroUiEventBanner({
         overflow: 'hidden',
       }}
     >
-      {art ? (
+      {art && box ? (
+        // Fill the height and keep the pixel scene's aspect, anchored at the bottom and centred like the web
+        // (object-position 50% 100%); Android's "cover" zoomed in too far on these wide 960x264 scenes.
         <Image
           accessibilityIgnoresInvertColors
-          resizeMode="cover"
           source={art}
-          style={{ bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 }}
+          style={{
+            bottom: 0,
+            height: Math.max(box.h, (box.w * 264) / 960),
+            left: (box.w - Math.max(box.w, (box.h * 960) / 264)) / 2,
+            position: 'absolute',
+            width: Math.max(box.w, (box.h * 960) / 264),
+          }}
         />
       ) : null}
       <Brackets color={accent} />

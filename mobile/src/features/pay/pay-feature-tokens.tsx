@@ -51,7 +51,10 @@ function TokenCard({ t, cur, rates }: { t: WalletToken; cur: Currency; rates?: U
     <Card className="gap-2 p-3">
       <View className="flex-row items-center gap-3">
         {t.image ? (
-          <Image source={{ uri: t.image }} style={{ width: 36, height: 36, borderRadius: 18 }} />
+          <Image
+            source={{ uri: t.image }}
+            style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#20202a' }}
+          />
         ) : (
           <View className="h-9 w-9 items-center justify-center rounded-full bg-neutral-200 dark:bg-neutral-800">
             <Text className="font-bold text-neutral-700 dark:text-neutral-200">

@@ -53,7 +53,15 @@ async function main() {
   }
   // The web nav logo (icon + gradient wordmark) and the square mark, as served by the web app.
   fs.copyFileSync(path.join(ROOT, 'web', 'icons', 'dentro-logo-bar.png'), path.join(OUT, 'logo-bar.png'))
-  fs.copyFileSync(path.join(ROOT, 'web', 'icons', 'icon-192.png'), path.join(OUT, 'logo-mark.png'))
+  // Square mark from the vector logo (web/icons/logo.svg), 256 px with transparent rounded corners.
+  const mark = await browser.newPage({ viewport: { width: 256, height: 256 } })
+  await mark.setContent(
+    `<html><body style="margin:0;background:transparent">${fs
+      .readFileSync(path.join(ROOT, 'web', 'icons', 'logo.svg'), 'utf8')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace('width="512" height="512"', 'width="256" height="256"')}</body></html>`,
+  )
+  await mark.screenshot({ path: path.join(OUT, 'logo-mark.png'), omitBackground: true })
   await browser.close()
   writeAvatars()
 }

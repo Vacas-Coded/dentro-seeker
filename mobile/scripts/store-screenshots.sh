@@ -8,7 +8,7 @@ PKG=fun.dentro.seeker
 API=https://sides-preview.vercel.app/api
 mkdir -p "$OUT"
 
-shot() { sleep "${2:-4}"; adb exec-out screencap -p > "$OUT/$1.png" && echo "shot $1"; }
+shot() { sleep "${2:-4}"; dismiss_anr; adb exec-out screencap -p > "$OUT/$1.png" && echo "shot $1"; }
 # Taps the first view whose text (or content-desc) equals $1, using a UI Automator dump.
 tap_text() {
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
@@ -25,6 +25,14 @@ for n in ET.parse(f).iter('node'):
 PY
 )
   if [ -n "$xy" ]; then adb shell input tap $xy; echo "tap '$1' at $xy"; else echo "no '$1' on screen"; fi
+}
+# The CI emulator sometimes shows "Pixel Launcher isn't responding" over the app: answer Wait so it doesn't spoil a shot.
+dismiss_anr() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  if adb shell cat /sdcard/ui.xml 2> /dev/null | grep -q "isn't responding"; then
+    tap_text Wait
+    sleep 2
+  fi
 }
 link() { adb shell am start -W -a android.intent.action.VIEW -d "$1" "$PKG" > /dev/null; }
 
