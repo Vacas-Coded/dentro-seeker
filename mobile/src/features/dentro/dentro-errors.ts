@@ -47,6 +47,10 @@ const ERR: Record<string, string> = {
   bad_note: 'The note is too long (max 280 characters)',
   too_many_listings: 'You have 50 tickets on sale · remove one first',
   no_sample_for_side: 'No sample QR for this side event · pick another one',
+  dispute_window_closed: 'Too late to report: the seller has already been paid',
+  photo_required: 'Add a photo to this report on the Dentro web app',
+  escrow_closed: 'This payment is already closed',
+  bad_state: 'This ticket can not be reported right now',
   tickets_not_sold_for_this_event: 'Only side-event tickets are sold for this event',
 }
 

@@ -21,6 +21,9 @@ export function MarketFeatureEvents() {
           the event.
         </Text>
         <MarketUiCurrencyPicker />
+        <Link asChild href="/market/sell">
+          <Button>Sell a side-event ticket</Button>
+        </Link>
         <Link asChild href="/market/scan">
           <Button variant="outline">Check a ticket QR with the camera</Button>
         </Link>

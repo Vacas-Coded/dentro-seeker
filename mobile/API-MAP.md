@@ -33,6 +33,7 @@ The event catalogue is static: `api/_catalog.js` (what the server accepts) mirro
 | `GET /listings?activity=1[&event=]` | –      | `{activity:[{t:"sale"\|"offer"\|"list", at, price, cur, fiat, ev, kind, side, tier, lid, from, to}]}`                             |
 | `POST /listings`                    | Bearer | create: `{client_id?, event_id, kind:"qr"\|"transfer", side_id\|tier, price, currency?, note?, qr?, …}` → `201 {listing, review}` |
 | `POST /listings?check=1`            | Bearer | dry-run QR check `{event_id, side_id, qr, …}` → `{verdict, reason, evt}`                                                          |
+| `POST /listings?sample_qr=1`        | Bearer | test app only: `{event_id, side_id}` → `{text, qr:<PNG data URL>, sample:true}`; `409 no_sample_for_side` (used by Sell)          |
 | `PATCH /listings?id=`               | Bearer | `{price}` or `{publish:true, price, currency?, note?}` → `{listing}`                                                              |
 | `DELETE /listings?id=`              | Bearer | `{listing, returned, collateral}`                                                                                                 |
 
@@ -75,6 +76,7 @@ unsigned>, sign_with, simulation, quote, expires_at (90 s), ticket}`; then
 | `POST /orders`                                                                   | Bearer | `{listing_id, ticket_email?}` → `201 {order:{id, state:"pending", price, fee_buyer, fee_network, total, currency, price_fiat, network, escrow_order, expires_at, release_at}, tx, sign_with, collateral}` |
 | `POST /orders?action=submit`                                                     | Bearer | `{id, tx:<signed base64>}` → `200 {state, sig, url}` or `202 {state:"confirming"}` (poll `GET /orders?id=` until `confirming:false`)                                                                      |
 | `POST /orders?action=cancel`                                                     | Bearer | `{id}` → `{state}` (call it if the user rejects signing)                                                                                                                                                  |
+| `POST /orders?action=report`                                                     | Bearer | buyer "Report a problem" `{id, reason, detail?}` → `{tx\|null, sign_with, op:"report"}`; sign like the purchase, then `?action=submit`                                                                    |
 | `POST /orders?action=prepare`                                                    | Bearer | `{id, op:"confirm"\|"dispute", reason?, detail?}` → `{tx\|null, sign_with, op}`                                                                                                                           |
 | `POST /orders?action=issue` / `report` / `evidence` / `qr_open` / `ticket_email` | Bearer | see `api/orders.js`                                                                                                                                                                                       |
 
@@ -96,12 +98,14 @@ listing:{id, event_id, kind, side_id, tier, note, custody}, other:{id,name,…},
   everything: `{network:"devnet", sig, url, usdc, confirming}`. Limits: 3/day; `409 enough_test_funds` (≥1000),
   `409 no_wallet`; main app `403 faucet_unavailable`.
 
-## Wallet sign-in: `/api/me` (Redox-Coding/sides-app#475, pending merge)
+## Wallet sign-in: `/api/me` (Redox-Coding/sides-app#475)
 
 No auth header on these two calls:
 
-1. `POST /me {action:"wallet_challenge"}` → `{message|null, fields:{domain:"dentro-seeker", statement, version:"1",
-chainId:"devnet", nonce, issuedAt, expirationTime}, expires_at}`. Pass `fields` as the MWA `signIn` payload.
+1. `POST /me {action:"wallet_challenge", domain?}` → `{message|null, fields:{domain, statement, version:"1",
+chainId:"devnet", nonce, issuedAt, expirationTime}, expires_at}`. Pass `fields` as the MWA `signIn` payload; the app sends
+   `chainId` as `solana:devnet` (both accepted) and asks for `domain: "sides-preview.vercel.app"` (its MWA identity host, allowed
+   since sides-app#556; older deployments ignore it and answer `dentro-seeker`).
 2. `POST /me {action:"wallet_login", signedMessage:<base64>, signature:<base64>, publicKey:<base58|base64>}`
    (MWA `signIn` output) or `{action:"wallet_login", message, signature, address}` →
    `{token:"dw1.…", token_type:"Bearer", expires_at, address, profile, …}`.

@@ -9,6 +9,8 @@ type DentroExtra = { apiBase?: string; network?: string }
 const extra = (Constants.expoConfig?.extra ?? {}) as DentroExtra
 
 export const API_BASE = (extra.apiBase || DEFAULT_API_BASE).replace(/\/$/, '')
+// The Dentro web app on the same deployment (offers and chat still live there).
+export const WEB_BASE = API_BASE.replace(/\/api$/, '')
 export const API_NETWORK = extra.network || 'devnet'
 
 // MWA app identity. Its host is also the SIWS sign-in domain, so wallets see a matching domain (no mismatch warning).

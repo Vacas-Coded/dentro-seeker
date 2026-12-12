@@ -11,6 +11,7 @@ import { buyCost, eventOf, itemName } from '@/features/catalog/catalog'
 import { localPrice, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
+import { DentroUiOpenOnWeb } from '@/features/dentro/dentro-ui-open-on-web'
 import { useListing } from '@/features/market/market-data-access'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { useSession } from '@/features/session/use-session'
@@ -83,6 +84,10 @@ export function MarketFeatureListing({ id }: { id: string }) {
       <SessionUiGate why="Buying needs your wallet: you approve the payment in it, in one step.">
         <MarketFeatureBuy listing={listing} total={cost.tot} />
       </SessionUiGate>
+      <DentroUiOpenOnWeb
+        label="Make a lower offer or message the seller on the Dentro web app"
+        path={`/?l=${listing.id}`}
+      />
     </ShellUiPage>
   )
 }
