@@ -43,7 +43,7 @@ export function DentroFeatureSignTest({
   return (
     <Card className="w-full gap-3 p-4">
       <Card.Body className="gap-3">
-        <Card.Title className="text-lg font-bold">Sign a test message</Card.Title>
+        <Card.Title className="font-sans text-lg font-bold">Sign a test message</Card.Title>
         <Card.Description>Your wallet signs a short text. Nothing is sent and it costs nothing.</Card.Description>
         {result ? <ToolsUiStatusAlert {...result} /> : null}
         <Button isDisabled={isPending} onPress={() => void handlePress()}>

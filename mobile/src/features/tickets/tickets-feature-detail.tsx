@@ -5,6 +5,7 @@ import { Image, Linking, Text, View } from 'react-native'
 import { eventOf, itemName } from '@/features/catalog/catalog'
 import { usdc } from '@/features/catalog/money'
 import { DentroUiErrorState } from '@/features/dentro/dentro-ui-error-state'
+import { DentroUiCard, DentroUiChip } from '@/features/dentro/dentro-ui-kit'
 import { DentroUiOpenOnWeb } from '@/features/dentro/dentro-ui-open-on-web'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { $expired } from '@/features/session/session-store'
@@ -14,6 +15,15 @@ import { useTicket } from '@/features/tickets/tickets-data-access'
 import { TicketsFeatureReport } from '@/features/tickets/tickets-feature-report'
 import { loadOrders, loadQr } from '@/features/tickets/tickets-store'
 import { STATE_LABEL } from '@/features/tickets/tickets-feature-list'
+
+/** The QR sits on a white ticket with a violet glow (web .tkq img). */
+const QR_STYLE = {
+  backgroundColor: '#fff',
+  borderRadius: 18,
+  boxShadow: '0 0 0 10px #ffffff, 0 24px 50px -20px rgba(120,110,255,0.6)',
+  height: 260,
+  width: 260,
+}
 
 const SIG_LABEL: Record<string, string> = {
   create: 'Paid',
@@ -27,7 +37,7 @@ const SIG_LABEL: Record<string, string> = {
 function Ticket({ id }: { id: string }) {
   const { address, session } = useSession()
   const q = useTicket(address, id, !!session)
-  if (q.isLoading) return <Text className="text-sm text-neutral-500">Loading ticket...</Text>
+  if (q.isLoading) return <Text className="font-sans text-sm text-neutral-500">Loading ticket...</Text>
   if (q.isError || !q.data) {
     return (
       <DentroUiErrorState
@@ -45,27 +55,30 @@ function Ticket({ id }: { id: string }) {
   return (
     <>
       <View className="gap-1 pt-2">
-        <Text className="text-2xl font-bold text-neutral-900 dark:text-white">{itemName(o.listing)}</Text>
-        <Text className="text-sm text-neutral-500 dark:text-neutral-400">{e ? `${e.name} · ${e.city}` : ''}</Text>
-        <Text className="text-base font-semibold text-neutral-800 dark:text-neutral-200">
-          {STATE_LABEL[o.state] ?? o.state}
+        <Text className="font-display text-3xl text-neutral-900 dark:text-white">{itemName(o.listing)}</Text>
+        <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400">
+          {e ? `${e.name} · ${e.city}` : ''}
         </Text>
+        <View className="mt-1">
+          <DentroUiChip
+            icon={o.state === 'paid' ? 'checkmark-circle-outline' : undefined}
+            label={STATE_LABEL[o.state] ?? o.state}
+            tone={o.state === 'paid' ? 'ok' : o.state === 'pending' ? 'neg' : 'warn'}
+          />
+        </View>
       </View>
       {offline ? (
-        <Text className="text-sm text-amber-700 dark:text-amber-400">Offline · QR saved on this phone</Text>
+        <DentroUiChip icon="cloud-offline-outline" label="Offline · QR saved on this phone" tone="warn" />
       ) : null}
       {qr ? (
-        <Card className="items-center p-4">
-          <Image
-            accessibilityLabel="Ticket QR code"
-            resizeMode="contain"
-            source={{ uri: qr }}
-            style={{ width: 280, height: 280, backgroundColor: '#fff' }}
-          />
-          <Text className="mt-2 text-xs text-neutral-500">Show this QR at the door. It works without internet.</Text>
-        </Card>
+        <DentroUiCard glow style={{ alignItems: 'center', gap: 18, paddingBottom: 18, paddingTop: 28 }}>
+          <Image accessibilityLabel="Ticket QR code" resizeMode="contain" source={{ uri: qr }} style={QR_STYLE} />
+          <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+            Show this QR at the door. It works without internet.
+          </Text>
+        </DentroUiCard>
       ) : o.state === 'paid' ? (
-        <Text className="text-sm text-neutral-600 dark:text-neutral-300">
+        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
           {o.listing.kind === 'transfer'
             ? 'This ticket is transferred to your email by Dentro. Check the ticket site for it.'
             : 'The QR is not saved on this phone yet. Open this ticket once with internet.'}
@@ -73,16 +86,18 @@ function Ticket({ id }: { id: string }) {
       ) : null}
       <Card className="gap-1 p-4">
         <Card.Body className="gap-1">
-          <Text className="text-sm text-neutral-700 dark:text-neutral-300">Paid {usdc(o.price)} (Solana devnet)</Text>
+          <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
+            Paid {usdc(o.price)} (Solana devnet)
+          </Text>
           {o.state === 'paid' ? (
-            <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+            <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
               Your money is safe with Dentro: the seller gets paid after the event unless you report a problem.
             </Text>
           ) : null}
           {sigs.map((s) => (
             <Text
               key={s.sig}
-              className="text-xs text-neutral-500 underline dark:text-neutral-400"
+              className="font-sans text-xs text-neutral-500 underline dark:text-neutral-400"
               onPress={() => void Linking.openURL(s.url)}
             >
               {SIG_LABEL[s.k] ?? s.k} · view on Solana Explorer
@@ -102,16 +117,18 @@ function SavedQr({ address, id }: { address: string; id: string }) {
   const qr = loadQr(address, id)
   if (!o || !qr) return null
   return (
-    <Card className="items-center gap-2 p-4">
-      <Text className="text-base font-bold text-neutral-900 dark:text-white">{itemName(o.listing)}</Text>
+    <DentroUiCard glow style={{ alignItems: 'center', gap: 18, paddingBottom: 18, paddingTop: 18 }}>
+      <Text className="font-sans text-base font-bold text-neutral-900 dark:text-white">{itemName(o.listing)}</Text>
       <Image
         accessibilityLabel="Ticket QR code saved on this phone"
         resizeMode="contain"
         source={{ uri: qr }}
-        style={{ width: 280, height: 280, backgroundColor: '#fff' }}
+        style={QR_STYLE}
       />
-      <Text className="text-xs text-neutral-500">Saved on this phone · show it at the door, no internet needed.</Text>
-    </Card>
+      <Text className="font-sans text-xs text-neutral-500">
+        Saved on this phone · show it at the door, no internet needed.
+      </Text>
+    </DentroUiCard>
   )
 }
 

@@ -8,6 +8,7 @@ import { api } from '@/api/client'
 import { usdc } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
+import { DentroUiPrice } from '@/features/dentro/dentro-ui-kit'
 
 // Devnet test USDC: balance of the signed-in wallet + "Get 100 test USDC" (server mints it, nothing to sign).
 export function DentroFeatureFaucet() {
@@ -43,10 +44,8 @@ export function DentroFeatureFaucet() {
   return (
     <Card className="w-full gap-3 p-4">
       <Card.Body className="gap-3">
-        <Card.Title className="text-lg font-bold">Test USDC</Card.Title>
-        <Text className="text-2xl font-bold text-neutral-900 dark:text-white">
-          {w.isLoading ? '...' : w.isError ? '—' : usdc(w.data?.usdc ?? 0)}
-        </Text>
+        <Card.Title className="font-sans text-lg font-bold">Test USDC</Card.Title>
+        <DentroUiPrice size={28}>{w.isLoading ? '...' : w.isError ? '—' : usdc(w.data?.usdc ?? 0)}</DentroUiPrice>
         <Card.Description>
           Free test money on Solana devnet to try buying. Nothing real. Up to 3 times a day.
         </Card.Description>
@@ -55,7 +54,7 @@ export function DentroFeatureFaucet() {
         ) : null}
         {result?.url ? (
           <Text
-            className="text-xs text-neutral-500 underline dark:text-neutral-400"
+            className="font-sans text-xs text-neutral-500 underline dark:text-neutral-400"
             onPress={() => void Linking.openURL(result.url as string)}
           >
             View on Solana Explorer

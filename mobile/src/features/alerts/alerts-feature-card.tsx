@@ -27,10 +27,10 @@ export function AlertsFeatureCard({ eventId, listings }: { eventId: string; list
   return (
     <Card className="gap-2 p-4">
       <Card.Body className="gap-2">
-        <Card.Title className="text-base font-bold">Price alert</Card.Title>
+        <Card.Title className="font-sans text-base font-bold">Price alert</Card.Title>
         {alert ? (
           <>
-            <Text className="text-sm text-neutral-700 dark:text-neutral-300">
+            <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
               We&apos;ll notify you when something for this event is on sale at or under {alert.maxUsdc} USDC (checked
               while Dentro is open).
             </Text>
@@ -41,7 +41,7 @@ export function AlertsFeatureCard({ eventId, listings }: { eventId: string; list
         ) : (
           <>
             <Input keyboardType="decimal-pad" onChangeText={setMax} placeholder="Max price in USDC" value={max} />
-            {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+            {error ? <Text className="font-sans text-sm text-red-600">{error}</Text> : null}
             <Button isDisabled={!(value >= 1)} variant="outline" onPress={() => void save()}>
               Notify me
             </Button>

@@ -48,7 +48,7 @@ export function SessionUiGate({ children, why, fallback }: { children: ReactNode
     <>
       <Card className="w-full gap-3 p-4">
         <Card.Body className="gap-3">
-          <Card.Title className="text-lg font-bold">{title}</Card.Title>
+          <Card.Title className="font-sans text-lg font-bold">{title}</Card.Title>
           <Card.Description>{description}</Card.Description>
           {error ? <ToolsUiStatusAlert description={error} status="danger" title="Could not sign in" /> : null}
           {address ? (

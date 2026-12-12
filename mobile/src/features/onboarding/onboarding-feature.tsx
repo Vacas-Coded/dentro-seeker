@@ -7,7 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { NETWORK_LABEL } from '@/api/config'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
+import { DentroUiIconTile, DentroUiLogoBar } from '@/features/dentro/dentro-ui-kit'
 import { $showIntro, finishIntro } from '@/features/onboarding/onboarding-store'
+import { colors, fonts } from '@/features/shell/theme'
 
 type Slide = {
   icon: ComponentProps<typeof Ionicons>['name']
@@ -63,26 +65,33 @@ export function OnboardingFeature() {
 
   return (
     <Modal animationType="fade" onRequestClose={done} statusBarTranslucent visible={visible}>
-      <View className="flex-1 bg-white dark:bg-black" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
+      <View className="flex-1 bg-background" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <View className="flex-row items-center justify-between px-5 pt-2">
-          <Text className="text-lg font-extrabold text-neutral-900 dark:text-white">Dentro</Text>
+          <DentroUiLogoBar height={34} />
           {last ? null : (
             <Pressable accessibilityRole="button" hitSlop={12} onPress={done}>
-              <Text className="text-base text-neutral-500">Skip</Text>
+              <Text className="font-sans text-base font-semibold text-neutral-500 dark:text-neutral-400">Skip</Text>
             </Pressable>
           )}
         </View>
         <View className="flex-1 justify-center gap-5 px-7">
-          <View className="h-24 w-24 items-center justify-center self-center rounded-3xl bg-[#8B93F8]/15">
-            <Ionicons color="#8B93F8" name={s.icon} size={52} />
+          <View className="mb-3">
+            <DentroUiIconTile icon={s.icon} size={132} solid />
           </View>
-          <Text className="text-center text-3xl font-extrabold text-neutral-900 dark:text-white">{s.title}</Text>
-          <Text className="text-center text-base leading-6 text-neutral-600 dark:text-neutral-300">{s.body}</Text>
+          <Text
+            className="text-center text-neutral-900 dark:text-white"
+            style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 33 }}
+          >
+            {s.title}
+          </Text>
+          <Text className="font-sans text-center text-base leading-6 text-neutral-600 dark:text-neutral-300">
+            {s.body}
+          </Text>
           <View className="gap-2">
             {s.points.map((p) => (
               <View key={p} className="flex-row items-start gap-2">
-                <Ionicons color="#22C55E" name="checkmark-circle" size={18} style={{ marginTop: 1 }} />
-                <Text className="flex-1 text-sm text-neutral-700 dark:text-neutral-300">{p}</Text>
+                <Ionicons color={colors.ok} name="checkmark-circle" size={18} style={{ marginTop: 1 }} />
+                <Text className="font-sans flex-1 text-sm text-neutral-700 dark:text-neutral-300">{p}</Text>
               </View>
             ))}
           </View>
@@ -99,7 +108,7 @@ export function OnboardingFeature() {
                 key={x.title}
                 className={
                   k === i
-                    ? 'h-2 w-6 rounded-full bg-[#8B93F8]'
+                    ? 'h-2 w-7 rounded-full bg-neutral-100'
                     : 'h-2 w-2 rounded-full bg-neutral-300 dark:bg-neutral-700'
                 }
               />
@@ -108,6 +117,9 @@ export function OnboardingFeature() {
           <Button size="lg" onPress={() => (last ? done() : setI(i + 1))}>
             {last ? 'Get started' : 'Next'}
           </Button>
+          <Text className="text-center font-sans text-sm text-neutral-500 dark:text-neutral-400">
+            Step {i + 1} of {SLIDES.length}
+          </Text>
         </View>
       </View>
     </Modal>

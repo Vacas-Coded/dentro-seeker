@@ -1,15 +1,37 @@
-import { Linking, Pressable, Text } from 'react-native'
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { Linking, Pressable, Text, View } from 'react-native'
 
 import { WEB_BASE } from '@/api/config'
+import { colors, fonts, radii } from '@/features/shell/theme'
 
 /** Link to the Dentro web app for what the phone app doesn't do yet (offers, chat). */
 export function DentroUiOpenOnWeb({ label, path = '/' }: { label: string; path?: string }) {
   return (
-    <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(`${WEB_BASE}${path}`)}>
-      <Text className="text-sm text-neutral-600 underline dark:text-neutral-300">{label} ↗</Text>
-      <Text className="text-xs text-neutral-500 dark:text-neutral-400">
-        The web app has its own sign-in (email or wallet), separate from this app for now.
-      </Text>
+    <Pressable
+      accessibilityRole="link"
+      className="border-neutral-200 dark:border-neutral-800"
+      onPress={() => void Linking.openURL(`${WEB_BASE}${path}`)}
+      style={{
+        borderRadius: radii.md,
+        borderStyle: 'dashed',
+        borderWidth: 1,
+        flexDirection: 'row',
+        gap: 12,
+        padding: 14,
+      }}
+    >
+      <Ionicons color={colors.acc} name="open-outline" size={18} style={{ marginTop: 2 }} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text
+          className="font-sans text-sm text-neutral-800 dark:text-neutral-100"
+          style={{ fontFamily: fonts.body, fontWeight: '600' }}
+        >
+          {label} ↗
+        </Text>
+        <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+          The web app has its own sign-in (email or wallet), separate from this app for now.
+        </Text>
+      </View>
     </Pressable>
   )
 }
