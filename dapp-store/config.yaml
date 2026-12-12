@@ -1,0 +1,86 @@
+# Dentro for Seeker: Solana dApp Store listing, single source of truth.
+#
+# How this file is used (checked 12 Dec 2026, docs.solanamobile.com/dapp-store):
+# - A NEW app is created in the Publisher Portal (https://publish.solanamobile.com): copy the fields below into its
+#   forms. Step by step for the humans: dapp-store/PUBLISH.md.
+# - UPDATES can use the CLI, which no longer reads a config file: it takes flags and finds the app by the APK's
+#   package name:
+#     npm install -g @solana-mobile/dapp-store-cli
+#     export DAPP_STORE_API_KEY=...            # Portal > Settings > API keys (never commit it)
+#     dapp-store --apk-file dentro-seeker-<version>.apk --keypair <publisher-keypair.json> \
+#       --whats-new "$(cat dapp-store/release-notes.txt)"
+#   The old `dapp-store init/create/publish` + config.yaml flow is retired; this file keeps the same
+#   publisher / app / release shape so it maps 1:1 to the Portal and to the on-chain NFT metadata (publishing SPEC).
+#
+# NO KEYS HERE. The publisher wallet address is public, but leave the placeholder until the humans create the wallet.
+
+publisher:
+  name: "Dentro" # or the legal name used for KYC/KYB (humans decide: individual vs company)
+  website: "https://sides-preview.vercel.app" # public page about the app (Dentro web app, same backend)
+  email: "cybertruki@proton.me" # contact email (same as the Privacy Policy); humans may change it
+  support_email: "cybertruki@proton.me"
+  wallet: "<PUBLISHER_WALLET_ADDRESS>" # new Solana wallet used ONLY for publishing; must sign every future release
+
+app:
+  name: "Dentro" # max 25 characters
+  android_package: "fun.dentro.seeker" # must match the APK; can't change later
+  category: "Marketplace" # pick the closest in the Portal list (alternatives: Lifestyle, Events, Finance)
+  urls:
+    website: "https://sides-preview.vercel.app"
+    privacy_policy: "https://sides-preview.vercel.app/privacy" # has a "Dentro for Seeker (Android app)" section (#android)
+    terms_of_service: "https://sides-preview.vercel.app/terms"
+    license: "https://github.com/Vacas-Coded/dentro-seeker/blob/main/mobile/LICENSE"
+    copyright: "https://github.com/Vacas-Coded/dentro-seeker"
+    source_code: "https://github.com/Vacas-Coded/dentro-seeker"
+  short_description: "Resell event tickets safely, escrow on Solana" # max 50 characters (this is 45)
+  long_description: |
+    Dentro is a marketplace for people at crypto events. Can't make a side event you registered for? Sell its Luma QR. Missed the registration? Buy one from someone who can't go.
+
+    Your money waits in escrow
+    • You pay in USDC into an on-chain escrow on Solana. You approve every payment in your own wallet (Seed Vault, Phantom, Solflare) through Mobile Wallet Adapter.
+    • The seller is paid automatically 24 hours after the event, unless you report a problem: that freezes the payment on-chain until Dentro reviews it.
+    • Your ticket QR is saved on your phone, so it opens at the door without signal.
+
+    Prices you understand, by CoinGecko
+    • Every price is shown in your own currency (USD, EUR, GBP or AED) with live CoinGecko rates.
+    • When you sell, you type a price in your currency and see its USDC value as you type.
+    • "What can pay" values every token in a Solana wallet with CoinGecko data (price, 24 h change, liquidity, 24 h volume) and explains in plain words which tokens could pay and why the others can't (too little liquidity, prices that disagree, no price).
+
+    Made for Seeker
+    • Sign in with your wallet (Sign In With Solana): no email, no password.
+    • Scan a ticket QR with the camera to check it before you buy or sell.
+    • Price alerts: get a notification when a ticket for your event drops under your price.
+
+    This version runs on Solana devnet with free test USDC (one tap in the app): no real money moves. Data by CoinGecko API.
+  languages: ["en-US"]
+
+release:
+  version: "0.3.0" # = expo.version in mobile/app.json
+  version_code: 3 # = expo.android.versionCode; must go up on every release
+  apk: "https://github.com/Vacas-Coded/dentro-seeker/releases/download/v0.3.0/dentro-seeker-0.3.0-033eaa4.apk"
+  signing: "Dentro release key (CN=Dentro, SHA-256 0a3900316f32a35482cff9cbb0201c2701592b34179dc497e043fc7186a5871d). Not the debug key. Every update must use this same key."
+  min_sdk: 24
+  target_sdk: 36
+  abis: ["arm64-v8a", "x86_64"]
+  new_in_version_file: "release-notes.txt"
+  media:
+    icon: "icon-512.png" # 512x512, no transparency
+    banner: "banner-1200x600.png" # 1200x600
+    feature_graphic: "feature-graphic-1200x1200.png" # optional (SPEC example); upload if the Portal asks for it
+    screenshots: # 4 to 8, same size: 1080x1920 portrait (9:16), PNG under 3 MB; taken by CI from the v0.3.0 release APK
+      - "screenshots/01-market-in-your-currency.png"
+      - "screenshots/02-listing-escrow.png"
+      - "screenshots/03-what-can-pay.png"
+      - "screenshots/04-what-can-pay-tokens.png"
+      - "screenshots/05-intro-coingecko.png"
+      - "screenshots/06-intro-escrow.png"
+      - "screenshots/07-wallet-home.png"
+      - "screenshots/08-settings.png"
+  reviewer_notes: |
+    Dentro runs on Solana DEVNET with test USDC; no real money moves.
+    1. Install a Mobile Wallet Adapter wallet set to devnet (Seed Vault on Seeker, Phantom or Solflare in devnet/testnet mode).
+    2. Wallet tab > Connect wallet > Sign in with wallet (signs a message, no transaction).
+    3. Wallet tab > Get 100 test USDC (the server mints it; you need no SOL).
+    4. Market > pick an event > pick a listing > Pay > approve in the wallet. The QR appears in Tickets and opens offline.
+    5. Wallet > What can pay > Example wallet: tokens valued by CoinGecko and why each can or can't pay.
+    Without a wallet you can still browse the Market, listings, prices in 4 currencies and What can pay (example wallet).
