@@ -3,7 +3,7 @@ import { Link } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Text, View } from 'react-native'
 
-import { AlertsFeatureCard } from '@/features/alerts/alerts-feature-card'
+import { BidsFeatureEvent } from '@/features/bids/bids-feature-event'
 import { eventDates, eventOf } from '@/features/catalog/catalog'
 import { useCurrency, useRates } from '@/features/catalog/money'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
@@ -79,7 +79,7 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
       {!listings.isLoading && !listings.isError && !list.length ? (
         <DentroUiEmptyState
           icon="pricetags-outline"
-          text="Nobody is selling for this event right now. Set a price alert below and we'll tell you when one shows up, or sell yours."
+          text="Nobody is selling for this event right now. Place a bid below (Luma events) so sellers can accept it, or sell yours."
           title="Nothing on sale yet"
         >
           <Link asChild href="/market/sell">
@@ -92,7 +92,10 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
       {list.map((l) => (
         <MarketUiListingRow key={l.id} cur={cur} listing={l} rates={rates.data} />
       ))}
-      <AlertsFeatureCard eventId={eventId} listings={listings.data?.listings ?? []} />
+      <BidsFeatureEvent eventId={eventId} />
+      <Link asChild href="/market/bids">
+        <Button variant="ghost">Your bids & offers</Button>
+      </Link>
       <DentroUiAttribution extra="local-currency prices converted with live rates" />
     </ShellUiPage>
   )

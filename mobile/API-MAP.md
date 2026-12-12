@@ -26,16 +26,21 @@ The event catalogue is static: `api/_catalog.js` (what the server accepts) mirro
 
 ## Listings: `api/listings.js`
 
-| Call                                | Auth   | Response                                                                                                                          |
-| ----------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /listings[?event=<id>]`        | –      | `{listings: Listing[]}` (≤300, newest first, active only; cached 5 s)                                                             |
-| `GET /listings?mine=1`              | Bearer | `{listings}` + private fields (`draft, payout_wallet, has_qr, custody_*`, `ticket`, `collateral`, `luma`)                         |
-| `GET /listings?activity=1[&event=]` | –      | `{activity:[{t:"sale"\|"offer"\|"list", at, price, cur, fiat, ev, kind, side, tier, lid, from, to}]}`                             |
-| `POST /listings`                    | Bearer | create: `{client_id?, event_id, kind:"qr"\|"transfer", side_id\|tier, price, currency?, note?, qr?, …}` → `201 {listing, review}` |
-| `POST /listings?check=1`            | Bearer | dry-run QR check `{event_id, side_id, qr, …}` → `{verdict, reason, evt}`                                                          |
-| `POST /listings?sample_qr=1`        | Bearer | test app only: `{event_id, side_id}` → `{text, qr:<PNG data URL>, sample:true}`; `409 no_sample_for_side` (used by Sell)          |
-| `PATCH /listings?id=`               | Bearer | `{price}` or `{publish:true, price, currency?, note?}` → `{listing}`                                                              |
-| `DELETE /listings?id=`              | Bearer | `{listing, returned, collateral}`                                                                                                 |
+| Call                                                           | Auth   | Response                                                                                                                                  |
+| -------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /listings[?event=<id>]`                                   | –      | `{listings: Listing[]}` (≤300, newest first, active only; cached 5 s)                                                                     |
+| `GET /listings?mine=1`                                         | Bearer | `{listings}` + private fields (`draft, payout_wallet, has_qr, custody_*`, `ticket`, `collateral`, `luma`)                                 |
+| `GET /listings?activity=1[&event=]`                            | –      | `{activity:[{t:"sale"\|"offer"\|"list", at, price, cur, fiat, ev, kind, side, tier, lid, from, to}]}`                                     |
+| `POST /listings`                                               | Bearer | create: `{client_id?, event_id, kind:"qr"\|"transfer", side_id\|tier, price, currency?, note?, qr?, …}` → `201 {listing, review}`         |
+| `POST /listings?check=1`                                       | Bearer | dry-run QR check `{event_id, side_id, qr, …}` → `{verdict, reason, evt}`                                                                  |
+| `POST /listings?sample_qr=1`                                   | Bearer | test app only: `{event_id, side_id}` → `{text, qr:<PNG data URL>, sample:true}`; `409 no_sample_for_side` (used by Sell)                  |
+| `PATCH /listings?id=`                                          | Bearer | `{price}` or `{publish:true, price, currency?, note?}` → `{listing}`                                                                      |
+| `DELETE /listings?id=`                                         | Bearer | `{listing, returned, collateral}`                                                                                                         |
+| `GET /listings?bids=1&event=[&tier=]`                          | –      | collection bids (sides-app#586): `{allowed, available, tiers, pay_minutes, bids:[{id, tier, amount, expires_at, bidder}]}`                |
+| `GET /listings?bids=mine` / `?bids=seller`                     | Bearer | `{bids}` / `{listings:[{listing, bids, waiting}]}`                                                                                        |
+| `POST /listings?bid=1` / `?bid=cancel` / `?bid=accept`         | Bearer | `{event_id, tier, amount, days?}` / `{bid_id}` / `{bid_id, listing_id}` → `{bid}`; Luma-transfer events only (`409 bids_not_allowed`)     |
+| `POST /listings?offer=1` / `?offer=withdraw` / `?offer=decide` | Bearer | `{id, amount, ticket_email?}` → `{offer, order, tx, sign_with}` (sign, then `orders?action=submit`) / `{offer_id}` / `{offer_id, accept}` |
+| `GET /me?inbox=1`                                              | Bearer | `{items:[{kind, title, offer?}], unread, my_offers}` (test app)                                                                           |
 
 `Listing` (public): `{id, event_id, kind, side_id, tier, price_usdc, currency:"USD"|"EUR"|"AED"|"GBP"|null,
 price_fiat, custody, status, note, created_at, qr_verdict, custody_flow, custody_platform,

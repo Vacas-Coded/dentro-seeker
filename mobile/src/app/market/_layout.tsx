@@ -9,6 +9,7 @@ export default function MarketLayout() {
         { name: 'listing/[id]', title: 'Listing', icon: 'ticket-outline' },
         { name: 'scan', title: 'Check a QR', icon: 'qr-code-outline' },
         { name: 'sell', title: 'Sell a ticket', icon: 'pricetag-outline' },
+        { name: 'bids', title: 'Bids & offers', icon: 'hand-left-outline' },
       ]}
     />
   )

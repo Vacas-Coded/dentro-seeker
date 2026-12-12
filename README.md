@@ -42,7 +42,7 @@ CoinGecko data carries **"Data by CoinGecko API"** linking to coingecko.com ([`D
 
 | Where in the app | Dentro API call | CoinGecko endpoint (server-side) |
 |---|---|---|
-| Market, event list, listing, price alerts: prices in USD/EUR/GBP/AED; Sell: "€25 ≈ 27.16 USDC" while typing | `GET /api/pay?rates=1` | `GET /simple/price?ids=usd-coin&vs_currencies=usd,eur,aed,gbp&include_last_updated_at=true` |
+| Market, event list, listing, bids and offers: prices in USD/EUR/GBP/AED; Sell: "€25 ≈ 27.16 USDC" while typing | `GET /api/pay?rates=1` | `GET /simple/price?ids=usd-coin&vs_currencies=usd,eur,aed,gbp&include_last_updated_at=true` |
 | Sell → publish: the listing's USDC price is fixed from your currency at the live rate (recomputed when someone pays) | `POST /api/listings` | same `simple/price` (usd-coin) |
 | **What can pay**: value and 24 h change of each token in a wallet, cross-check against DEX prices | `GET /api/pay?tokens=1&address=…` | `GET /simple/token_price/solana?contract_addresses=…&vs_currencies=usd&include_24hr_change=true` |
 | What can pay: SOL value and 24 h change | same | `GET /simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true` |
@@ -67,7 +67,7 @@ liquidity ≥ $25k with recent volume, and the payment is < 2% of the deepest po
   `3cUVpJ7ArvAA6EuaLeT3mbeZcbrxecopTNFwykHZXrZH`; test USDC mint `4fWtuA3Cu2GCezvQXS8ec7BK2VQUs5ikfB638BquRtTn`.
   Payment → vault, automatic release to the seller 24 h after the event, disputes frozen on-chain.
 - **Phone-only features:** camera QR scan (check a Luma QR before buying/selling, and sell it), photo picker for ticket screenshots,
-  local notifications for price alerts, tickets stored on the phone so the QR opens offline at the door, `.skr` domain and Seeker Genesis
+  tickets stored on the phone so the QR opens offline at the door, `.skr` domain and Seeker Genesis
   Token badge from the template.
 - **Solana dApp Store:** release APK signed with Dentro's own key (not debug), `versionCode` bumped per release, listing kit
   (icon, banner, screenshots, texts, reviewer notes) and a step-by-step guide for the publisher account in [`dapp-store/`](dapp-store/).
@@ -101,11 +101,12 @@ cd mobile && npm ci && npx expo run:android     # needs Android SDK + a device/e
 ## Limitations (honest)
 
 - **Devnet only.** The main app on mainnet shows payments as "Coming soon" until the escrow is audited; this APK points at the test API.
-- **Offers and chat are not in the app yet:** a link opens the Dentro web app, which has its own sign-in (email or wallet via Privy),
-  so the web account is not the same as the wallet-signed-in app account for now.
+- **Bids and offers** (#18): on Luma events with ticket transfer you can **place a bid** for any ticket of a type (nothing is locked;
+  if a seller accepts, you have 30 min to pay it into the escrow). On every listing you can **make an offer** (money locked in the
+  escrow until the seller answers). Market › Bids & offers shows yours and the ones on your tickets, with Accept.
+  **Chat is not in the app yet:** a link opens the Dentro web app, which has its own sign-in (email or wallet via Privy).
 - **Selling** is for side-event Luma QRs only (main-event ticket transfers stay on the web). Real Luma QRs are checked by the server's
   QR reviewer; a manual-review verdict means Dentro checks it by hand before it goes live.
-- **Price alerts** are checked every minute while the app is running (local notification); no server push yet.
 - **"What can pay"** values mainnet tokens (CoinGecko prices real assets); paying with a non-USDC token is a web-only beta on mainnet.
 - Tested by CI (typecheck, lint, secret scan, signed APK build) and offline unit checks; manual tests on a physical Seeker are pending.
 
