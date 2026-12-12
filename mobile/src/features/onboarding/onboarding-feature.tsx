@@ -69,9 +69,26 @@ const SLIDES: Slide[] = [
  * token (CoinGecko), protected funds (escrow). Users who already saw the intro only get the required step once.
  */
 export function OnboardingFeature() {
-  const t = useT()
   const intro = useStore($showIntro)
   const needPrefs = useStore($needPrefs)
+  const visible = intro || needPrefs
+  return (
+    <Modal
+      animationType="fade"
+      onRequestClose={() => {
+        if (!needPrefs) finishIntro() // the preferences step can't be skipped
+      }}
+      statusBarTranslucent
+      visible={visible}
+    >
+      {/* mounted on every opening, so the choices start from the saved currency and language */}
+      {visible ? <OnboardingFlow intro={intro} needPrefs={needPrefs} /> : null}
+    </Modal>
+  )
+}
+
+function OnboardingFlow({ intro, needPrefs }: { intro: boolean; needPrefs: boolean }) {
+  const t = useT()
   const savedLang = useLang()
   const savedCur = useCurrency()
   // The choice is explicit the first time: nothing is preselected until the user taps.
@@ -80,7 +97,6 @@ export function OnboardingFeature() {
   const [i, setI] = useState(0)
   const insets = useSafeAreaInsets()
 
-  const visible = intro || needPrefs
   // step 0 = preferences, 1..n = slides (only the preferences when the intro was already seen)
   const steps = intro ? SLIDES.length + 1 : 1
   const last = i === steps - 1
@@ -116,83 +132,81 @@ export function OnboardingFeature() {
   const s = onPrefs ? null : SLIDES[i - 1]
 
   return (
-    <Modal animationType="fade" onRequestClose={done} statusBarTranslucent visible={visible}>
-      <View className="flex-1 bg-background" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <View className="flex-row items-center justify-between px-5 pt-2">
-          <DentroUiLogoBar height={34} />
-          {last || needPrefs ? null : (
-            <Pressable accessibilityRole="button" hitSlop={12} onPress={done}>
-              <Text className="font-sans text-base font-semibold text-neutral-500 dark:text-neutral-400">
-                {t('Skip')}
-              </Text>
-            </Pressable>
-          )}
-        </View>
-        {s ? (
-          <View className="flex-1 justify-center gap-4 px-7">
-            <View className="mb-1">{s.art}</View>
-            <Title>{t(s.title)}</Title>
-            <Text className="font-sans text-center text-base leading-6 text-neutral-600 dark:text-neutral-300">
-              {t(s.body, { network: NETWORK_LABEL })}
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
+      <View className="flex-row items-center justify-between px-5 pt-2">
+        <DentroUiLogoBar height={34} />
+        {last || needPrefs ? null : (
+          <Pressable accessibilityRole="button" hitSlop={12} onPress={done}>
+            <Text className="font-sans text-base font-semibold text-neutral-500 dark:text-neutral-400">
+              {t('Skip')}
             </Text>
-            <View className="gap-2">
-              {s.points.map((p) => (
-                <View key={p} className="flex-row items-start gap-2">
-                  <Ionicons color={colors.ok} name="checkmark-circle" size={18} style={{ marginTop: 1 }} />
-                  <Text className="font-sans flex-1 text-sm text-neutral-700 dark:text-neutral-300">{t(p)}</Text>
-                </View>
-              ))}
-            </View>
-            {s.coingecko ? (
-              <View className="items-center">
-                <DentroUiAttribution />
-              </View>
-            ) : null}
-          </View>
-        ) : (
-          <ScrollView
-            contentContainerStyle={{
-              flexGrow: 1,
-              gap: 14,
-              justifyContent: 'center',
-              paddingHorizontal: 24,
-              paddingVertical: 12,
-            }}
-            style={{ flex: 1 }}
-          >
-            <Title>{t('Your currency and language')}</Title>
-            <Text className="font-sans text-center text-base leading-6 text-neutral-600 dark:text-neutral-300">
-              {t('Choose both to continue. You can change them later in Profile › Settings.')}
-            </Text>
-            <PrefsPicker cur={cur} lang={lang} onCur={setCur} onLang={pickLang} />
-          </ScrollView>
+          </Pressable>
         )}
-        <View className="gap-4 px-7 pb-6">
-          {steps > 1 ? (
-            <View className="flex-row justify-center gap-2">
-              {Array.from({ length: steps }, (_, k) => (
-                <View
-                  key={k}
-                  className={
-                    k === i
-                      ? 'h-2 w-7 rounded-full bg-neutral-100'
-                      : 'h-2 w-2 rounded-full bg-neutral-300 dark:bg-neutral-700'
-                  }
-                />
-              ))}
+      </View>
+      {s ? (
+        <View className="flex-1 justify-center gap-4 px-7">
+          <View className="mb-1">{s.art}</View>
+          <Title>{t(s.title)}</Title>
+          <Text className="font-sans text-center text-base leading-6 text-neutral-600 dark:text-neutral-300">
+            {t(s.body, { network: NETWORK_LABEL })}
+          </Text>
+          <View className="gap-2">
+            {s.points.map((p) => (
+              <View key={p} className="flex-row items-start gap-2">
+                <Ionicons color={colors.ok} name="checkmark-circle" size={18} style={{ marginTop: 1 }} />
+                <Text className="font-sans flex-1 text-sm text-neutral-700 dark:text-neutral-300">{t(p)}</Text>
+              </View>
+            ))}
+          </View>
+          {s.coingecko ? (
+            <View className="items-center">
+              <DentroUiAttribution />
             </View>
           ) : null}
-          <Button isDisabled={!canGo} size="lg" onPress={next}>
-            {last ? t('Get started') : onPrefs ? t('Continue') : t('Next')}
-          </Button>
-          <Text className="text-center font-sans text-sm text-neutral-500 dark:text-neutral-400">
-            {onPrefs && !canGo
-              ? t('Pick a currency and a language')
-              : t('Step {n} of {total}', { n: i + 1, total: steps })}
-          </Text>
         </View>
+      ) : (
+        <ScrollView
+          contentContainerStyle={{
+            flexGrow: 1,
+            gap: 14,
+            justifyContent: 'center',
+            paddingHorizontal: 24,
+            paddingVertical: 12,
+          }}
+          style={{ flex: 1 }}
+        >
+          <Title>{t('Your currency and language')}</Title>
+          <Text className="font-sans text-center text-base leading-6 text-neutral-600 dark:text-neutral-300">
+            {t('Choose both to continue. You can change them later in Profile › Settings.')}
+          </Text>
+          <PrefsPicker cur={cur} lang={lang} onCur={setCur} onLang={pickLang} />
+        </ScrollView>
+      )}
+      <View className="gap-4 px-7 pb-6">
+        {steps > 1 ? (
+          <View className="flex-row justify-center gap-2">
+            {Array.from({ length: steps }, (_, k) => (
+              <View
+                key={k}
+                className={
+                  k === i
+                    ? 'h-2 w-7 rounded-full bg-neutral-100'
+                    : 'h-2 w-2 rounded-full bg-neutral-300 dark:bg-neutral-700'
+                }
+              />
+            ))}
+          </View>
+        ) : null}
+        <Button isDisabled={!canGo} size="lg" onPress={next}>
+          {last ? t('Get started') : onPrefs ? t('Continue') : t('Next')}
+        </Button>
+        <Text className="text-center font-sans text-sm text-neutral-500 dark:text-neutral-400">
+          {onPrefs && !canGo
+            ? t('Pick a currency and a language')
+            : t('Step {n} of {total}', { n: i + 1, total: steps })}
+        </Text>
       </View>
-    </Modal>
+    </View>
   )
 }
 
