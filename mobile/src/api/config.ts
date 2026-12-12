@@ -12,10 +12,19 @@ export const API_BASE = (extra.apiBase || DEFAULT_API_BASE).replace(/\/$/, '')
 // The Dentro web app on the same deployment (offers and chat still live there).
 export const WEB_BASE = API_BASE.replace(/\/api$/, '')
 export const API_NETWORK = extra.network || 'devnet'
+/** MWA chain of the escrow rail. Never mixed with the mainnet swap rail (that one stays on the web app). */
+export const DENTRO_CLUSTER = `solana:${API_NETWORK}` as `solana:${string}`
+export const NETWORK_LABEL = API_NETWORK.charAt(0).toUpperCase() + API_NETWORK.slice(1)
 
 // MWA app identity. Its host is also the SIWS sign-in domain, so wallets see a matching domain (no mismatch warning).
 export const APP_IDENTITY_URI = 'https://sides-preview.vercel.app'
 export const APP_DOMAIN = APP_IDENTITY_URI.replace(/^https?:\/\//, '').replace(/\/.*$/, '')
+
+// Public pages for the store listing and the Settings screen.
+export const PRIVACY_URL = `${WEB_BASE}/privacy`
+export const TERMS_URL = `${WEB_BASE}/terms`
+export const SUPPORT_EMAIL = 'cybertruki@proton.me'
+export const SOURCE_URL = 'https://github.com/Vacas-Coded/dentro-seeker'
 
 // Attribution required wherever CoinGecko data is shown.
 export const COINGECKO_ATTRIBUTION = {

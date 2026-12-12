@@ -118,6 +118,6 @@ export async function walletSignIn(signIn: (payload: SignInPayload) => Promise<S
     signature: b64.decode(output.signature),
     publicKey: output.account.address,
   })
-  setAuthToken(session.token)
+  setAuthToken(session.token, session.expires_at)
   return session
 }

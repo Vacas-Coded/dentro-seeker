@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native'
 
 import { EVENT_IDS, EVENTS, eventDates } from '@/features/catalog/catalog'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
+import { DentroUiErrorState } from '@/features/dentro/dentro-ui-error-state'
 import { useListings } from '@/features/market/market-data-access'
 import { MarketUiCurrencyPicker } from '@/features/market/market-ui-currency-picker'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -14,7 +15,7 @@ export function MarketFeatureEvents() {
   const count = (id: string) => listings.data?.listings.filter((l) => l.event_id === id).length ?? 0
 
   return (
-    <ShellUiPage>
+    <ShellUiPage onRefresh={() => void listings.refetch()} refreshing={listings.isRefetching}>
       <View className="gap-2 pt-2">
         <Text className="text-base text-neutral-600 dark:text-neutral-300">
           Tickets and side-event QRs from people who can&apos;t go. You pay into an escrow and the seller is paid after
@@ -29,7 +30,12 @@ export function MarketFeatureEvents() {
         </Link>
       </View>
       {listings.isError ? (
-        <Text className="text-sm text-red-600">Could not load listings. Pull to retry later.</Text>
+        <DentroUiErrorState
+          error={listings.error}
+          onRetry={() => void listings.refetch()}
+          retrying={listings.isFetching}
+          title="Couldn't load the market"
+        />
       ) : null}
       {EVENT_IDS.map((id) => {
         const e = EVENTS[id]
@@ -43,7 +49,15 @@ export function MarketFeatureEvents() {
                   {e.city} · {eventDates(e)}
                 </Card.Description>
                 <Text className="text-sm text-neutral-700 dark:text-neutral-300">
-                  {listings.isLoading ? 'Loading...' : n === 1 ? '1 on sale' : `${n} on sale`}
+                  {listings.isLoading
+                    ? 'Loading...'
+                    : listings.isError
+                      ? 'Listings unavailable'
+                      : n === 1
+                        ? '1 on sale'
+                        : n
+                          ? `${n} on sale`
+                          : 'Nothing on sale yet'}
                   {e.sideOnly ? ' · side events only' : ''}
                 </Text>
               </Card>

@@ -1,16 +1,24 @@
+import { useStore } from '@nanostores/react'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { type ReactNode, useState } from 'react'
 
 import { WalletAuthUnavailable } from '@/api/wallet-auth'
+import { errorText } from '@/features/dentro/dentro-errors'
+import { $expired } from '@/features/session/session-store'
 import { useSession } from '@/features/session/use-session'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
-import { errorText } from '@/features/dentro/dentro-errors'
+import { showWalletMissing } from '@/features/wallet/ui/wallet-ui-missing'
+import { isWalletNotFound } from '@/features/wallet/util/wallet-errors'
 
-/** Renders children only with a connected wallet and a Dentro session; otherwise asks for the missing step. */
-export function SessionUiGate({ children, why }: { children: ReactNode; why: string }) {
+/**
+ * Renders children only with a connected wallet and a Dentro session; otherwise asks for the missing step.
+ * `fallback` is shown under the sign-in card (e.g. tickets saved on the phone after a session expired).
+ */
+export function SessionUiGate({ children, why, fallback }: { children: ReactNode; why: string; fallback?: ReactNode }) {
   const { address, session, wallet, signIn } = useSession()
+  const expired = useStore($expired)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -22,26 +30,37 @@ export function SessionUiGate({ children, why }: { children: ReactNode; why: str
     try {
       await signIn()
     } catch (e) {
+      if (isWalletNotFound(e)) showWalletMissing()
       setError(e instanceof WalletAuthUnavailable ? 'Wallet sign-in is not available yet.' : errorText(e))
     } finally {
       setBusy(false)
     }
   }
 
+  const title = expired ? 'Session expired' : address ? 'Sign in to Dentro' : 'Connect your wallet'
+  const description = expired
+    ? 'For your security, sign in again with your wallet: one tap, nothing is paid.'
+    : address
+      ? `${why} Signing in is free: your wallet signs a message, no transaction.`
+      : why
+
   return (
-    <Card className="w-full gap-3 p-4">
-      <Card.Body className="gap-3">
-        <Card.Title className="text-lg font-bold">{address ? 'Sign in to Dentro' : 'Connect your wallet'}</Card.Title>
-        <Card.Description>{why}</Card.Description>
-        {error ? <ToolsUiStatusAlert description={error} status="danger" title="Could not sign in" /> : null}
-        {address ? (
-          <Button isDisabled={busy} onPress={() => void handleSignIn()}>
-            {busy ? 'Waiting for wallet...' : 'Sign in with wallet'}
-          </Button>
-        ) : (
-          <WalletUiConnectButton connect={wallet.connect}>Connect wallet</WalletUiConnectButton>
-        )}
-      </Card.Body>
-    </Card>
+    <>
+      <Card className="w-full gap-3 p-4">
+        <Card.Body className="gap-3">
+          <Card.Title className="text-lg font-bold">{title}</Card.Title>
+          <Card.Description>{description}</Card.Description>
+          {error ? <ToolsUiStatusAlert description={error} status="danger" title="Could not sign in" /> : null}
+          {address ? (
+            <Button isDisabled={busy} onPress={() => void handleSignIn()}>
+              {busy ? 'Waiting for wallet...' : expired ? 'Sign in again' : 'Sign in with wallet'}
+            </Button>
+          ) : (
+            <WalletUiConnectButton connect={wallet.connect}>Connect wallet</WalletUiConnectButton>
+          )}
+        </Card.Body>
+      </Card>
+      {fallback}
+    </>
   )
 }

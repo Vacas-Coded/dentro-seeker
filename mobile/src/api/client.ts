@@ -18,6 +18,10 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     readonly body?: ApiErrorBody,
+    /** Seconds from the `retry-after` header on 429. */
+    readonly retryAfter?: number,
+    /** `action` of the request body, so messages can be specific (e.g. the daily faucet limit). */
+    readonly action?: string,
   ) {
     super(body?.reason || code)
     this.name = 'ApiError'
@@ -27,10 +31,12 @@ export class ApiError extends Error {
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 
 let authToken: string | null = null
+let authExpiresAt: string | null = null
 
-/** Bearer token used on authenticated calls (a wallet sign-in `dw1.…` token). */
-export function setAuthToken(token: string | null) {
+/** Bearer token used on authenticated calls (a wallet sign-in `dw1.…` token) and when it expires (ISO date). */
+export function setAuthToken(token: string | null, expiresAt: string | null = null) {
   authToken = token
+  authExpiresAt = token ? expiresAt : null
 }
 
 export function getAuthToken() {
@@ -52,6 +58,10 @@ export async function apiFetch<T>(
   if (body !== undefined) headers['content-type'] = 'application/json'
   if (auth) {
     if (!authToken) throw new ApiError(401, 'not_signed_in')
+    if (authExpiresAt && Date.parse(authExpiresAt) <= Date.now()) {
+      onUnauthorized?.()
+      throw new ApiError(401, 'session_expired')
+    }
     headers.authorization = `Bearer ${authToken}`
   }
   const res = await fetch(`${API_BASE}${path}`, {
@@ -69,7 +79,16 @@ export async function apiFetch<T>(
   if (!res.ok || !data || data.ok === false) {
     const err = (data ?? { ok: false, error: `http_${res.status}` }) as ApiErrorBody
     if (auth && res.status === 401) onUnauthorized?.()
-    throw new ApiError(res.status, String(err.error || `http_${res.status}`), err)
+    const retry = Number(res.headers.get('retry-after'))
+    const action =
+      body && typeof body === 'object' && 'action' in body ? String((body as { action: unknown }).action) : undefined
+    throw new ApiError(
+      res.status,
+      String(err.error || `http_${res.status}`),
+      err,
+      Number.isFinite(retry) && retry > 0 ? retry : undefined,
+      action,
+    )
   }
   return data as T
 }

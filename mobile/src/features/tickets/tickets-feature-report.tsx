@@ -8,6 +8,7 @@ import { Pressable, Text, View } from 'react-native'
 import { api } from '@/api/client'
 import type { Order } from '@/api/types'
 import { errorText } from '@/features/dentro/dentro-errors'
+import { isWalletCancelled } from '@/features/wallet/util/wallet-errors'
 import { useSession } from '@/features/session/use-session'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
@@ -66,10 +67,16 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
       setResult({
         status: 'success',
         title: 'Payment frozen',
-        description: 'The seller is not paid until Dentro reviews your report (within 7 days).',
+        description: 'The seller is not paid until Dentro reviews your report (Dentro aims to answer within 72 hours).',
       })
     } catch (e) {
-      setResult({ status: 'danger', title: 'Report not sent', description: errorText(e) })
+      setResult({
+        status: 'danger',
+        title: 'Report not sent',
+        description: isWalletCancelled(e)
+          ? 'You closed the wallet without approving, so the payment was not frozen. You can report until 24 h after the event.'
+          : errorText(e),
+      })
     } finally {
       setStep(null)
     }

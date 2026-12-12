@@ -1,15 +1,18 @@
+import { useStore } from '@nanostores/react'
 import { Card } from 'heroui-native/card'
 import { Image, Linking, Text, View } from 'react-native'
 
 import { eventOf, itemName } from '@/features/catalog/catalog'
 import { usdc } from '@/features/catalog/money'
-import { errorText } from '@/features/dentro/dentro-errors'
+import { DentroUiErrorState } from '@/features/dentro/dentro-ui-error-state'
 import { DentroUiOpenOnWeb } from '@/features/dentro/dentro-ui-open-on-web'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
+import { $expired } from '@/features/session/session-store'
 import { useSession } from '@/features/session/use-session'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useTicket } from '@/features/tickets/tickets-data-access'
 import { TicketsFeatureReport } from '@/features/tickets/tickets-feature-report'
+import { loadOrders, loadQr } from '@/features/tickets/tickets-store'
 import { STATE_LABEL } from '@/features/tickets/tickets-feature-list'
 
 const SIG_LABEL: Record<string, string> = {
@@ -25,7 +28,16 @@ function Ticket({ id }: { id: string }) {
   const { address, session } = useSession()
   const q = useTicket(address, id, !!session)
   if (q.isLoading) return <Text className="text-sm text-neutral-500">Loading ticket...</Text>
-  if (q.isError || !q.data) return <Text className="text-sm text-red-600">{errorText(q.error)}</Text>
+  if (q.isError || !q.data) {
+    return (
+      <DentroUiErrorState
+        error={q.error}
+        onRetry={() => void q.refetch()}
+        retrying={q.isFetching}
+        title="Couldn't open this ticket"
+      />
+    )
+  }
   const { order: o, qr, offline } = q.data
   const e = eventOf(o.listing.event_id)
   const sigs = (o.sigs as { k: string; sig: string; url: string }[] | undefined) ?? []
@@ -84,10 +96,35 @@ function Ticket({ id }: { id: string }) {
   )
 }
 
+/** QR saved on the phone, shown while signed out after a session expired (e.g. at the door without signal). */
+function SavedQr({ address, id }: { address: string; id: string }) {
+  const o = loadOrders(address)?.find((x) => x.id === id)
+  const qr = loadQr(address, id)
+  if (!o || !qr) return null
+  return (
+    <Card className="items-center gap-2 p-4">
+      <Text className="text-base font-bold text-neutral-900 dark:text-white">{itemName(o.listing)}</Text>
+      <Image
+        accessibilityLabel="Ticket QR code saved on this phone"
+        resizeMode="contain"
+        source={{ uri: qr }}
+        style={{ width: 280, height: 280, backgroundColor: '#fff' }}
+      />
+      <Text className="text-xs text-neutral-500">Saved on this phone · show it at the door, no internet needed.</Text>
+    </Card>
+  )
+}
+
 export function TicketsFeatureDetail({ id }: { id: string }) {
+  const { address } = useSession()
+  const expired = useStore($expired)
+  const savedFor = address ?? expired
   return (
     <ShellUiPage>
-      <SessionUiGate why="Sign in with your wallet to open this ticket.">
+      <SessionUiGate
+        fallback={savedFor ? <SavedQr address={savedFor} id={id} /> : null}
+        why="Sign in with your wallet to open this ticket."
+      >
         <Ticket id={id} />
       </SessionUiGate>
     </ShellUiPage>

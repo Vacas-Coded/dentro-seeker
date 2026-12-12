@@ -11,22 +11,37 @@ import { buyCost, eventOf, itemName } from '@/features/catalog/catalog'
 import { localPrice, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
+import { DentroUiErrorState } from '@/features/dentro/dentro-ui-error-state'
 import { DentroUiOpenOnWeb } from '@/features/dentro/dentro-ui-open-on-web'
 import { useListing } from '@/features/market/market-data-access'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { useSession } from '@/features/session/use-session'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
+import { showWalletMissing } from '@/features/wallet/ui/wallet-ui-missing'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
+import { isWalletCancelled, isWalletNotFound } from '@/features/wallet/util/wallet-errors'
 import type { Listing } from '@/api/types'
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 export function MarketFeatureListing({ id }: { id: string }) {
-  const { listing, isLoading } = useListing(id)
+  const { listing, isLoading, isError, error, refetch, isFetching } = useListing(id)
   const rates = useRates()
   const cur = useCurrency()
 
+  if (!listing && isError) {
+    return (
+      <ShellUiPage>
+        <DentroUiErrorState
+          error={error}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+          title="Couldn't load this listing"
+        />
+      </ShellUiPage>
+    )
+  }
   if (!listing) {
     return (
       <ShellUiPage>
@@ -156,7 +171,15 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
       })
       if (state !== 'confirming') router.push({ pathname: '/tickets/[id]', params: { id: orderId } })
     } catch (e) {
-      setResult({ status: 'danger', title: 'Payment not completed', description: errorText(e) })
+      const cancelled = isWalletCancelled(e)
+      if (isWalletNotFound(e)) showWalletMissing()
+      setResult({
+        status: 'danger',
+        title: cancelled ? 'Payment cancelled' : 'Payment not completed',
+        description: cancelled
+          ? 'You closed the wallet without approving. The listing was released and nothing was paid.'
+          : errorText(e),
+      })
       void balance.refetch()
     } finally {
       setStep(null)
