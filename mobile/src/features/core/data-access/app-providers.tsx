@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { AppIdentity, SolanaClusterId } from '@wallet-ui/react-native-kit'
+import type { SolanaClusterId } from '@wallet-ui/react-native-kit'
 import { MobileWalletProvider } from '@wallet-ui/react-native-kit'
 import { HeroUINativeProvider } from 'heroui-native/provider'
 import { View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { useMemo } from 'react'
 import type { PropsWithChildren, ReactNode } from 'react'
 
 import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/cluster-provider'
@@ -11,14 +12,10 @@ import { createClusterProps } from '@/features/cluster/data-access/create-cluste
 import { applySavedTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 import { setOnUnauthorized } from '@/api/client'
-import { APP_IDENTITY_URI, DENTRO_CLUSTER } from '@/api/config'
+import { DENTRO_CLUSTER } from '@/api/config'
 import { expireSession, loadSession } from '@/features/session/session-store'
+import { identityFor, useWalletCompat } from '@/features/wallet/data-access/wallet-identity'
 
-const identity: AppIdentity = {
-  name: 'Dentro',
-  uri: APP_IDENTITY_URI,
-  icon: 'icons/apple-touch-icon.png',
-}
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 
@@ -48,6 +45,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
 function AppWalletProviders({ children }: PropsWithChildren) {
   const { cluster } = useAppCluster()
+  // Standard identity, or name only when the user turned on wallet compatibility mode (wallet-identity.ts).
+  const compat = useWalletCompat()
+  const identity = useMemo(() => identityFor(compat), [compat])
 
   return (
     <MobileWalletProvider cluster={cluster} identity={identity}>

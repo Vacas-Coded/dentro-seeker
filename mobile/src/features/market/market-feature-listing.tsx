@@ -34,6 +34,7 @@ import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { showWalletMissing } from '@/features/wallet/ui/wallet-ui-missing'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
+import { WalletUiBlockedHelp } from '@/features/wallet/ui/wallet-ui-blocked-help'
 import { isWalletCancelled, isWalletNotFound } from '@/features/wallet/util/wallet-errors'
 import type { Listing } from '@/api/types'
 import { useT } from '@/i18n/i18n'
@@ -193,6 +194,8 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
   const balance = useQuery({ queryKey: ['dentro', 'wallet'], queryFn: api.wallet, staleTime: 10_000 })
   const [step, setStep] = useState<string | null>(null)
   const [result, setResult] = useState<Status>(null)
+  // The wallet closed without signing: maybe Seed Vault's "Scam site detected" block (it arrives as a cancel).
+  const [walletClosed, setWalletClosed] = useState(false)
   const [email, setEmail] = useState('')
   const needsEmail = listing.custody_flow === 'platform'
   // Issue #17: with a Luma account linked in Profile, the ticket goes there and the email field is not shown.
@@ -219,6 +222,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
   async function buy() {
     if (!address) return
     setResult(null)
+    setWalletClosed(false)
     let orderId: string | null = null
     try {
       setStep(t('Reserving the listing...'))
@@ -254,6 +258,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
       if (state !== 'confirming') router.push({ pathname: '/tickets/[id]', params: { id: orderId } })
     } catch (e) {
       const cancelled = isWalletCancelled(e)
+      setWalletClosed(cancelled)
       if (isWalletNotFound(e)) showWalletMissing()
       setResult({
         status: 'danger',
@@ -319,6 +324,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
           </View>
         ) : null}
         {result ? <ToolsUiStatusAlert {...result} /> : null}
+        {walletClosed && !step ? <WalletUiBlockedHelp /> : null}
         {step ? <Text className="font-sans text-sm font-semibold text-brand">{step}</Text> : null}
         {enough ? (
           <Button isDisabled={!!step || (needsEmail && !EMAIL_RE.test(ticketEmail))} onPress={() => void buy()}>

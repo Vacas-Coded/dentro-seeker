@@ -1,6 +1,7 @@
 import Constants from 'expo-constants'
 import { router } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import type { ComponentProps } from 'react'
 import { Linking, Pressable, Text, View } from 'react-native'
@@ -16,6 +17,7 @@ import { useTheme } from '@/features/shell/data-access/use-theme'
 import { colors } from '@/features/shell/theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
+import { setWalletCompat, useWalletCompat } from '@/features/wallet/data-access/wallet-identity'
 import { setLang, useLang, useT } from '@/i18n/i18n'
 
 const ESCROW_PROGRAM = '3cUVpJ7ArvAA6EuaLeT3mbeZcbrxecopTNFwykHZXrZH'
@@ -65,6 +67,7 @@ export function SettingsFeatureEntry() {
   const lang = useLang()
   const cur = useCurrency()
   const { address } = useSession()
+  const compat = useWalletCompat()
   const appName = Constants.expoConfig?.name ?? 'Dentro'
   const appVersion = Constants.expoConfig?.version ?? ''
   const open = (url: string) => () => void Linking.openURL(url)
@@ -103,6 +106,21 @@ export function SettingsFeatureEntry() {
         >
           {t('Escrow program on Solana Explorer')}
         </Text>
+      </Card>
+      <Card className="gap-2 p-5">
+        <Card.Title className="font-sans text-xl font-bold">{t('Wallet compatibility mode')}</Card.Title>
+        <Card.Description className="leading-relaxed">
+          {compat
+            ? t(
+                'On: your wallet sees Dentro without the web address, so wallets that block the test address (*.vercel.app) let you approve. Some wallets may warn that the app is not verified.',
+              )
+            : t(
+                'Off. Turn it on if your wallet blocks payments with "Scam site detected" ("Sitio web fraudulento detectado").',
+              )}
+        </Card.Description>
+        <Button size="sm" variant="outline" onPress={() => setWalletCompat(!compat)}>
+          {compat ? t('Turn off') : t('Turn on')}
+        </Button>
       </Card>
       <Card className="px-5 py-2">
         <Row icon="sparkles-outline" label={t('Show the intro again')} onPress={reopenIntro} />
