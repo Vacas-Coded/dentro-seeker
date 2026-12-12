@@ -13,6 +13,7 @@
     "lint": "expo lint --fix",
     "lint:check": "expo lint",
     "start": "expo start",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-mwa-encoding.mjs",
     "web": "expo start --web"
   },
   "displayName": "Mobile example",

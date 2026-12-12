@@ -1,6 +1,6 @@
-import { getBase64Decoder } from '@solana/kit'
 import type { Account, SignInOutput, SignInPayload, SolanaClusterId } from '@wallet-ui/react-native-kit'
 
+import { mwaFieldToBase64 } from '@/api/mwa-encoding'
 import { ToolsUiActionCard } from '@/features/tools/ui/tools-ui-action-card'
 import { useWalletSignIn } from '@/features/wallet/data-access/use-wallet-sign-in'
 
@@ -25,7 +25,7 @@ export function ToolsFeatureSignIn({
         const result = await mutateAsync(statement)
 
         return {
-          description: `Signed in as ${result.account.address.toString()}. Signature: ${getBase64Decoder().decode(result.signature)}`,
+          description: `Signed in as ${result.account.address.toString()}. Signature: ${mwaFieldToBase64(result.signature)}`,
           status: 'success',
           title: 'Signed in',
         }
