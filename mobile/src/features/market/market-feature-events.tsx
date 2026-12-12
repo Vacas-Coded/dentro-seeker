@@ -34,6 +34,9 @@ export function MarketFeatureEvents() {
         <Link asChild href="/market/sell">
           <Button>Sell a side-event ticket</Button>
         </Link>
+        <Link asChild href="/market/bids">
+          <Button variant="outline">Bids & offers</Button>
+        </Link>
         <Link asChild href="/market/scan">
           <Button variant="outline">
             <View className="flex-row items-center justify-center gap-2">

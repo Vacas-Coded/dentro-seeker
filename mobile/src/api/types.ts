@@ -125,3 +125,55 @@ export type SubmittedOrder = { state: OrderState; sig: string; url: string }
 export type FaucetResult = { network: string; sig: string; url: string; usdc: number; confirming: boolean }
 
 export type DeploymentWallet = { network: string; address: string | null; usdc: number; sol: number; mint: string }
+
+// Collection bids (sides-app api/_bids.js): "any <tier> ticket of <event>", only on Luma events with ticket transfer.
+// Nothing is locked: when a seller accepts, the listing is held for the bidder until pay_until at the bid price.
+export type BidStatus = 'active' | 'accepted' | 'filled' | 'lapsed' | 'cancelled' | 'expired'
+export type Bid = {
+  id: string
+  event_id: string
+  tier: string
+  amount: number
+  status: BidStatus
+  created_at: string
+  expires_at: string
+  listing: string | null
+  pay_until: string | null
+  order: string | null
+  bidder?: PublicSeller
+}
+export type BidBook = {
+  event_id: string
+  allowed: boolean
+  available: boolean
+  tiers: string[]
+  pay_minutes: number
+  bids: Bid[]
+}
+export type SellerBids = {
+  listings: {
+    listing: { id: string; event_id: string; tier: string | null; price: number }
+    bids: Bid[]
+    waiting: Bid | null
+  }[]
+}
+
+// Per-listing offers (sides-app api/_offers.js): the money is locked in the escrow when offering.
+export type MadeOffer = {
+  offer: { amount: number; fee_buyer: number; fee_network: number; total: number; expires_at: string }
+  order: { id: string; total: number; escrow_order: string }
+  tx: string
+  sign_with: string
+}
+export type MyOffer = { id: string; listing: string; amount: number; locked: number | null; expires_at: string | null }
+export type InboxItem = {
+  id: number
+  kind: string
+  title: string
+  body: string | null
+  link: string | null
+  at: string
+  read: boolean
+  offer?: { id: string; status: string; amount: number; listing: string; expires_at: string | null; locked: boolean }
+}
+export type Inbox = { items: InboxItem[]; unread: number; my_offers: MyOffer[] }

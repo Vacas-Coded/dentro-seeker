@@ -1,13 +1,18 @@
 import { API_BASE } from '@/api/config'
 import type {
   ApiErrorBody,
+  Bid,
+  BidBook,
   CreatedOrder,
   Currency,
   DeploymentWallet,
   FaucetResult,
   Health,
+  Inbox,
   Listing,
+  MadeOffer,
   Order,
+  SellerBids,
   SubmittedOrder,
   UsdcRates,
   WalletTokens,
@@ -163,6 +168,39 @@ export const api = {
       auth: true,
       body: { id, reason, detail },
     }),
+
+  // Collection bids (Luma events with ticket transfer only). The bid book is public.
+  bids: (event: string) => apiFetch<BidBook>(`/listings?${qs({ bids: 1, event })}`),
+  myBids: () => apiFetch<{ bids: Bid[] }>('/listings?bids=mine', { auth: true }),
+  sellerBids: () => apiFetch<SellerBids>('/listings?bids=seller', { auth: true }),
+  placeBid: (body: { event_id: string; tier: string; amount: number; days?: number }) =>
+    apiFetch<{ bid: Bid }>('/listings?bid=1', { method: 'POST', auth: true, body }),
+  cancelBid: (bid_id: string) =>
+    apiFetch<{ bid: Bid }>('/listings?bid=cancel', { method: 'POST', auth: true, body: { bid_id } }),
+  acceptBid: (bid_id: string, listing_id: string) =>
+    apiFetch<{ bid: Bid; listing: { id: string; reserved_until: string } }>('/listings?bid=accept', {
+      method: 'POST',
+      auth: true,
+      body: { bid_id, listing_id },
+    }),
+
+  // Offer on one listing: money locked in the escrow. Sign the tx and send it with submitOrder(order.id, tx).
+  makeOffer: (id: string, amount: number, ticket_email?: string) =>
+    apiFetch<MadeOffer>('/listings?offer=1', { method: 'POST', auth: true, body: { id, amount, ticket_email } }),
+  withdrawOffer: (offer_id: string) =>
+    apiFetch<{ offer: { id: string; status: string } }>('/listings?offer=withdraw', {
+      method: 'POST',
+      auth: true,
+      body: { offer_id },
+    }),
+  decideOffer: (offer_id: string, accept: boolean) =>
+    apiFetch<{ offer: { id: string; status: string }; order?: { id: string } }>('/listings?offer=decide', {
+      method: 'POST',
+      auth: true,
+      body: { offer_id, accept },
+    }),
+  // The bell: notifications + my pending offers (test app).
+  inbox: () => apiFetch<Inbox>('/me?inbox=1', { auth: true }),
 
   wallet: () => apiFetch<DeploymentWallet>('/wallet', { auth: true }),
   faucet: () => apiFetch<FaucetResult>('/wallet', { method: 'POST', auth: true, body: { action: 'faucet' } }),

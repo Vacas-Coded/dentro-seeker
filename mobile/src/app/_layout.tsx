@@ -4,7 +4,6 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import type { ComponentProps } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Tabs } from 'expo-router/js-tabs'
-import { useAlertsWatcher } from '@/features/alerts/use-alerts-watcher'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { OnboardingFeature } from '@/features/onboarding/onboarding-feature'
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -29,7 +28,6 @@ function TabIcon({ color, focused, name }: { color: string; focused: boolean; na
 function AppTabs() {
   const insets = useSafeAreaInsets()
   const { borderColor, isDark, mutedColor, tintColor } = useTheme()
-  useAlertsWatcher()
 
   return (
     <Tabs

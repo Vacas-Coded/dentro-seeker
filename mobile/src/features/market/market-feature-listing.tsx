@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { Linking, Text, View } from 'react-native'
 
 import { api } from '@/api/client'
+import { BidsFeatureOffer } from '@/features/bids/bids-feature-offer'
 import { buyCost, eventOf, itemName } from '@/features/catalog/catalog'
 import { localPrice, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
@@ -34,7 +35,6 @@ import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { showWalletMissing } from '@/features/wallet/ui/wallet-ui-missing'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
 import { isWalletCancelled, isWalletNotFound } from '@/features/wallet/util/wallet-errors'
-import type { Listing } from '@/api/types'
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -142,12 +142,10 @@ export function MarketFeatureListing({ id }: { id: string }) {
         </View>
       </DentroUiCard>
       <SessionUiGate why="Buying needs your wallet: you approve the payment in it, in one step.">
-        <MarketFeatureBuy listing={listing} total={cost.tot} />
+        <MarketFeatureBuy listingId={listing.id} needsEmail={listing.custody_flow === 'platform'} total={cost.tot} />
+        <BidsFeatureOffer listing={listing} />
       </SessionUiGate>
-      <DentroUiOpenOnWeb
-        label="Make a lower offer or message the seller on the Dentro web app"
-        path={`/?l=${listing.id}`}
-      />
+      <DentroUiOpenOnWeb label="Message the seller on the Dentro web app" path={`/?l=${listing.id}`} />
     </ShellUiPage>
   )
 }
@@ -180,14 +178,22 @@ function CostRow({ label, value, strong }: { label: string; value: string; stron
 
 type Status = { status: 'success' | 'danger'; title: string; description: string } | null
 
-function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number }) {
+/** Pay a listing into the escrow (also used for a listing a seller accepted my bid with: Bids & offers). */
+export function MarketFeatureBuy({
+  listingId,
+  needsEmail,
+  total,
+}: {
+  listingId: string
+  needsEmail: boolean
+  total: number
+}) {
   const { wallet, address } = useSession()
   const qc = useQueryClient()
   const balance = useQuery({ queryKey: ['dentro', 'wallet'], queryFn: api.wallet, staleTime: 10_000 })
   const [step, setStep] = useState<string | null>(null)
   const [result, setResult] = useState<Status>(null)
   const [email, setEmail] = useState('')
-  const needsEmail = listing.custody_flow === 'platform'
   const have = balance.data?.usdc ?? 0
   const enough = have + 1e-9 >= total
 
@@ -211,7 +217,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
     let orderId: string | null = null
     try {
       setStep('Reserving the listing...')
-      const created = await api.createOrder(listing.id, needsEmail ? email.trim() : undefined)
+      const created = await api.createOrder(listingId, needsEmail ? email.trim() : undefined)
       orderId = created.order.id
       setStep('Approve the payment in your wallet...')
       let signed: string

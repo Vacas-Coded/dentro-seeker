@@ -49,7 +49,7 @@ app:
     Made for Seeker
     • Sign in with your wallet (Sign In With Solana): no email, no password.
     • Scan a ticket QR with the camera to check it before you buy or sell.
-    • Price alerts: get a notification when a ticket for your event drops under your price.
+    • Bids and offers: bid for any ticket of a type (Luma events) or make an offer on a listing.
 
     This version runs on Solana devnet with free test USDC (one tap in the app): no real money moves. Data by CoinGecko API.
   languages: ["en-US"]
