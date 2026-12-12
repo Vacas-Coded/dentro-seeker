@@ -10,14 +10,17 @@ import { FeedbackFeatureSheet } from '@/features/feedback/feedback-feature-sheet
 import { OnboardingFeature } from '@/features/onboarding/onboarding-feature'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { colors, fonts } from '@/features/shell/theme'
-import { useT } from '@/i18n/i18n'
+import { useLang, useT } from '@/i18n/i18n'
 
 type IconName = ComponentProps<typeof Ionicons>['name']
 
 export default function Layout() {
+  // A language change remounts the tabs: texts computed by helpers (dates, item names, amounts) and cached by the React
+  // Compiler come back in the new language too, not only the ones from useT().
+  const lang = useLang()
   return (
     <AppProviders>
-      <AppTabs />
+      <AppTabs key={lang} />
       <OnboardingFeature />
       <FeedbackFeatureSheet />
     </AppProviders>

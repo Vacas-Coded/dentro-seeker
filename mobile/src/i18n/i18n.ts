@@ -29,9 +29,19 @@ function fill(s: string, vars?: Vars) {
   return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))
 }
 
-/** Translate an English UI string to the current language. Reads the language at call time. */
+export type T = (s: string, vars?: Vars) => string
+
+// One translate function per language: useT() hands out a different function when the language changes, so components
+// memoized by the React Compiler (app.json experiments.reactCompiler) recompute their texts instead of keeping the old
+// language.
+const BY_LANG: Record<Lang, T> = {
+  en: (s, vars) => fill(s, vars),
+  es: (s, vars) => fill(ES[s] ?? s, vars),
+}
+
+/** Translate an English UI string to the current language. Reads the language at call time (non-component code). */
 export function t(s: string, vars?: Vars): string {
-  return fill($lang.get() === 'es' ? (ES[s] ?? s) : s, vars)
+  return BY_LANG[$lang.get()](s, vars)
 }
 
 /**
@@ -45,10 +55,9 @@ export function locale() {
   return $lang.get() === 'es' ? 'es-ES' : 'en-US'
 }
 
-/** Re-renders the component when the language changes; returns `t`. */
-export function useT() {
-  useStore($lang)
-  return t
+/** Translate function for components: re-renders on a language change and is a new function per language. */
+export function useT(): T {
+  return BY_LANG[useStore($lang)]
 }
 
 export function useLang() {

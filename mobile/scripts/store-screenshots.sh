@@ -111,6 +111,8 @@ link "dentro:///profile"
 shot 18-es-profile 4
 link "dentro:///profile/settings"
 sleep 4
+adb shell input swipe 540 1500 540 500 300
+sleep 1
 tap_text "Ver la introducción otra vez"
 sleep 2
 tap_text "Continuar"

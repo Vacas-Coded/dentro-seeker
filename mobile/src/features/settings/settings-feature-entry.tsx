@@ -1,4 +1,5 @@
 import Constants from 'expo-constants'
+import { router } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Card } from 'heroui-native/card'
 import type { ComponentProps } from 'react'
@@ -73,7 +74,17 @@ export function SettingsFeatureEntry() {
       <Card className="gap-3 p-5">
         <Card.Title className="font-sans text-xl font-bold">{t('Currency and language')}</Card.Title>
         <Card.Description>{t('Prices show in this currency, converted with live CoinGecko rates.')}</Card.Description>
-        <PrefsPicker cur={cur} lang={lang} onCur={setCurrency} onLang={setLang} />
+        <PrefsPicker
+          cur={cur}
+          lang={lang}
+          onCur={setCurrency}
+          onLang={(l) => {
+            if (l === lang) return
+            setLang(l)
+            // the tabs remount in the new language (app/_layout.tsx): come back to this screen
+            setTimeout(() => router.navigate('/profile/settings'), 60)
+          }}
+        />
       </Card>
       <Card className="gap-2 p-5">
         <View className="flex-row items-center justify-between">
