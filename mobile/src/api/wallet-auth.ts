@@ -67,6 +67,19 @@ export class WalletAuthUnavailable extends Error {
 }
 
 const b64 = getBase64Decoder()
+const B64_TEXT = /^[A-Za-z0-9+/_-]+={0,2}$/
+
+/**
+ * MWA returns `signed_message` / `signature` as base64 strings, and @wallet-ui turns them into bytes with
+ * TextEncoder (the bytes of the base64 text, not the decoded bytes). Base64-encoding those again sent the API a
+ * base64 of base64 -> 400 bad_message (seen on Seeker + Phantom, 12-Dec). Send the base64 text as is; real raw
+ * bytes (a wallet that already decoded them) are base64-encoded.
+ */
+export function mwaFieldToBase64(value: Uint8Array | string): string {
+  if (typeof value === 'string') return value
+  const text = new TextDecoder().decode(value)
+  return B64_TEXT.test(text) && text.length % 4 !== 1 ? text : b64.decode(value)
+}
 
 // `domain`: ask for the app's MWA identity host as SIWS domain (sides-app#556). Older APIs ignore it and answer
 // "dentro-seeker", which still signs in (some wallets then warn about the domain).
@@ -114,8 +127,8 @@ export async function walletSignIn(signIn: (payload: SignInPayload) => Promise<S
   const output = await signIn(toSignInPayload(challenge.fields))
   const session = await walletLogin({
     action: 'wallet_login',
-    signedMessage: b64.decode(output.signedMessage),
-    signature: b64.decode(output.signature),
+    signedMessage: mwaFieldToBase64(output.signedMessage),
+    signature: mwaFieldToBase64(output.signature),
     publicKey: output.account.address,
   })
   setAuthToken(session.token, session.expires_at)
