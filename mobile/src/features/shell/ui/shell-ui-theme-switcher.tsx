@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native'
 
 import type { Theme } from '@/features/shell/data-access/use-theme'
 import { setTheme, useTheme } from '@/features/shell/data-access/use-theme'
+import { useT } from '@/i18n/i18n'
 
 type ThemeIcon = ComponentProps<typeof Ionicons>['name']
 
@@ -15,6 +16,7 @@ const themeIcons: Record<Theme, ThemeIcon> = {
 }
 
 export function ShellUiThemeSwitcher() {
+  const t = useT()
   const { activeTheme, themes } = useTheme()
 
   return (
@@ -27,7 +29,7 @@ export function ShellUiThemeSwitcher() {
             icon={themeIcons[theme.name]}
             isSelected={isSelected}
             key={theme.name}
-            label={theme.label}
+            label={t(theme.label)}
             onPress={() => setTheme(theme.name)}
           />
         )

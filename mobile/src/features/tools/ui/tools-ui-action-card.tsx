@@ -6,6 +6,7 @@ import { Input } from 'heroui-native/input'
 
 import { formatError } from '@/features/wallet/util/format-error'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
+import { useT } from '@/i18n/i18n'
 
 export type ToolsActionStatus = {
   description: string
@@ -30,6 +31,7 @@ export function ToolsUiActionCard({
   renderExtra?: (text: string) => ReactNode
   title: string
 }) {
+  const t = useT()
   const [status, setStatus] = useState<ToolsActionStatus | null>(null)
   const [text, setText] = useState(defaultText)
   const submitDisabled = !text.trim() || isLoading
@@ -42,7 +44,13 @@ export function ToolsUiActionCard({
           <Card.Description className="leading-relaxed">{description}</Card.Description>
         </View>
         {renderExtra?.(text)}
-        <Input autoCapitalize="none" editable={!isLoading} onChangeText={setText} placeholder="Text" value={text} />
+        <Input
+          autoCapitalize="none"
+          editable={!isLoading}
+          onChangeText={setText}
+          placeholder={t('Text')}
+          value={text}
+        />
         {status ? <ToolsUiStatusAlert {...status} /> : null}
         <Button
           isDisabled={submitDisabled}
@@ -60,12 +68,12 @@ export function ToolsUiActionCard({
               setStatus({
                 description: formatError(error),
                 status: 'danger',
-                title: `${title} failed`,
+                title: t('{action} failed', { action: title }),
               })
             }
           }}
         >
-          {isLoading ? 'Working...' : actionLabel}
+          {isLoading ? t('Working...') : actionLabel}
         </Button>
       </Card.Body>
     </Card>

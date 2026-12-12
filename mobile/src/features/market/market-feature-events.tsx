@@ -13,32 +13,35 @@ import {
   DentroUiSectionTitle,
   DentroUiTitle,
 } from '@/features/dentro/dentro-ui-kit'
+import { useT } from '@/i18n/i18n'
 import { useListings } from '@/features/market/market-data-access'
 import { MarketUiCurrencyPicker } from '@/features/market/market-ui-currency-picker'
 import { colors } from '@/features/shell/theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 
 export function MarketFeatureEvents() {
+  const t = useT()
   const listings = useListings()
   const count = (id: string) => listings.data?.listings.filter((l) => l.event_id === id).length ?? 0
 
   return (
     <ShellUiPage onRefresh={() => void listings.refetch()} refreshing={listings.isRefetching}>
       <View className="gap-3 pt-2">
-        <DentroUiTitle>Tickets for crypto weeks, from real people</DentroUiTitle>
+        <DentroUiTitle>{t('Tickets for crypto weeks, from real people')}</DentroUiTitle>
         <Text className="font-sans text-base leading-6 text-neutral-600 dark:text-neutral-300">
-          Tickets and side-event QRs from people who can&apos;t go. You pay into an escrow and the seller is paid after
-          the event.
+          {t(
+            "Tickets and side-event QRs from people who can't go. You pay into an escrow and the seller is paid after the event.",
+          )}
         </Text>
         <MarketUiCurrencyPicker />
         <Link asChild href="/market/sell">
-          <Button>Sell a side-event ticket</Button>
+          <Button>{t('Sell a side-event ticket')}</Button>
         </Link>
         <Link asChild href="/market/scan">
           <Button variant="outline">
             <View className="flex-row items-center justify-center gap-2">
               <Ionicons color={colors.accSoft} name="scan-outline" size={18} />
-              <Button.Label>Check a ticket QR with the camera</Button.Label>
+              <Button.Label>{t('Check a ticket QR with the camera')}</Button.Label>
             </View>
           </Button>
         </Link>
@@ -48,10 +51,10 @@ export function MarketFeatureEvents() {
           error={listings.error}
           onRetry={() => void listings.refetch()}
           retrying={listings.isFetching}
-          title="Couldn't load the market"
+          title={t("Couldn't load the market")}
         />
       ) : null}
-      <DentroUiSectionTitle>Events</DentroUiSectionTitle>
+      <DentroUiSectionTitle>{t('Events')}</DentroUiSectionTitle>
       {EVENT_IDS.map((id) => {
         const e = EVENTS[id]
         const n = count(id)
@@ -60,7 +63,7 @@ export function MarketFeatureEvents() {
             <Pressable accessibilityLabel={`${e.name}, ${e.city}`} accessibilityRole="button">
               <DentroUiEventBanner eventId={id} height={172}>
                 <DentroUiKicker color="rgba(255,255,255,0.75)">
-                  {`${e.sideOnly ? 'Side events' : 'Tickets & side events'} · ${e.city}`}
+                  {`${e.sideOnly ? t('Side events') : t('Tickets & side events')} · ${e.city}`}
                 </DentroUiKicker>
                 <DentroUiTitle color="#ffffff" size={26}>
                   {e.name}
@@ -76,14 +79,14 @@ export function MarketFeatureEvents() {
                     icon="ticket-outline"
                     label={
                       listings.isLoading
-                        ? 'Loading...'
+                        ? t('Loading...')
                         : listings.isError
-                          ? 'Listings unavailable'
+                          ? t('Listings unavailable')
                           : n === 1
-                            ? '1 on sale'
+                            ? t('1 on sale')
                             : n
-                              ? `${n} on sale`
-                              : 'Nothing on sale yet'
+                              ? t('{n} on sale', { n })
+                              : t('Nothing on sale yet')
                     }
                     tone={n ? 'brand' : 'neutral'}
                   />
@@ -93,7 +96,7 @@ export function MarketFeatureEvents() {
           </Link>
         )
       })}
-      <DentroUiAttribution extra="local-currency prices converted with live rates" />
+      <DentroUiAttribution extra={t('local-currency prices converted with live rates')} />
     </ShellUiPage>
   )
 }

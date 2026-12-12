@@ -6,6 +6,7 @@ import { Pressable, View } from 'react-native'
 
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { tk, useT } from '@/i18n/i18n'
 
 type ToolIcon = ComponentProps<typeof Ionicons>['name']
 type ToolItem = {
@@ -19,16 +20,17 @@ type ToolItem = {
 
 const toolItems = [
   {
-    description: 'Run the example wallet requests for signing in, signing messages, and sending transactions.',
+    description: tk('Run the example wallet requests for signing in, signing messages, and sending transactions.'),
     href: '/tools/wallet-actions',
     icon: 'wallet-outline',
     id: 'wallet-actions',
-    summary: 'Wallet examples for signing in, signing messages, and sending transactions.',
-    title: 'Wallet actions',
+    summary: tk('Wallet examples for signing in, signing messages, and sending transactions.'),
+    title: tk('Wallet actions'),
   },
 ] as const satisfies readonly ToolItem[]
 
 export function ToolsFeatureEntry() {
+  const t = useT()
   const { tintColor } = useTheme()
 
   return (
@@ -39,10 +41,10 @@ export function ToolsFeatureEntry() {
             <Card className="gap-2 p-5">
               <View className="flex-row items-center gap-2">
                 <Ionicons color={tintColor} name={item.icon} size={22} />
-                <Card.Title className="font-sans flex-1 text-xl font-bold">{item.title}</Card.Title>
+                <Card.Title className="font-sans flex-1 text-xl font-bold">{t(item.title)}</Card.Title>
                 <Ionicons color={tintColor} name="chevron-forward" size={18} />
               </View>
-              <Card.Description className="leading-relaxed">{item.description}</Card.Description>
+              <Card.Description className="leading-relaxed">{t(item.description)}</Card.Description>
             </Card>
           </Pressable>
         </Link>

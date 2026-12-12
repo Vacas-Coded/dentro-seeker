@@ -12,16 +12,17 @@ import { isWalletCancelled } from '@/features/wallet/util/wallet-errors'
 import { useSession } from '@/features/session/use-session'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
+import { tk, useT } from '@/i18n/i18n'
 
-// Same reasons as api/orders.js REPORT_REASONS (web "Report a problem" in My tickets).
+// Same reasons as api/orders.js REPORT_REASONS (web "Report a problem" in My tickets). Sent in English; shown translated.
 const REASONS = [
-  'QR rejected at the door',
-  'Ticket was already used',
-  'QR is unreadable or looks fake',
-  'Wrong event or ticket type',
-  'Event cancelled or moved',
-  "Seller isn't answering",
-  'Other',
+  tk('QR rejected at the door'),
+  tk('Ticket was already used'),
+  tk('QR is unreadable or looks fake'),
+  tk('Wrong event or ticket type'),
+  tk('Event cancelled or moved'),
+  tk("Seller isn't answering"),
+  tk('Other'),
 ]
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -30,6 +31,7 @@ type Status = { status: 'success' | 'danger'; title: string; description: string
 
 /** Buyer: freeze the payment in the escrow (open_dispute, signed with MWA like the purchase) and ask Dentro to decide. */
 export function TicketsFeatureReport({ order }: { order: Order }) {
+  const t = useT()
   const { wallet, address } = useSession()
   const qc = useQueryClient()
   const [open, setOpen] = useState(false)
@@ -44,17 +46,17 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
     if (!reason || !address) return
     setResult(null)
     try {
-      setStep('Preparing the report...')
+      setStep(t('Preparing the report...'))
       const r = await api.reportOrder(order.id, reason, detail.trim() || undefined)
       if (r.tx) {
-        setStep('Approve the freeze in your wallet (Dentro pays the network fee)...')
+        setStep(t('Approve the freeze in your wallet (Dentro pays the network fee)...'))
         const signed = await signServerTransaction({
           base64Tx: r.tx,
           signWith: r.sign_with ?? '',
           account: address,
           signTransactions: wallet.signTransactions,
         })
-        setStep('Freezing the payment on Solana devnet...')
+        setStep(t('Freezing the payment on Solana devnet...'))
         let state = (await api.submitOrder(order.id, signed)).state
         for (let i = 0; state === 'confirming' && i < 24; i++) {
           await sleep(2500)
@@ -66,15 +68,19 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
       setOpen(false)
       setResult({
         status: 'success',
-        title: 'Payment frozen',
-        description: 'The seller is not paid until Dentro reviews your report (Dentro aims to answer within 72 hours).',
+        title: t('Payment frozen'),
+        description: t(
+          'The seller is not paid until Dentro reviews your report (Dentro aims to answer within 72 hours).',
+        ),
       })
     } catch (e) {
       setResult({
         status: 'danger',
-        title: 'Report not sent',
+        title: t('Report not sent'),
         description: isWalletCancelled(e)
-          ? 'You closed the wallet without approving, so the payment was not frozen. You can report until 24 h after the event.'
+          ? t(
+              'You closed the wallet without approving, so the payment was not frozen. You can report until 24 h after the event.',
+            )
           : errorText(e),
       })
     } finally {
@@ -88,11 +94,11 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
         {result ? <ToolsUiStatusAlert {...result} /> : null}
         {!open ? (
           <Button variant="ghost" onPress={() => setOpen(true)}>
-            Report a problem
+            {t('Report a problem')}
           </Button>
         ) : (
           <>
-            <Card.Title className="font-sans text-base font-bold">What went wrong?</Card.Title>
+            <Card.Title className="font-sans text-base font-bold">{t('What went wrong?')}</Card.Title>
             <View className="gap-2" accessibilityRole="radiogroup">
               {REASONS.map((r) => (
                 <Pressable
@@ -114,7 +120,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
                         : 'font-sans text-sm text-neutral-700 dark:text-neutral-300'
                     }
                   >
-                    {r}
+                    {t(r)}
                   </Text>
                 </Pressable>
               ))}
@@ -124,21 +130,22 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
               maxLength={1000}
               multiline
               onChangeText={setDetail}
-              placeholder="Details (optional)"
+              placeholder={t('Details (optional)')}
               value={detail}
             />
             <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-              This freezes your payment in the escrow on-chain. Dentro reviews it within 7 days; the seller can answer
-              with evidence for 72 h.
+              {t(
+                'This freezes your payment in the escrow on-chain. Dentro reviews it within 7 days; the seller can answer with evidence for 72 h.',
+              )}
             </Text>
             {step ? (
               <Text className="font-sans text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text>
             ) : null}
             <Button isDisabled={!reason || !!step} onPress={() => void report()}>
-              Freeze the payment and report
+              {t('Freeze the payment and report')}
             </Button>
             <Button isDisabled={!!step} variant="ghost" onPress={() => setOpen(false)}>
-              Back
+              {t('Back')}
             </Button>
           </>
         )}

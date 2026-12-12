@@ -6,17 +6,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Tabs } from 'expo-router/js-tabs'
 import { useAlertsWatcher } from '@/features/alerts/use-alerts-watcher'
 import { AppProviders } from '@/features/core/data-access/app-providers'
+import { FeedbackFeatureSheet } from '@/features/feedback/feedback-feature-sheet'
 import { OnboardingFeature } from '@/features/onboarding/onboarding-feature'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { colors, fonts } from '@/features/shell/theme'
+import { useLang, useT } from '@/i18n/i18n'
 
 type IconName = ComponentProps<typeof Ionicons>['name']
 
 export default function Layout() {
+  // A language change remounts the tabs: texts computed by helpers (dates, item names, amounts) and cached by the React
+  // Compiler come back in the new language too, not only the ones from useT().
+  const lang = useLang()
   return (
     <AppProviders>
-      <AppTabs />
+      <AppTabs key={lang} />
       <OnboardingFeature />
+      <FeedbackFeatureSheet />
     </AppProviders>
   )
 }
@@ -27,6 +33,7 @@ function TabIcon({ color, focused, name }: { color: string; focused: boolean; na
 }
 
 function AppTabs() {
+  const t = useT()
   const insets = useSafeAreaInsets()
   const { borderColor, isDark, mutedColor, tintColor } = useTheme()
   useAlertsWatcher()
@@ -55,7 +62,7 @@ function AppTabs() {
           tabBarIcon: ({ color, focused }) => (
             <TabIcon color={color as string} focused={focused} name={focused ? 'bag-handle' : 'bag-handle-outline'} />
           ),
-          title: 'Market',
+          title: t('Market'),
         }}
       />
       <Tabs.Screen
@@ -64,7 +71,7 @@ function AppTabs() {
           tabBarIcon: ({ color, focused }) => (
             <TabIcon color={color as string} focused={focused} name={focused ? 'ticket' : 'ticket-outline'} />
           ),
-          title: 'Tickets',
+          title: t('Tickets'),
         }}
       />
       <Tabs.Screen
@@ -73,7 +80,7 @@ function AppTabs() {
           tabBarIcon: ({ color, focused }) => (
             <TabIcon color={color as string} focused={focused} name={focused ? 'wallet' : 'wallet-outline'} />
           ),
-          title: 'Wallet',
+          title: t('Wallet'),
         }}
       />
       <Tabs.Screen
@@ -87,12 +94,16 @@ function AppTabs() {
         }}
       />
       <Tabs.Screen
-        name="settings"
+        name="profile"
         options={{
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon color={color as string} focused={focused} name={focused ? 'settings' : 'settings-outline'} />
+            <TabIcon
+              color={color as string}
+              focused={focused}
+              name={focused ? 'person-circle' : 'person-circle-outline'}
+            />
           ),
-          title: 'Settings',
+          title: t('Profile'),
         }}
       />
     </Tabs>

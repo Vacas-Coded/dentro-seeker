@@ -7,6 +7,7 @@ import type { PublicSeller } from '@/api/types'
 import { AVATAR_BY_SELLER, AVATAR_SVG } from '@/features/dentro/dentro-avatars-data'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ART, colors, EVENT_ACCENT, EVENT_ART, fonts, gradients, radii, shadows } from '@/features/shell/theme'
+import { tk, useT } from '@/i18n/i18n'
 
 type IconName = ComponentProps<typeof Ionicons>['name']
 
@@ -101,7 +102,20 @@ export function DentroUiPrice({ children, size = 22 }: { children: ReactNode; si
   )
 }
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+const MONTHS = [
+  tk('JAN'),
+  tk('FEB'),
+  tk('MAR'),
+  tk('APR'),
+  tk('MAY'),
+  tk('JUN'),
+  tk('JUL'),
+  tk('AUG'),
+  tk('SEP'),
+  tk('OCT'),
+  tk('NOV'),
+  tk('DEC'),
+]
 
 /** Date block: month over a big day (web .sdt / .tkt .stub / .tstub). `day` is YYYY-MM-DD or an ISO date. */
 export function DentroUiDateStub({
@@ -117,6 +131,7 @@ export function DentroUiDateStub({
   width?: number
   style?: StyleProp<ViewStyle>
 }) {
+  const t = useT()
   const m = day ? /^(\d{4})-(\d{2})-(\d{2})/.exec(day) : null
   const ok = tone === 'ok'
   return (
@@ -144,7 +159,7 @@ export function DentroUiDateStub({
           letterSpacing: 1.4,
         }}
       >
-        {m ? MONTHS[Number(m[2]) - 1] : 'TBA'}
+        {m ? t(MONTHS[Number(m[2]) - 1]) : t('TBA')}
       </Text>
       <Text style={{ color: '#fff', fontFamily: fonts.display, fontSize: 24, lineHeight: 28 }}>
         {m ? String(Number(m[3])) : '·'}

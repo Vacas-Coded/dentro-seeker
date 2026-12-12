@@ -11,11 +11,13 @@ import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-pr
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 import { formatError } from '@/features/wallet/util/format-error'
+import { useT } from '@/i18n/i18n'
 
 const WALLET_DISCONNECT_TOAST_ID = 'wallet-disconnect-error'
 
 export function WalletFeatureAccount({ account, disconnect }: { account: Account; disconnect: () => Promise<void> }) {
-  const label = account.label ?? 'Mobile wallet'
+  const t = useT()
+  const label = account.label ?? t('Mobile wallet')
   const { tintColor } = useTheme()
   const { toast } = useToast()
   const [isDisconnecting, setIsDisconnecting] = useState(false)
@@ -35,7 +37,7 @@ export function WalletFeatureAccount({ account, disconnect }: { account: Account
       toast.show({
         description: formatError(error),
         id: WALLET_DISCONNECT_TOAST_ID,
-        label: 'Could not disconnect wallet',
+        label: t('Could not disconnect wallet'),
         placement: 'bottom',
         variant: 'danger',
       })
@@ -50,7 +52,7 @@ export function WalletFeatureAccount({ account, disconnect }: { account: Account
         <Ionicons color={tintColor} name="wallet-outline" size={22} />
         <Card.Title className="font-sans flex-1 text-xl font-bold">{label}</Card.Title>
         <Pressable
-          accessibilityLabel="Disconnect wallet"
+          accessibilityLabel={t('Disconnect wallet')}
           accessibilityRole="button"
           className="items-center justify-center rounded-full"
           disabled={isDisconnecting}
@@ -64,7 +66,7 @@ export function WalletFeatureAccount({ account, disconnect }: { account: Account
       </Card.Description>
       {isSeekerVerified ? (
         <Chip className="self-start" color="success" size="sm" variant="soft">
-          Seeker verified
+          {t('Seeker verified')}
         </Chip>
       ) : null}
     </Card>

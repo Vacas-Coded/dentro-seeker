@@ -1,10 +1,12 @@
 import { Stack } from 'expo-router/stack'
 
-import { DentroUiNetworkBadge } from '@/features/dentro/dentro-ui-network-badge'
+import { ShellUiHeaderRight } from '@/features/shell/ui/shell-ui-header-right'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiHeaderTitle } from '@/features/shell/ui/shell-ui-page-header'
+import { useT } from '@/i18n/i18n'
 
 export default function WalletLayout() {
+  const t = useT()
   const { foregroundColor, navigationHeaderOptions, tintColor } = useTheme()
 
   return (
@@ -17,7 +19,7 @@ export default function WalletLayout() {
       <Stack.Screen
         name="index"
         options={{
-          headerRight: () => <DentroUiNetworkBadge />,
+          headerRight: () => <ShellUiHeaderRight />,
           headerTitle: () => (
             <ShellUiHeaderTitle
               foregroundColor={foregroundColor}
@@ -32,31 +34,31 @@ export default function WalletLayout() {
       <Stack.Screen
         name="activity"
         options={{
-          headerRight: () => <DentroUiNetworkBadge />,
+          headerRight: () => <ShellUiHeaderRight />,
           headerTitle: () => (
             <ShellUiHeaderTitle
               foregroundColor={foregroundColor}
               icon="time-outline"
               tintColor={tintColor}
-              title="Activity"
+              title={t('Activity')}
             />
           ),
-          title: 'Activity',
+          title: t('Activity'),
         }}
       />
       <Stack.Screen
         name="pay"
         options={{
-          headerRight: () => <DentroUiNetworkBadge />,
+          headerRight: () => <ShellUiHeaderRight />,
           headerTitle: () => (
             <ShellUiHeaderTitle
               foregroundColor={foregroundColor}
               icon="pie-chart-outline"
               tintColor={tintColor}
-              title="What can pay"
+              title={t('What can pay')}
             />
           ),
-          title: 'What can pay',
+          title: t('What can pay'),
         }}
       />
     </Stack>

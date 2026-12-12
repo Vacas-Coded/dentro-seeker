@@ -15,12 +15,14 @@ import {
   DentroUiSectionTitle,
   DentroUiTitle,
 } from '@/features/dentro/dentro-ui-kit'
+import { useT } from '@/i18n/i18n'
 import { useListings } from '@/features/market/market-data-access'
 import { MarketUiCurrencyPicker } from '@/features/market/market-ui-currency-picker'
 import { MarketUiListingRow } from '@/features/market/market-ui-listing-row'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 
 export function MarketFeatureEvent({ eventId }: { eventId: string }) {
+  const t = useT()
   const e = eventOf(eventId)
   const listings = useListings()
   const rates = useRates()
@@ -30,7 +32,9 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
   if (!e) {
     return (
       <ShellUiPage>
-        <Text className="font-sans text-base text-neutral-700 dark:text-neutral-300">This event is not on Dentro.</Text>
+        <Text className="font-sans text-base text-neutral-700 dark:text-neutral-300">
+          {t('This event is not on Dentro.')}
+        </Text>
       </ShellUiPage>
     )
   }
@@ -40,7 +44,7 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
       <View className="pt-2">
         <DentroUiEventBanner eventId={eventId} height={214}>
           <DentroUiKicker color="rgba(255,255,255,0.75)">
-            {`${e.sideOnly ? 'Side events' : 'Tickets & side events'} · ${e.city}`}
+            {`${e.sideOnly ? t('Side events') : t('Tickets & side events')} · ${e.city}`}
           </DentroUiKicker>
           <DentroUiTitle color="#ffffff" size={32}>
             {e.name}
@@ -64,27 +68,31 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
       <MarketUiCurrencyPicker />
       {list.length ? (
         <DentroUiSectionTitle right={<DentroUiChip label={String(list.length)} tone="brand" />}>
-          Listings
+          {t('Listings')}
         </DentroUiSectionTitle>
       ) : null}
-      {listings.isLoading ? <Text className="font-sans text-sm text-neutral-500">Loading listings...</Text> : null}
+      {listings.isLoading ? (
+        <Text className="font-sans text-sm text-neutral-500">{t('Loading listings...')}</Text>
+      ) : null}
       {listings.isError ? (
         <DentroUiErrorState
           error={listings.error}
           onRetry={() => void listings.refetch()}
           retrying={listings.isFetching}
-          title="Couldn't load the listings"
+          title={t("Couldn't load the listings")}
         />
       ) : null}
       {!listings.isLoading && !listings.isError && !list.length ? (
         <DentroUiEmptyState
           icon="pricetags-outline"
-          text="Nobody is selling for this event right now. Set a price alert below and we'll tell you when one shows up, or sell yours."
-          title="Nothing on sale yet"
+          text={t(
+            "Nobody is selling for this event right now. Set a price alert below and we'll tell you when one shows up, or sell yours.",
+          )}
+          title={t('Nothing on sale yet')}
         >
           <Link asChild href="/market/sell">
             <Button size="sm" variant="outline">
-              Sell a side-event ticket
+              {t('Sell a side-event ticket')}
             </Button>
           </Link>
         </DentroUiEmptyState>
@@ -93,7 +101,7 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
         <MarketUiListingRow key={l.id} cur={cur} listing={l} rates={rates.data} />
       ))}
       <AlertsFeatureCard eventId={eventId} listings={listings.data?.listings ?? []} />
-      <DentroUiAttribution extra="local-currency prices converted with live rates" />
+      <DentroUiAttribution extra={t('local-currency prices converted with live rates')} />
     </ShellUiPage>
   )
 }

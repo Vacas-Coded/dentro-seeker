@@ -11,6 +11,7 @@ import {
   DentroUiDateStub,
   DentroUiPrice,
 } from '@/features/dentro/dentro-ui-kit'
+import { useT } from '@/i18n/i18n'
 import { colors, fonts, gradients, radii, shadows } from '@/features/shell/theme'
 
 /** Day the listing is for: the side event's day for a QR, the event's first day for a ticket. */
@@ -22,6 +23,7 @@ export function listingDay(l: Pick<Listing, 'event_id' | 'kind' | 'side_id'>) {
 
 /** Listing as a ticket (web .card.lst.tkt): date stub, dashed perforation, body with seller, price and Buy. */
 export function MarketUiListingRow({ listing: l, cur, rates }: { listing: Listing; cur: Currency; rates?: UsdcRates }) {
+  const t = useT()
   const local = localPrice(l, cur, rates)
   const qr = l.kind === 'qr'
   return (
@@ -57,7 +59,7 @@ export function MarketUiListingRow({ listing: l, cur, rates }: { listing: Listin
               </Text>
               <DentroUiChip
                 icon={qr ? 'qr-code-outline' : 'swap-horizontal-outline'}
-                label={qr ? 'Guest-list QR' : 'Ticket transfer'}
+                label={qr ? t('Guest-list QR') : t('Ticket transfer')}
                 tone={qr ? 'warn' : 'ok'}
               />
               <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
@@ -67,8 +69,8 @@ export function MarketUiListingRow({ listing: l, cur, rates }: { listing: Listin
                   numberOfLines={1}
                   style={{ flex: 1 }}
                 >
-                  {l.seller?.name || 'Seller'}
-                  {l.seller?.sales ? ` · ${l.seller.sales} sold` : ''}
+                  {l.seller?.name || t('Seller')}
+                  {l.seller?.sales ? ` · ${t('{n} sold', { n: l.seller.sales })}` : ''}
                   {l.note ? ` · ${l.note}` : ''}
                 </Text>
               </View>
@@ -93,7 +95,7 @@ export function MarketUiListingRow({ listing: l, cur, rates }: { listing: Listin
                 }}
               >
                 <Text style={{ color: colors.accInk, fontFamily: fonts.body, fontSize: 15, fontWeight: '700' }}>
-                  Buy
+                  {t('Buy')}
                 </Text>
               </View>
             </View>

@@ -1,0 +1,57 @@
+// Spanish UI strings (core: tabs, listing + buy sheet, currencies). Keys are the exact English strings passed to t().
+export const core: Record<string, string> = {
+  Market: 'Mercado',
+  Tickets: 'Entradas',
+  Wallet: 'Wallet',
+  Profile: 'Perfil',
+  Settings: 'Ajustes',
+  'US dollar': 'Dólar estadounidense',
+  Euro: 'Euro',
+  'British pound': 'Libra esterlina',
+  'UAE dirham': 'Dírham de EAU',
+  "Couldn't load this listing": 'No se pudo cargar este anuncio',
+  'Loading...': 'Cargando...',
+  "This listing isn't on sale any more.": 'Este anuncio ya no está a la venta.',
+  'Guest-list QR': 'QR de lista de invitados',
+  'Ticket transfer': 'Transferencia de entrada',
+  Ticket: 'Entrada',
+  'Dentro fee (2.5%)': 'Comisión de Dentro (2,5 %)',
+  Network: 'Red',
+  'You pay': 'Pagas',
+  "Seller's price: {price} {currency}. The USDC amount is recalculated with the live rate when you pay.":
+    'Precio del vendedor: {price} {currency}. La cantidad en USDC se recalcula con el cambio en vivo al pagar.',
+  'Dentro user': 'Usuario de Dentro',
+  '{n} sold on Dentro': '{n} vendidas en Dentro',
+  Seller: 'Vendedor',
+  'Your payment waits in an on-chain escrow until the event is over. Test app: Solana devnet with test USDC, no real money moves.':
+    'Tu pago espera en un escrow on-chain hasta que acaba el evento. App de prueba: Solana devnet con USDC de prueba, no se mueve dinero real.',
+  'Buying needs your wallet: you approve the payment in it, in one step.':
+    'Para comprar necesitas tu wallet: apruebas el pago en ella, en un solo paso.',
+  'Make a lower offer or message the seller on the Dentro web app':
+    'Haz una oferta más baja o escribe al vendedor en la web de Dentro',
+  'Minting 100 test USDC to your wallet...': 'Enviando 100 USDC de prueba a tu wallet...',
+  '+100 test USDC': '+100 USDC de prueba',
+  'Free test money, nothing real.': 'Dinero de prueba gratis, nada real.',
+  'Could not get test USDC': 'No se pudieron conseguir USDC de prueba',
+  'Reserving the listing...': 'Reservando el anuncio...',
+  'Approve the payment in your wallet...': 'Aprueba el pago en tu wallet...',
+  'Locking the test USDC in the escrow (Solana devnet)...':
+    'Bloqueando los USDC de prueba en el escrow (Solana devnet)...',
+  'Payment sent · confirming on devnet': 'Pago enviado · confirmando en devnet',
+  'Paid · QR unlocked': 'Pagado · QR desbloqueado',
+  'Find it in My tickets.': 'Lo tienes en Mis entradas.',
+  'Payment cancelled': 'Pago cancelado',
+  'Payment not completed': 'Pago no completado',
+  'You closed the wallet without approving. The listing was released and nothing was paid.':
+    'Cerraste la wallet sin aprobar. El anuncio se ha liberado y no se ha pagado nada.',
+  'Your devnet wallet': 'Tu wallet de devnet',
+  'Sent to your Luma account': 'Se envía a tu cuenta de Luma',
+  Change: 'Cambiar',
+  'Email for the ticket transfer': 'Email para la transferencia de la entrada',
+  'Tip: link your Luma account in Profile and skip this next time.':
+    'Consejo: enlaza tu cuenta de Luma en Perfil y no tendrás que escribirlo la próxima vez.',
+  'Pay {amount}': 'Pagar {amount}',
+  'Get 100 test USDC to pay {amount}': 'Consigue 100 USDC de prueba para pagar {amount}',
+  'See which of your tokens could pay': 'Mira qué tokens tuyos podrían pagar',
+  'Payments run on Solana devnet': 'Los pagos van por Solana devnet',
+}

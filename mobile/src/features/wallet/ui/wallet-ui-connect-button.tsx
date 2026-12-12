@@ -5,14 +5,16 @@ import { type PropsWithChildren, useState } from 'react'
 import { showWalletMissing } from '@/features/wallet/ui/wallet-ui-missing'
 import { formatError } from '@/features/wallet/util/format-error'
 import { isWalletCancelled, isWalletNotFound, isWalletTimeout } from '@/features/wallet/util/wallet-errors'
+import { useT } from '@/i18n/i18n'
 
 const WALLET_CONNECT_TOAST_ID = 'wallet-connect-error'
 
 export function WalletUiConnectButton({
-  children = 'Connect Wallet',
+  children,
   connect,
   size,
 }: PropsWithChildren<{ connect: () => Promise<unknown>; size?: ButtonRootProps['size'] }>) {
+  const t = useT()
   const { toast } = useToast()
   const [busy, setBusy] = useState(false)
 
@@ -28,15 +30,15 @@ export function WalletUiConnectButton({
       }
       const isCanceled = isWalletCancelled(error)
       toast.show({
-        actionLabel: 'Try again',
+        actionLabel: t('Try again'),
         description: isCanceled
-          ? 'You closed the wallet before approving. Nothing was shared or signed.'
+          ? t('You closed the wallet before approving. Nothing was shared or signed.')
           : isWalletTimeout(error)
-            ? 'The wallet took too long to answer. Open it and try again.'
+            ? t('The wallet took too long to answer. Open it and try again.')
             : formatError(error),
         duration: 'persistent',
         id: WALLET_CONNECT_TOAST_ID,
-        label: isCanceled ? 'Wallet connection canceled' : 'Could not connect wallet',
+        label: isCanceled ? t('Wallet connection canceled') : t('Could not connect wallet'),
         onActionPress: ({ hide }) => {
           hide(WALLET_CONNECT_TOAST_ID)
           void handleConnect()
@@ -51,7 +53,7 @@ export function WalletUiConnectButton({
 
   return (
     <Button isDisabled={busy} size={size} onPress={() => void handleConnect()}>
-      {busy ? 'Opening your wallet...' : children}
+      {busy ? t('Opening your wallet...') : (children ?? t('Connect wallet'))}
     </Button>
   )
 }

@@ -3,9 +3,10 @@ import { Stack } from 'expo-router/stack'
 import type { ComponentProps } from 'react'
 
 import { DentroUiLogoBar } from '@/features/dentro/dentro-ui-kit'
-import { DentroUiNetworkBadge } from '@/features/dentro/dentro-ui-network-badge'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { ShellUiHeaderRight } from '@/features/shell/ui/shell-ui-header-right'
 import { ShellUiHeaderTitle } from '@/features/shell/ui/shell-ui-page-header'
+import { useT } from '@/i18n/i18n'
 
 export type ShellStackScreen = {
   name: string
@@ -15,8 +16,9 @@ export type ShellStackScreen = {
   logo?: boolean
 }
 
-/** Stack with the Dentro header (logo or icon tile + title, network badge) for each screen. */
+/** Stack with the Dentro header (logo or icon tile + title, network badge + feedback button) for each screen. */
 export function ShellUiStackLayout({ screens }: { screens: ShellStackScreen[] }) {
+  const t = useT()
   const { foregroundColor, navigationHeaderOptions, tintColor } = useTheme()
 
   return (
@@ -26,7 +28,7 @@ export function ShellUiStackLayout({ screens }: { screens: ShellStackScreen[] })
           key={s.name}
           name={s.name}
           options={{
-            headerRight: () => <DentroUiNetworkBadge />,
+            headerRight: () => <ShellUiHeaderRight />,
             headerTitle: () =>
               s.logo ? (
                 <DentroUiLogoBar />
@@ -35,10 +37,10 @@ export function ShellUiStackLayout({ screens }: { screens: ShellStackScreen[] })
                   foregroundColor={foregroundColor}
                   icon={s.icon}
                   tintColor={tintColor}
-                  title={s.title}
+                  title={t(s.title)}
                 />
               ),
-            title: s.title,
+            title: t(s.title),
           }}
         />
       ))}

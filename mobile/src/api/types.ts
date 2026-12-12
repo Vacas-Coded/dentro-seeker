@@ -125,3 +125,22 @@ export type SubmittedOrder = { state: OrderState; sig: string; url: string }
 export type FaucetResult = { network: string; sig: string; url: string; usdc: number; confirming: boolean }
 
 export type DeploymentWallet = { network: string; address: string | null; usdc: number; sol: number; mint: string }
+
+/** GET/POST /api/me. `linked` only exists on APIs with the link action (sides-app#585). */
+export type MeResponse = {
+  ok: true
+  profile: { id: string; display_name: string | null; email: string | null; solana_address: string | null } | null
+  linked?: { email: string | null; luma_email: string | null }
+}
+
+/** POST /api/feedback (api/_feedback.js). */
+export type FeedbackBody = {
+  text: string
+  image?: string
+  kind?: 'bug' | 'idea' | 'text'
+  screen: string
+  url?: string
+  device: { ua: string; w: number; h: number; dpr: number; touch: boolean; lang: string; tz: string }
+  meta: { version: string; account: string; errors: string[] }
+  client_at: string
+}

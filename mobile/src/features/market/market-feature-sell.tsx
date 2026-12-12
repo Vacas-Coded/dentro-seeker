@@ -17,6 +17,7 @@ import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
 import { MarketUiCurrencyPicker } from '@/features/market/market-ui-currency-picker'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
+import { useT } from '@/i18n/i18n'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 
@@ -76,6 +77,7 @@ function Chips({
 }
 
 function SellForm() {
+  const t = useT()
   const qc = useQueryClient()
   const cur = useCurrency()
   const rates = useRates()
@@ -107,13 +109,13 @@ function SellForm() {
   async function onScanned(text: string) {
     if (lock.current || !camera.current) return
     lock.current = true
-    setStep('Reading the QR...')
+    setStep(t('Reading the QR...'))
     try {
       const photo = await camera.current.takePictureAsync({ quality: 0.8, shutterSound: false })
       setQr({ image: await toDataUrl(photo.uri), text, source: 'camera' })
       setResult(null)
     } catch (e) {
-      setResult({ status: 'danger', title: 'Could not read the QR', description: errorText(e) })
+      setResult({ status: 'danger', title: t('Could not read the QR'), description: errorText(e) })
     } finally {
       setScanning(false)
       setStep(null)
@@ -125,11 +127,11 @@ function SellForm() {
     setResult(null)
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 })
     if (r.canceled || !r.assets[0]) return
-    setStep('Preparing the picture...')
+    setStep(t('Preparing the picture...'))
     try {
       setQr({ image: await toDataUrl(r.assets[0].uri), source: 'photo' })
     } catch (e) {
-      setResult({ status: 'danger', title: 'Could not use that picture', description: errorText(e) })
+      setResult({ status: 'danger', title: t('Could not use that picture'), description: errorText(e) })
     } finally {
       setStep(null)
     }
@@ -137,12 +139,12 @@ function SellForm() {
 
   async function sample() {
     setResult(null)
-    setStep('Getting a sample QR...')
+    setStep(t('Getting a sample QR...'))
     try {
       const s = await api.sampleQr(eventId, sideId)
       setQr({ image: s.qr, text: s.text, source: 'sample' })
     } catch (e) {
-      setResult({ status: 'danger', title: 'No sample QR', description: errorText(e) })
+      setResult({ status: 'danger', title: t('No sample QR'), description: errorText(e) })
     } finally {
       setStep(null)
     }
@@ -151,7 +153,7 @@ function SellForm() {
   async function publish() {
     if (!qr || !priceOk) return
     setResult(null)
-    setStep('Checking the QR and putting it on sale...')
+    setStep(t('Checking the QR and putting it on sale...'))
     try {
       const r = await api.createListing({
         client_id: clientId,
@@ -168,19 +170,23 @@ function SellForm() {
       if (r.review || r.listing.status === 'review') {
         setResult({
           status: 'success',
-          title: 'Sent for review',
-          description: 'It looks like a Luma QR, so the Dentro team checks it by hand before it goes on sale.',
+          title: t('Sent for review'),
+          description: t('It looks like a Luma QR, so the Dentro team checks it by hand before it goes on sale.'),
         })
       } else {
         router.push({ pathname: '/market/listing/[id]', params: { id: r.listing.id } })
-        setResult({ status: 'success', title: 'On sale', description: 'Your QR passed the check and is now listed.' })
+        setResult({
+          status: 'success',
+          title: t('On sale'),
+          description: t('Your QR passed the check and is now listed.'),
+        })
       }
       setQr(null)
       setPrice('')
       setNote('')
       setClientId(newClientId())
     } catch (e) {
-      setResult({ status: 'danger', title: 'Not listed', description: errorText(e) })
+      setResult({ status: 'danger', title: t('Not listed'), description: errorText(e) })
     } finally {
       setStep(null)
     }
@@ -191,13 +197,14 @@ function SellForm() {
   return (
     <>
       <Text className="font-sans text-base text-neutral-600 dark:text-neutral-300">
-        Sell the Luma check-in QR of a side event you can&apos;t go to. Dentro checks the QR, the buyer pays into an
-        escrow and you are paid after the event.
+        {t(
+          "Sell the Luma check-in QR of a side event you can't go to. Dentro checks the QR, the buyer pays into an escrow and you are paid after the event.",
+        )}
       </Text>
 
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
-          <Card.Title className="font-sans text-base font-bold">1 · Which side event?</Card.Title>
+          <Card.Title className="font-sans text-base font-bold">{t('1 · Which side event?')}</Card.Title>
           <Chips
             items={WITH_SIDES.map((id) => [id, EVENTS[id].name])}
             selected={eventId}
@@ -220,20 +227,20 @@ function SellForm() {
 
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
-          <Card.Title className="font-sans text-base font-bold">2 · Your ticket QR</Card.Title>
+          <Card.Title className="font-sans text-base font-bold">{t('2 · Your ticket QR')}</Card.Title>
           {qr ? (
             <View className="items-center gap-2">
               <Image
-                accessibilityLabel="Ticket QR to sell"
+                accessibilityLabel={t('Ticket QR to sell')}
                 resizeMode="contain"
                 source={{ uri: qr.image }}
                 style={{ height: 180, width: 180 }}
               />
               <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                {qr.source === 'sample' ? 'Sample QR (test app)' : 'QR ready · checked when you publish'}
+                {qr.source === 'sample' ? t('Sample QR (test app)') : t('QR ready · checked when you publish')}
               </Text>
               <Button isDisabled={busy} variant="ghost" onPress={resetQr}>
-                Use another QR
+                {t('Use another QR')}
               </Button>
             </View>
           ) : scanning ? (
@@ -246,26 +253,26 @@ function SellForm() {
                 style={{ height: 320, width: '100%' }}
               />
               <Button variant="ghost" onPress={() => setScanning(false)}>
-                Stop the camera
+                {t('Stop the camera')}
               </Button>
             </View>
           ) : (
             <View className="gap-2">
               {permission?.granted ? (
                 <Button isDisabled={busy} variant="outline" onPress={() => setScanning(true)}>
-                  Scan it with the camera
+                  {t('Scan it with the camera')}
                 </Button>
               ) : (
                 <Button isDisabled={busy} variant="outline" onPress={() => void requestPermission()}>
-                  Allow the camera to scan it
+                  {t('Allow the camera to scan it')}
                 </Button>
               )}
               <Button isDisabled={busy} variant="outline" onPress={() => void pickPhoto()}>
-                Pick a screenshot
+                {t('Pick a screenshot')}
               </Button>
               {API_NETWORK === 'devnet' ? (
                 <Button isDisabled={busy} variant="ghost" onPress={() => void sample()}>
-                  No ticket? Use a sample QR (test app)
+                  {t('No ticket? Use a sample QR (test app)')}
                 </Button>
               ) : null}
             </View>
@@ -275,31 +282,33 @@ function SellForm() {
 
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
-          <Card.Title className="font-sans text-base font-bold">3 · Your price</Card.Title>
+          <Card.Title className="font-sans text-base font-bold">{t('3 · Your price')}</Card.Title>
           <MarketUiCurrencyPicker />
           <Input
-            accessibilityLabel={`Price in ${cur}`}
+            accessibilityLabel={t('Price in {cur}', { cur })}
             keyboardType="decimal-pad"
             onChangeText={setPrice}
-            placeholder={`Price in ${cur}`}
+            placeholder={t('Price in {cur}', { cur })}
             value={price}
           />
           <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
             {usdcValue != null
-              ? `${fiat(amount, cur)} ≈ ${usdc(usdcValue)} at today's rate`
+              ? t("{fiat} ≈ {usdc} at today's rate", { fiat: fiat(amount, cur), usdc: usdc(usdcValue) })
               : rates.isLoading
-                ? 'Loading the USDC rate...'
-                : `Buyers pay in USDC, converted from ${cur} with the live rate`}
+                ? t('Loading the USDC rate...')
+                : t('Buyers pay in USDC, converted from {cur} with the live rate', { cur })}
           </Text>
           {usdcValue != null && !priceOk ? (
-            <Text className="font-sans text-xs text-red-600">Price must be between 1 and 10,000 USDC.</Text>
+            <Text className="font-sans text-xs text-red-600">{t('Price must be between 1 and 10,000 USDC.')}</Text>
           ) : null}
           <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-            Buyers see your {cur} price; the USDC amount is recalculated with the live rate when they pay. You are paid
-            in {API_NETWORK === 'devnet' ? 'test USDC (Solana devnet)' : 'USDC on Solana'} to your wallet.
+            {t(
+              'Buyers see your {cur} price; the USDC amount is recalculated with the live rate when they pay. You are paid in {coin} to your wallet.',
+              { cur, coin: API_NETWORK === 'devnet' ? t('test USDC (Solana devnet)') : t('USDC on Solana') },
+            )}
           </Text>
-          <DentroUiAttribution extra="USDC rate" />
-          <Input maxLength={280} onChangeText={setNote} placeholder="Note for buyers (optional)" value={note} />
+          <DentroUiAttribution extra={t('USDC rate')} />
+          <Input maxLength={280} onChangeText={setNote} placeholder={t('Note for buyers (optional)')} value={note} />
         </Card.Body>
       </Card>
 
@@ -308,16 +317,17 @@ function SellForm() {
         <Text className="font-sans text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text>
       ) : null}
       <Button isDisabled={busy || !qr || !priceOk} onPress={() => void publish()}>
-        {usdcValue != null ? `Put it on sale for ${fiat(amount, cur)}` : 'Put it on sale'}
+        {usdcValue != null ? t('Put it on sale for {price}', { price: fiat(amount, cur) }) : t('Put it on sale')}
       </Button>
     </>
   )
 }
 
 export function MarketFeatureSell() {
+  const t = useT()
   return (
     <ShellUiPage>
-      <SessionUiGate why="Sign in with your wallet to sell: it is your Dentro account and where you get paid.">
+      <SessionUiGate why={t('Sign in with your wallet to sell: it is your Dentro account and where you get paid.')}>
         <SellForm />
       </SessionUiGate>
     </ShellUiPage>

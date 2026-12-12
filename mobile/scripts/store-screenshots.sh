@@ -42,7 +42,16 @@ adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2> /dev/null || 
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null
-shot 01-intro-dentro 20
+# v0.5: a required currency + language step comes first (issue #16): Continue is disabled until both are picked.
+shot 00-prefs-empty 20
+tap_text Continue
+tap_text USD
+adb shell input swipe 540 1300 540 700 300
+sleep 1
+tap_text English
+shot 00-prefs-picked 2
+tap_text Continue
+shot 01-intro-dentro 3
 tap_text Next
 shot 02-intro-coingecko 3
 tap_text Next
@@ -69,8 +78,17 @@ link "dentro:///market/sell"
 shot 09-sell 8
 link "dentro:///tickets"
 shot 10-tickets 6
-link "dentro:///settings"
+link "dentro:///profile"
+shot 11-profile 6
+link "dentro:///profile/settings"
 shot 11-settings 6
+# Feedback button (top right of every screen, issue #19): screenshot + text sheet. Not sent from CI.
+link "dentro:///market/listing/$LISTING"
+sleep 6
+tap_text "Send feedback"
+shot 14-feedback 4
+adb shell input keyevent KEYCODE_BACK
+sleep 1
 link "dentro:///"
 sleep 3
 tap_text Wallet
@@ -78,5 +96,29 @@ shot 12-wallet 6
 # No wallet app on the emulator: Connect wallet must explain it and offer to install one.
 tap_text "Connect wallet"
 shot 13-no-wallet 4
+tap_text OK
+sleep 1
+# Spanish (issue #16): switch the language in Profile › Settings, then a few screens.
+link "dentro:///profile/settings"
+sleep 5
+tap_text "Español"
+shot 15-es-settings 3
+link "dentro:///market"
+shot 16-es-market 6
+link "dentro:///market/listing/$LISTING"
+shot 17-es-listing 6
+link "dentro:///profile"
+shot 18-es-profile 4
+link "dentro:///profile/settings"
+sleep 4
+adb shell input swipe 540 1500 540 500 300
+sleep 1
+tap_text "Ver la introducción otra vez"
+sleep 2
+tap_text "Continuar"
+tap_text "Siguiente"
+shot 19-es-intro-coingecko 3
+tap_text "Siguiente"
+shot 20-es-intro-escrow 3
 adb logcat -d -s ReactNativeJS:V > "$OUT/logcat-reactnativejs.txt" 2>&1 || true
 ls -la "$OUT"
