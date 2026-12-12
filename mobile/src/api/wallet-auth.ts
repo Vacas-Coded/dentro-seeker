@@ -7,11 +7,13 @@
 //   POST /me {action:"wallet_login", signedMessage, signature, publicKey} -> {ok, token:"dw1.…", token_type:"Bearer",
 //                                           expires_at, address, profile}
 // Then `Authorization: Bearer dw1.…` on every authenticated call (valid 30 days).
-import { getBase64Decoder } from '@solana/kit'
 import type { SignInOutput, SignInPayload } from '@wallet-ui/react-native-kit'
 
 import { ApiError, apiFetch, setAuthToken } from '@/api/client'
 import { APP_DOMAIN } from '@/api/config'
+import { mwaFieldToBase64 } from '@/api/mwa-encoding'
+
+export { mwaFieldToBase64 }
 
 export type WalletChallenge = {
   message: string | null
@@ -66,8 +68,6 @@ export class WalletAuthUnavailable extends Error {
   }
 }
 
-const b64 = getBase64Decoder()
-
 // `domain`: ask for the app's MWA identity host as SIWS domain (sides-app#556). Older APIs ignore it and answer
 // "dentro-seeker", which still signs in (some wallets then warn about the domain).
 export function walletChallenge() {
@@ -114,8 +114,8 @@ export async function walletSignIn(signIn: (payload: SignInPayload) => Promise<S
   const output = await signIn(toSignInPayload(challenge.fields))
   const session = await walletLogin({
     action: 'wallet_login',
-    signedMessage: b64.decode(output.signedMessage),
-    signature: b64.decode(output.signature),
+    signedMessage: mwaFieldToBase64(output.signedMessage),
+    signature: mwaFieldToBase64(output.signature),
     publicKey: output.account.address,
   })
   setAuthToken(session.token, session.expires_at)

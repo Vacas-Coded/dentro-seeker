@@ -43,6 +43,8 @@ jobs:
         run: npx expo lint
       - name: Format
         run: npx prettier --check .
+      - name: Wallet sign-in encoding test
+        run: npm test
 
   apk:
     needs: checks
