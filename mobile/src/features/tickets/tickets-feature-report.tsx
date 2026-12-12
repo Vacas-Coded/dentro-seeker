@@ -8,6 +8,7 @@ import { Pressable, Text, View } from 'react-native'
 import { api } from '@/api/client'
 import type { Order } from '@/api/types'
 import { errorText } from '@/features/dentro/dentro-errors'
+import { WalletUiBlockedHelp } from '@/features/wallet/ui/wallet-ui-blocked-help'
 import { isWalletCancelled } from '@/features/wallet/util/wallet-errors'
 import { useSession } from '@/features/session/use-session'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
@@ -39,12 +40,14 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
   const [detail, setDetail] = useState('')
   const [step, setStep] = useState<string | null>(null)
   const [result, setResult] = useState<Status>(null)
+  const [walletClosed, setWalletClosed] = useState(false)
 
   if (order.role !== 'buyer' || !['paid', 'issue'].includes(order.state)) return null
 
   async function report() {
     if (!reason || !address) return
     setResult(null)
+    setWalletClosed(false)
     try {
       setStep(t('Preparing the report...'))
       const r = await api.reportOrder(order.id, reason, detail.trim() || undefined)
@@ -74,6 +77,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
         ),
       })
     } catch (e) {
+      setWalletClosed(isWalletCancelled(e))
       setResult({
         status: 'danger',
         title: t('Report not sent'),
@@ -92,6 +96,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
     <Card className="gap-3 p-4">
       <Card.Body className="gap-3">
         {result ? <ToolsUiStatusAlert {...result} /> : null}
+        {walletClosed && !step ? <WalletUiBlockedHelp /> : null}
         {!open ? (
           <Button variant="ghost" onPress={() => setOpen(true)}>
             {t('Report a problem')}

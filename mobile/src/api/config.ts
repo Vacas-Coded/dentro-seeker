@@ -4,7 +4,7 @@ import Constants from 'expo-constants'
 // No API keys live in the app: the CoinGecko key stays in the API's environment.
 const DEFAULT_API_BASE = 'https://sides-preview.vercel.app/api'
 
-type DentroExtra = { apiBase?: string; network?: string }
+type DentroExtra = { apiBase?: string; network?: string; identityUri?: string }
 
 const extra = (Constants.expoConfig?.extra ?? {}) as DentroExtra
 
@@ -17,7 +17,10 @@ export const DENTRO_CLUSTER = `solana:${API_NETWORK}` as `solana:${string}`
 export const NETWORK_LABEL = API_NETWORK.charAt(0).toUpperCase() + API_NETWORK.slice(1)
 
 // MWA app identity. Its host is also the SIWS sign-in domain, so wallets see a matching domain (no mismatch warning).
-export const APP_IDENTITY_URI = 'https://sides-preview.vercel.app'
+// Seed Vault Wallet blocks payments from *.vercel.app identities ("Scam site detected"): once Dentro has its own domain,
+// set `extra.identityUri` in app.json (the API must accept that host as SIWS domain first). Until then, see
+// features/wallet/data-access/wallet-identity.ts (compatibility mode).
+export const APP_IDENTITY_URI = (extra.identityUri || 'https://sides-preview.vercel.app').replace(/\/$/, '')
 export const APP_DOMAIN = APP_IDENTITY_URI.replace(/^https?:\/\//, '').replace(/\/.*$/, '')
 
 // Public pages for the store listing and the Settings screen.
