@@ -7,11 +7,13 @@
 //   POST /me {action:"wallet_login", signedMessage, signature, publicKey} -> {ok, token:"dw1.…", token_type:"Bearer",
 //                                           expires_at, address, profile}
 // Then `Authorization: Bearer dw1.…` on every authenticated call (valid 30 days).
-import { getBase64Decoder } from '@solana/kit'
 import type { SignInOutput, SignInPayload } from '@wallet-ui/react-native-kit'
 
 import { ApiError, apiFetch, setAuthToken } from '@/api/client'
 import { APP_DOMAIN } from '@/api/config'
+import { mwaFieldToBase64 } from '@/api/mwa-encoding'
+
+export { mwaFieldToBase64 }
 
 export type WalletChallenge = {
   message: string | null
@@ -64,21 +66,6 @@ export class WalletAuthUnavailable extends Error {
     super('Wallet sign-in is not available on the Dentro API yet.')
     this.name = 'WalletAuthUnavailable'
   }
-}
-
-const b64 = getBase64Decoder()
-const B64_TEXT = /^[A-Za-z0-9+/_-]+={0,2}$/
-
-/**
- * MWA returns `signed_message` / `signature` as base64 strings, and @wallet-ui turns them into bytes with
- * TextEncoder (the bytes of the base64 text, not the decoded bytes). Base64-encoding those again sent the API a
- * base64 of base64 -> 400 bad_message (seen on Seeker + Phantom, 12-Dec). Send the base64 text as is; real raw
- * bytes (a wallet that already decoded them) are base64-encoded.
- */
-export function mwaFieldToBase64(value: Uint8Array | string): string {
-  if (typeof value === 'string') return value
-  const text = new TextDecoder().decode(value)
-  return B64_TEXT.test(text) && text.length % 4 !== 1 ? text : b64.decode(value)
 }
 
 // `domain`: ask for the app's MWA identity host as SIWS domain (sides-app#556). Older APIs ignore it and answer
