@@ -29,7 +29,7 @@ type Slide = {
 const SLIDES: Slide[] = [
   {
     key: 'dentro',
-    art: <DentroUiIconTile icon="ticket-outline" size={132} solid />,
+    art: <DentroUiIconTile icon="ticket-outline" size={112} solid />,
     title: tk('Tickets from people who can’t go'),
     body: tk(
       'Dentro is a marketplace for crypto events: buy a side-event QR or ticket from someone who can’t make it, or sell yours.',
@@ -41,7 +41,7 @@ const SLIDES: Slide[] = [
   },
   {
     key: 'coingecko',
-    art: <OnboardingUiGecko size={132} />,
+    art: <OnboardingUiGecko size={112} />,
     title: tk('Pay with any token — powered by CoinGecko'),
     body: tk('CoinGecko values the Solana tokens in your wallet live, and every price shows in your currency.'),
     points: [
@@ -52,7 +52,7 @@ const SLIDES: Slide[] = [
   },
   {
     key: 'escrow',
-    art: <DentroUiIconTile icon="shield-checkmark-outline" size={132} solid />,
+    art: <DentroUiIconTile icon="shield-checkmark-outline" size={112} solid />,
     title: tk('Protected funds along the process'),
     body: tk('This test app runs on Solana {network} with free test USDC: no real money.'),
     points: [
@@ -129,8 +129,8 @@ export function OnboardingFeature() {
           )}
         </View>
         {s ? (
-          <View className="flex-1 justify-center gap-5 px-7">
-            <View className="mb-3">{s.art}</View>
+          <View className="flex-1 justify-center gap-4 px-7">
+            <View className="mb-1">{s.art}</View>
             <Title>{t(s.title)}</Title>
             <Text className="font-sans text-center text-base leading-6 text-neutral-600 dark:text-neutral-300">
               {t(s.body, { network: NETWORK_LABEL })}

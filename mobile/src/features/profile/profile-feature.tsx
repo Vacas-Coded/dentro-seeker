@@ -7,7 +7,6 @@ import { Pressable, Text, View } from 'react-native'
 
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAvatar, DentroUiCard, DentroUiChip } from '@/features/dentro/dentro-ui-kit'
-import { DentroUiNetworkBadge } from '@/features/dentro/dentro-ui-network-badge'
 import { EMAIL_RE, type Linked, useProfile } from '@/features/profile/profile-data-access'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { useSession } from '@/features/session/use-session'
@@ -51,7 +50,6 @@ export function ProfileFeature() {
               ) : (
                 <DentroUiChip icon="person-outline" label={t('Not signed in')} tone="neutral" />
               )}
-              <DentroUiNetworkBadge />
             </View>
           </View>
         </View>

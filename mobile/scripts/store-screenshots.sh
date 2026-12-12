@@ -96,6 +96,8 @@ shot 12-wallet 6
 # No wallet app on the emulator: Connect wallet must explain it and offer to install one.
 tap_text "Connect wallet"
 shot 13-no-wallet 4
+tap_text OK
+sleep 1
 # Spanish (issue #16): switch the language in Profile › Settings, then a few screens.
 link "dentro:///profile/settings"
 sleep 5
