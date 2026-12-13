@@ -45,6 +45,28 @@ export const market: Record<string, string> = {
   '1 sale': '1 venta',
   '{n} sales': '{n} ventas',
   'local-currency prices converted with live rates': 'precios en moneda local convertidos con tipos en directo',
+  // event chat (#30)
+  Chat: 'Chat',
+  'Whole event': 'Todo el evento',
+  'Loading the chat...': 'Cargando el chat...',
+  'No messages yet · say hi to the people going': 'Aún no hay mensajes · saluda a la gente que va',
+  'Long-press to report': 'Mantén pulsado para reportar',
+  You: 'Tú',
+  'Write to the people going': 'Escribe a la gente que va',
+  'Sign in to write': 'Entra para escribir',
+  'Sending...': 'Enviando...',
+  Send: 'Enviar',
+  "Couldn't send your message": 'No se pudo enviar tu mensaje',
+  'Public: anyone on Dentro can read it. Never share seed phrases or pay outside Dentro.':
+    'Público: cualquiera en Dentro puede leerlo. Nunca compartas frases semilla ni pagues fuera de Dentro.',
+  'Report this message?': '¿Reportar este mensaje?',
+  'Dentro moderation will review it. It disappears from your chat now.':
+    'La moderación de Dentro lo revisará. Desaparece de tu chat ahora.',
+  Cancel: 'Cancelar',
+  'Spam or scam': 'Spam o estafa',
+  Abusive: 'Ofensivo',
+  'Reported · Dentro will review it': 'Reportado · Dentro lo revisará',
+  "Couldn't report it": 'No se pudo reportar',
   // event
   'This event is not on Dentro.': 'Este evento no está en Dentro.',
   Listings: 'Anuncios',

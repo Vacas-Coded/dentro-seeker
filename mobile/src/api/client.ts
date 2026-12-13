@@ -156,6 +156,16 @@ export type PointsClaim = {
   note: string
 }
 
+export type ChatMessage = {
+  id: number
+  kind: 'user' | 'sides' | 'system' | string
+  body: string
+  deleted: boolean
+  at: string
+  author: { id: string; name: string } | null
+  mine: boolean
+}
+
 export const api = {
   health: () => apiFetch<Health>('/health'),
 
@@ -261,6 +271,18 @@ export const api = {
 
   // Volume, sales, floor and trend per event and overall (#34). Public, no sign-in.
   stats: () => apiFetch<MarketStats>('/stats'),
+
+  // Event chat (dentro-seeker#30): public rooms `ev:<event>` / `side:<event>:<side>` on sides-app /api/chat.
+  chat: (room: string, after?: number) =>
+    apiFetch<{ room: string; messages: ChatMessage[] }>(`/chat?${qs({ room, after })}`, { auth: 'optional' }),
+  sendChat: (room: string, body: string) =>
+    apiFetch<{ message: ChatMessage }>('/chat', { method: 'POST', auth: true, body: { room, body } }),
+  reportMessage: (id: number, reason: string) =>
+    apiFetch<{ duplicate?: boolean }>('/social', {
+      method: 'POST',
+      auth: true,
+      body: { action: 'report', target_type: 'message', target_id: String(id), reason },
+    }),
 
   wallet: () => apiFetch<DeploymentWallet>('/wallet', { auth: true }),
   faucet: () => apiFetch<FaucetResult>('/wallet', { method: 'POST', auth: true, body: { action: 'faucet' } }),

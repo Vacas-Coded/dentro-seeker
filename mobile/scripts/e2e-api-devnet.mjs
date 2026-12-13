@@ -296,6 +296,20 @@ async function main() {
     return r.linked ? `server-side: ${JSON.stringify(r.linked)}` : 'API has no server-side link yet (kept on phone)'
   })
 
+  // 7b. Event chat (dentro-seeker#30): read the public room the Event screen shows; an empty POST checks the signed-in
+  // send path answers bad_body without writing a test message into a public room on every run.
+  await step('event chat (GET ev:breakpoint27 + empty POST)', async () => {
+    const r = await call('/chat?room=ev%3Abreakpoint27')
+    if (!Array.isArray(r.messages)) throw new Error('no messages array')
+    try {
+      await call('/chat', { method: 'POST', auth: true, body: { room: 'ev:breakpoint27', body: '' } })
+      throw new Error('empty message was accepted')
+    } catch (e) {
+      if (e.code !== 'bad_body') throw e
+    }
+    return `${r.messages.length} messages · empty send → bad_body`
+  })
+
   // 8. Feedback (same body as the app's sheet, signed in).
   await step('feedback send', async () => {
     const r = await call('/feedback', {

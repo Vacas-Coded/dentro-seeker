@@ -57,3 +57,31 @@ export function useVoteEvent(signedIn: boolean) {
 export function useMarketStats() {
   return useQuery({ queryKey: ['dentro', 'stats'], queryFn: api.stats, staleTime: 60_000, retry: 1 })
 }
+
+/** Chat room of an event (`ev:<event>`) or of one of its side events (`side:<event>:<side>`), sides-app /api/chat. */
+export function chatRoom(eventId: string, sideId?: string | null) {
+  return sideId ? `side:${eventId}:${sideId}` : `ev:${eventId}`
+}
+
+/** Last 60 messages of a public room, refreshed every 6 s while the screen is open (`enabled`). */
+export function useEventChat(room: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['dentro', 'chat', room],
+    queryFn: () => api.chat(room),
+    refetchInterval: enabled ? 6_000 : false,
+    enabled,
+    retry: 1,
+  })
+}
+
+export function useSendChat(room: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: string) => api.sendChat(room, body),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['dentro', 'chat', room] }),
+  })
+}
+
+export function useReportMessage() {
+  return useMutation({ mutationFn: ({ id, reason }: { id: number; reason: string }) => api.reportMessage(id, reason) })
+}

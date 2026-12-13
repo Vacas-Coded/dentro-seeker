@@ -17,6 +17,7 @@ import {
 } from '@/features/dentro/dentro-ui-kit'
 import { useT } from '@/i18n/i18n'
 import { useListings, useMarketStats } from '@/features/market/market-data-access'
+import { MarketFeatureEventChat } from '@/features/market/market-feature-event-chat'
 import { MarketUiListingRow } from '@/features/market/market-ui-listing-row'
 import { MarketUiStats } from '@/features/market/market-ui-stats'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -114,6 +115,7 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
       {list.map((l) => (
         <MarketUiListingRow key={l.id} cur={cur} listing={l} rates={rates.data} />
       ))}
+      <MarketFeatureEventChat event={e} eventId={eventId} />
       <AlertsFeatureCard eventId={eventId} listings={listings.data?.listings ?? []} />
       <DentroUiAttribution extra={t('local-currency prices converted with live rates')} />
     </ShellUiPage>
