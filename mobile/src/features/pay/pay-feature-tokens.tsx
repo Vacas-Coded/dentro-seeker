@@ -83,7 +83,19 @@ function TokenCard({ tok, cur, rates }: { tok: WalletToken; cur: Currency; rates
             {compactAmount(tok.amount)} {tok.name || tok.symbol || ''}
           </Text>
         </View>
-        <Text className="font-sans text-base font-bold text-neutral-900 dark:text-white">{value ?? '—'}</Text>
+        {/* A blocked token's value is only on paper (no price, or a pool too thin to sell into): shown muted. */}
+        <View className="items-end">
+          <Text
+            className={
+              blocked && value
+                ? 'font-sans text-base font-bold text-neutral-400 dark:text-neutral-500'
+                : 'font-sans text-base font-bold text-neutral-900 dark:text-white'
+            }
+          >
+            {value ?? '—'}
+          </Text>
+          {blocked && value ? <Text className="font-sans text-[10px] text-neutral-500">{t('on paper')}</Text> : null}
+        </View>
       </View>
       {tok.status !== 'usdc' && tok.price_usd != null ? (
         <View className="flex-row flex-wrap gap-2">
@@ -192,12 +204,12 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
   const blockedList = list.filter((x) => !CAN_PAY.has(x.status))
   const blocked = blockedList.length
   const total = list.reduce((a, x) => a + (x.value_usd ?? 0), 0)
+  const paper = blockedList.reduce((a, x) => a + (x.value_usd ?? 0), 0)
   const validTyped = BASE58.test(typed.trim())
 
   return (
     <ShellUiPage onRefresh={address ? () => void q.refetch() : undefined} refreshing={q.isRefetching}>
       <View className="gap-2 pt-2">
-        <Text className="font-display text-3xl text-neutral-900 dark:text-white">{t('What can pay')}</Text>
         <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
           {t(
             "Every token in a Solana wallet, valued live by CoinGecko: price, 24 h change and liquidity decide which ones could pay a {need} USDC ticket, and why the others can't.",
@@ -292,6 +304,13 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
               <Text className="font-sans text-3xl font-bold text-neutral-900 dark:text-white">
                 {toLocal(total, cur, rates.data) ?? '—'}
               </Text>
+              {paper > 0 ? (
+                <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+                  {t("of which {value} only on paper: blocked tokens can't be sold at that price", {
+                    value: toLocal(paper, cur, rates.data) ?? '—',
+                  })}
+                </Text>
+              ) : null}
               <View className="flex-row gap-2">
                 <Metric
                   cls="text-lg font-bold text-green-700 dark:text-green-400"
