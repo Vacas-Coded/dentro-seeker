@@ -6,8 +6,10 @@ escrow, the seller is paid after the event, and every price is shown in your own
 
 **Bounty track:** Long Tail — *Seeker Mobile Apps with CoinGecko Data* (Solana Mobile × CoinGecko × Superteam). One project, one track.
 
-**Download the APK:** [GitHub Releases → latest](https://github.com/Vacas-Coded/dentro-seeker/releases/latest)
-(v0.3.0: [release page](https://github.com/Vacas-Coded/dentro-seeker/releases/tag/v0.3.0)). Runs on **Solana devnet** with free test USDC: no real money moves.
+**Download the APK:** newest build **v0.5.7-rc.1** ([release page](https://github.com/Vacas-Coded/dentro-seeker/releases/tag/v0.5.7-rc.1),
+marked *pre-release*; the asset is `dentro-seeker-0.5.7-<commit>.apk`). The release marked *Latest* (v0.3.1) is older and has fewer
+features. All releases: [GitHub Releases](https://github.com/Vacas-Coded/dentro-seeker/releases). Runs on **Solana devnet** with free
+test USDC: no real money moves.
 
 ## Try it in 2 minutes (judges)
 
@@ -15,14 +17,22 @@ escrow, the seller is paid after the event, and every price is shown in your own
    [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/tree/main/android/fakewallet) for testing), set to **devnet**.
 2. **Wallet** tab → **Connect Wallet** (MWA) → **Sign in with wallet** (Sign In With Solana; nothing is paid).
 3. **Wallet** → **Get 100 test USDC** (devnet faucet run by the server: you need no SOL).
-4. **Market** → switch currency (USD / EUR / GBP / AED) → open an event → open a listing → **Pay** → approve in the wallet.
+4. **Market** (prices in the currency you picked at first run: USD / EUR / GBP / AED; change it in **Profile** → **Settings**)
+   → open an event → open a listing → **Pay** → approve in the wallet.
    The payment is locked in the escrow on devnet; the ticket QR appears in **Tickets** and stays there offline.
 5. **Market** → **Sell a side-event ticket** → pick a side event → **Use a sample QR** (or scan / pick a screenshot of a real Luma QR)
    → type a price in your currency (you see the USDC value from CoinGecko) → **Put it on sale**.
 6. **Wallet** → **What can pay**: every token in any Solana wallet valued by CoinGecko (price, 24 h change, liquidity), and which
    ones could pay and why. A fresh devnet wallet has no mainnet tokens: tap **Example wallet** or paste any address.
+7. **Market** → **Market stats** (volume, sales, floor, 24 h / 7 d change) → open an event: its **Stats** with volume per day, 👍 / 👎
+   on the event, and the event **Chat** (sign in to write; long-press a message to report it). Tap a name in the chat to write to that
+   person in private (**Profile** → **Messages**).
+8. **Profile** → **Points**: claim the daily points; you also get points when an order you bought or sold is released (1 per USDC)
+   and once per event you went to. Points have no cash value.
 
-No wallet app yet? Market, listings, prices in 4 currencies and What can pay (example wallet) work without one; the app explains
+The whole app is in **English and Spanish** (pick the language at first run or in Settings).
+
+No wallet app yet? Market, listings, stats, prices in 4 currencies and What can pay (example wallet) work without one; the app explains
 how to get a Mobile Wallet Adapter wallet when you tap Connect.
 
 ## Screenshots
@@ -93,7 +103,12 @@ cd mobile && npm ci && npx expo run:android     # needs Android SDK + a device/e
   the escrow with MWA, What can pay, offline tickets, test-USDC faucet, camera QR check, price alerts (#3); SIWS domain/chain fixes and
   server-signature handling (#5); sell a side-event QR, Report a problem, "Open on web" (#6); first-run intro, "Network: Devnet" badge,
   What can pay with CoinGecko 24 h change / liquidity / example wallet, offline and error states, wallet-missing / cancel / expired-session
-  handling (#8); Solana dApp Store listing kit in [`dapp-store/`](dapp-store/) (#9).
+  handling (#8); Solana dApp Store listing kit in [`dapp-store/`](dapp-store/) (#9); Dentro look (theme, fonts, pixel posters) (#14);
+  Profile tab, currency + language (EN/ES), buy with linked Luma, in-app feedback (#22); wallet "Scam site detected" help (#23);
+  Redox's 13-Dec feedback: offers in the app, keyboard, own listing, short onboarding with the official CoinGecko symbol (#24);
+  signed-in API E2E on devnet in CI (#25); event 👍 / 👎 and «Most wanted» sort (#36); market and event stats (#37); points with a
+  daily claim (#38) and for going to an event (#42); event chat (#39); private 1:1 chats (#43); Dentro's own domain `dentro.cloud`
+  with automatic fallback (#44); polish rounds from the testing loop (#26, #28, #29, #40, #41).
 - **Shared backend for the app:** Sign In With Solana for MWA wallets (Redox-Coding/sides-app#475), CoinGecko 24 h change in What can pay
   (sides-app#574), Privacy/Terms covering the Android app (sides-app#573).
 - **Everything the app relies on was also built since 1 Dec** in the Dentro web app (local-currency prices, "what can pay", escrow
@@ -102,14 +117,18 @@ cd mobile && npm ci && npx expo run:android     # needs Android SDK + a device/e
 ## Limitations (honest)
 
 - **Devnet only.** The main app on mainnet shows payments as "Coming soon" until the escrow is audited; this APK points at the test API.
-- **Offers** are in the app (make / withdraw an offer on a listing, money locked in the escrow, v0.5.2). **Chat is not in the app
-  yet:** a link opens the Dentro web app, which has its own sign-in (email or wallet via Privy), so the web account is not the same as
-  the wallet-signed-in app account for now.
+- **Offers** are in the app (make / withdraw an offer on a listing, money locked in the escrow, v0.5.2). **Chat** is in the app since
+  v0.5.6: one public room per event and private 1:1 chats. Writing to a seller from a listing still opens the Dentro web app, which has
+  its own sign-in (email or wallet via Privy), so the web account is not the same as the wallet-signed-in app account for now.
 - **Selling** is for side-event Luma QRs only (main-event ticket transfers stay on the web). Real Luma QRs are checked by the server's
   QR reviewer; a manual-review verdict means Dentro checks it by hand before it goes live.
 - **Price alerts** are checked every minute while the app is running (local notification); no server push yet.
 - **"What can pay"** values mainnet tokens (CoinGecko prices real assets); paying with a non-USDC token is a web-only beta on mainnet.
-- Tested by CI (typecheck, lint, secret scan, signed APK build) and offline unit checks; manual tests on a physical Seeker are pending.
+- **Seed Vault on a real Seeker** blocked payments from the old `*.vercel.app` address as "Scam site detected". Since v0.5.7 the app
+  signs in and pays under Dentro's own domain `dentro.cloud`, which is the fix, but that is not confirmed on a physical Seeker yet;
+  Phantom or Solflare on devnet work today.
+- Tested by CI (typecheck, lint, secret scan, signed APK build, screenshots of the release APK on an emulator in EN and ES, signed-in
+  API E2E on devnet) and offline unit checks; manual tests on a physical Seeker are pending.
 
 ---
 
