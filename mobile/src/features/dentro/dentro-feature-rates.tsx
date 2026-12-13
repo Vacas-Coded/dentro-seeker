@@ -1,7 +1,7 @@
 import { Card } from 'heroui-native/card'
 import { Text, View } from 'react-native'
 
-import { useRates } from '@/features/catalog/money'
+import { num, useRates } from '@/features/catalog/money'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
 import { DentroUiChip } from '@/features/dentro/dentro-ui-kit'
 import { useT } from '@/i18n/i18n'
@@ -18,10 +18,10 @@ export function DentroFeatureRates() {
         <Card.Title className="font-sans text-lg font-bold">{t('1 USDC today')}</Card.Title>
         {usdc ? (
           <View className="flex-row flex-wrap gap-2">
-            <DentroUiChip label={`$${usdc.usd.toFixed(4)}`} tone="brand" />
-            <DentroUiChip label={`€${usdc.eur.toFixed(4)}`} tone="brand" />
-            <DentroUiChip label={`£${usdc.gbp.toFixed(4)}`} tone="brand" />
-            <DentroUiChip label={`AED ${usdc.aed.toFixed(4)}`} tone="brand" />
+            <DentroUiChip label={`$${num(usdc.usd, 4)}`} tone="brand" />
+            <DentroUiChip label={`€${num(usdc.eur, 4)}`} tone="brand" />
+            <DentroUiChip label={`£${num(usdc.gbp, 4)}`} tone="brand" />
+            <DentroUiChip label={`AED ${num(usdc.aed, 4)}`} tone="brand" />
           </View>
         ) : (
           <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400">

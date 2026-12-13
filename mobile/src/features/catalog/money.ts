@@ -35,12 +35,17 @@ export function useRates() {
   return useQuery({ queryKey: ['dentro', 'rates'], queryFn: api.rates, staleTime: 30_000 })
 }
 
+/** Number with a fixed count of decimals in the app language: 1,841.00 (EN) / 1.841,00 (ES). */
+export function num(amount: number, digits = 2) {
+  return amount.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })
+}
+
 export function fiat(amount: number, cur: Currency) {
-  return `${SYMBOL[cur]}${amount.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return `${SYMBOL[cur]}${num(amount)}`
 }
 
 export function usdc(amount: number) {
-  return `${amount.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC`
+  return `${num(amount)} USDC`
 }
 
 /**
