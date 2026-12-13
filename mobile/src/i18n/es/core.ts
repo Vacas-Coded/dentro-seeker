@@ -5,7 +5,7 @@ export const core: Record<string, string> = {
   Wallet: 'Wallet',
   Profile: 'Perfil',
   Settings: 'Ajustes',
-  'US dollar': 'Dólar estadounidense',
+  'US dollar': 'Dólar EE. UU.',
   Euro: 'Euro',
   'British pound': 'Libra esterlina',
   'UAE dirham': 'Dírham de EAU',
@@ -16,7 +16,8 @@ export const core: Record<string, string> = {
   'Ticket transfer': 'Transferencia de entrada',
   Ticket: 'Entrada',
   'Dentro fee (2.5%)': 'Comisión de Dentro (2,5 %)',
-  Network: 'Red',
+  'Network fee': 'Comisión de red',
+  'Solana network': 'Red de Solana',
   'You pay': 'Pagas',
   "Seller's price: {price} {currency}. The USDC amount is recalculated with the live rate when you pay.":
     'Precio del vendedor: {price} {currency}. La cantidad en USDC se recalcula con el cambio en vivo al pagar.',

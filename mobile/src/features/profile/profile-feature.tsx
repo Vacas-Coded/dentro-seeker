@@ -56,6 +56,7 @@ export function ProfileFeature() {
       </DentroUiCard>
 
       <SessionUiGate why={t('Your wallet is your Dentro account. Sign in to link your email and Luma account.')}>
+        <ProfileName />
         <ProfileLinkedAccounts />
       </SessionUiGate>
 
@@ -87,6 +88,89 @@ export function ProfileRow({ icon, label, onPress }: { icon: IconName; label: st
       <Text className="font-sans flex-1 text-base text-neutral-900 dark:text-white">{label}</Text>
       <Ionicons color={colors.mut} name="chevron-forward" size={16} />
     </Pressable>
+  )
+}
+
+// 2-32 characters, none of < > " ' ` & (same rule as PATCH /api/me).
+const NAME_RE = /^[^<>"'`&]{2,32}$/
+
+/** Your public name on Dentro (sellers and buyers see it). New wallet accounts start as "user-xxxxx". */
+function ProfileName() {
+  const t = useT()
+  const { profile, rename } = useProfile()
+  const [editing, setEditing] = useState(false)
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const clean = text.replace(/\s+/g, ' ').trim()
+  const valid = NAME_RE.test(clean) && clean !== profile?.display_name
+
+  async function save() {
+    if (!valid || busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      await rename(clean)
+      setEditing(false)
+    } catch (e) {
+      setError(errorText(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!profile) return null
+  return (
+    <DentroUiCard style={{ gap: 10, padding: 16 }}>
+      <View className="flex-row items-center gap-3">
+        <Ionicons color={colors.accSoft} name="person-circle-outline" size={20} />
+        <View className="flex-1">
+          <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('Your name')}</Text>
+          <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-200" numberOfLines={1}>
+            {profile.display_name || t('No name yet')}
+          </Text>
+        </View>
+        {editing ? null : (
+          <Button
+            size="sm"
+            variant="ghost"
+            onPress={() => {
+              setText(profile.display_name ?? '')
+              setEditing(true)
+            }}
+          >
+            {t('Change')}
+          </Button>
+        )}
+      </View>
+      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+        {t('Buyers and sellers see this name next to your listings and orders.')}
+      </Text>
+      {editing ? (
+        <View className="gap-2">
+          <Input
+            autoCapitalize="words"
+            autoFocus
+            maxLength={32}
+            onChangeText={setText}
+            onSubmitEditing={() => void save()}
+            placeholder={t('Your name')}
+            returnKeyType="send"
+            submitBehavior="blurAndSubmit"
+            value={text}
+          />
+          <View className="flex-row flex-wrap gap-2">
+            <Button isDisabled={busy || !valid} size="sm" onPress={() => void save()}>
+              {busy ? t('Saving…') : t('Save')}
+            </Button>
+            <Button isDisabled={busy} size="sm" variant="ghost" onPress={() => setEditing(false)}>
+              {t('Cancel')}
+            </Button>
+          </View>
+        </View>
+      ) : null}
+      {error ? <ToolsUiStatusAlert description={error} status="danger" title={t('Could not save')} /> : null}
+    </DentroUiCard>
   )
 }
 

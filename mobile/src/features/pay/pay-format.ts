@@ -16,7 +16,12 @@ export function unitPrice(usd: number | null | undefined) {
   if (usd == null) return null
   if (usd >= 1) return `$${usd.toLocaleString(locale(), { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`
   if (usd >= 0.01) return `$${usd.toFixed(4)}`
-  return `$${usd.toPrecision(3)}`
+  if (usd >= 0.001 || usd <= 0) return `$${usd.toPrecision(3)}`
+  // $0.0000189 → $0.0₄189 (count of zeros as a subscript, as on GeckoTerminal), so it fits on one line.
+  const zeros = -Math.floor(Math.log10(usd)) - 1
+  const digits = Math.round(usd * 10 ** (zeros + 3))
+  const sub = String(zeros).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[Number(d)])
+  return `$0.0${sub}${String(Math.min(digits, 999)).replace(/0+$/, '') || '0'}`
 }
 
 /** $1.2B, $3.4M, $25K, $812. */

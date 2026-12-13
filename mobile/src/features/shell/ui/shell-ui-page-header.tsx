@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { ComponentProps, ReactNode } from 'react'
-import { Text, View } from 'react-native'
+import { Text, useWindowDimensions, View } from 'react-native'
 
 import { fonts } from '@/features/shell/theme'
 
@@ -39,8 +39,11 @@ export function ShellUiHeaderTitle({
   tintColor: string
   title: string
 }) {
+  // Leave room for the back arrow and the network badge + feedback button on the right: long titles (and Spanish
+  // ones) end with … instead of running under the badge.
+  const { width } = useWindowDimensions()
   return (
-    <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10 }}>
+    <View style={{ alignItems: 'center', flexDirection: 'row', gap: 10, maxWidth: Math.max(140, width - 200) }}>
       <View
         style={{
           alignItems: 'center',
@@ -56,7 +59,15 @@ export function ShellUiHeaderTitle({
         <Ionicons color={tintColor} name={icon} size={18} />
       </View>
       <Text
-        style={{ color: foregroundColor, fontFamily: fonts.body, fontSize: 19, fontWeight: '700', letterSpacing: -0.3 }}
+        numberOfLines={1}
+        style={{
+          color: foregroundColor,
+          flexShrink: 1,
+          fontFamily: fonts.body,
+          fontSize: 19,
+          fontWeight: '700',
+          letterSpacing: -0.3,
+        }}
       >
         {title}
       </Text>

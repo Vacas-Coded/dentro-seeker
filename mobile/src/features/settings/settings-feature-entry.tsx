@@ -91,7 +91,7 @@ export function SettingsFeatureEntry() {
       </Card>
       <Card className="gap-2 p-5">
         <View className="flex-row items-center justify-between">
-          <Card.Title className="font-sans text-xl font-bold">{t('Network')}</Card.Title>
+          <Card.Title className="font-sans text-xl font-bold">{t('Solana network')}</Card.Title>
           <DentroUiNetworkBadge />
         </View>
         <Card.Description className="leading-relaxed">

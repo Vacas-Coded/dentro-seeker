@@ -42,4 +42,9 @@ export const profile: Record<string, string> = {
   'Please delete my Dentro account and data.': 'Por favor, borrad mi cuenta y mis datos de Dentro.',
   '(connect your wallet first, or paste its address here)': '(conecta antes tu wallet, o pega aquí su dirección)',
   '{app} for Seeker v{version}': '{app} para Seeker v{version}',
+  'Your name': 'Tu nombre',
+  'No name yet': 'Aún sin nombre',
+  'Buyers and sellers see this name next to your listings and orders.':
+    'Compradores y vendedores ven este nombre junto a tus anuncios y pedidos.',
+  'Use 2 to 32 characters, without < > " \' ` &': 'Usa de 2 a 32 caracteres, sin < > " \' ` &',
 }
