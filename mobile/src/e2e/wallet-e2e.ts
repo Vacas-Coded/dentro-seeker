@@ -13,8 +13,16 @@ import * as Real from '@wallet-ui/react-native-kit'
 import { atom } from 'nanostores'
 import { useMemo } from 'react'
 
-// Everything the app imports from the library, unchanged except useMobileWallet below.
-export { getExplorerUrl, MobileWalletProvider } from '@wallet-ui/react-native-kit'
+// Everything the app imports from the library (multi-line imports too), unchanged except useMobileWallet below.
+// A new import of the library in the app must be added here, or the TEST build fails at start.
+export {
+  createSolanaDevnet,
+  createSolanaLocalnet,
+  createSolanaMainnet,
+  createSolanaTestnet,
+  getExplorerUrl,
+  MobileWalletProvider,
+} from '@wallet-ui/react-native-kit'
 export type {
   Account,
   AppIdentity,
