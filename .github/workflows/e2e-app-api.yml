@@ -1,0 +1,48 @@
+name: e2e-app-api
+
+# Signed-in end to end of the Seeker app's API sequence on the test app (sides-preview, Solana devnet only):
+# sign in (SIWS) → faucet → buy into escrow → My tickets QR → make/withdraw offer → sell with sample QR → link → feedback.
+# mobile/scripts/e2e-api-devnet.mjs replays the app's exact calls with ONE dedicated devnet test wallet (profile named
+# "TEST e2e wallet"). Its 64-byte secret lives only in the repo secret DENTRO_E2E_TEST_WALLET; without it the job skips.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["mobile/src/api/**", "mobile/scripts/e2e-api-devnet.mjs", ".github/workflows/e2e-app-api.yml"]
+  pull_request:
+    paths: ["mobile/src/api/**", "mobile/scripts/e2e-api-devnet.mjs", ".github/workflows/e2e-app-api.yml"]
+  schedule:
+    - cron: "17 */6 * * *"
+
+concurrency:
+  group: e2e-app-api # one run at a time: one test wallet, shared devnet faucet
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Signed-in app sequence on devnet
+        env:
+          E2E_WALLET: ${{ secrets.DENTRO_E2E_TEST_WALLET }}
+          E2E_REPORT: ${{ runner.temp }}/e2e-api.json
+        run: node scripts/e2e-api-devnet.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-api-report
+          path: ${{ runner.temp }}/e2e-api.json
+          if-no-files-found: ignore
+          retention-days: 30
