@@ -44,6 +44,12 @@ export const wallet: Record<string, string> = {
   'Wallet compatibility mode': 'Modo compatibilidad de la wallet',
   'If it said "Scam site detected", it is a false alarm about the test web address ({domain}), not about the payment. Nothing was paid.':
     'Si decía «Sitio web fraudulento detectado», es una falsa alarma por la dirección de la web de pruebas ({domain}), no por el pago. No se ha pagado nada.',
+  'If it said "Scam site detected", nothing was paid. Dentro now uses its own web address ({domain}), so this should not happen any more; if it does, tell us with the feedback button.':
+    'Si decía «Sitio web fraudulento detectado», no se ha pagado nada. Dentro ya usa su propia dirección web ({domain}), así que no debería volver a pasar; si pasa, avísanos con el botón de comentarios.',
+  'On: your wallet sees Dentro without the web address. Turn it off to use the normal identity ({domain}); some wallets may warn that the app is not verified.':
+    'Activado: tu wallet ve Dentro sin la dirección web. Desactívalo para usar la identidad normal ({domain}); algunas wallets pueden avisar de que la app no está verificada.',
+  'Off. Your wallet sees Dentro with its own web address ({domain}). Turn it on only if a wallet refuses to connect.':
+    'Desactivado. Tu wallet ve Dentro con su propia dirección web ({domain}). Actívalo solo si una wallet no quiere conectarse.',
   'Seed Vault Wallet keeps blocking it, even in compatibility mode. Dentro is moving to its own web address to fix this.':
     'Seed Vault Wallet lo sigue bloqueando, también con el modo compatibilidad. Dentro se pasa a su propia dirección web para arreglarlo.',
   'To pay now, use Phantom: in Phantom, Settings › Developer settings › Testnet mode › Solana Devnet. Then, in the Wallet tab, sign out of Dentro and sign in again choosing Phantom.':

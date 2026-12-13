@@ -129,7 +129,8 @@
     },
     "version": "0.5.6",
     "extra": {
-      "apiBase": "https://sides-preview.vercel.app/api",
+      "apiBase": "https://dentro.cloud/api",
+      "identityUri": "https://dentro.cloud",
       "network": "devnet"
     }
   }

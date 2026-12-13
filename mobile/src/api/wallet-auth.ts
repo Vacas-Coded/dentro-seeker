@@ -10,7 +10,7 @@
 import type { SignInOutput, SignInPayload } from '@wallet-ui/react-native-kit'
 
 import { ApiError, apiFetch, setAuthToken } from '@/api/client'
-import { APP_DOMAIN } from '@/api/config'
+import { hostReady } from '@/api/host'
 import { mwaFieldToBase64 } from '@/api/mwa-encoding'
 
 export { mwaFieldToBase64 }
@@ -68,10 +68,12 @@ export class WalletAuthUnavailable extends Error {
   }
 }
 
-// `domain`: ask for the app's MWA identity host as SIWS domain (sides-app#556). Older APIs ignore it and answer
-// "dentro-seeker", which still signs in (some wallets then warn about the domain).
-export function walletChallenge() {
-  return apiFetch<WalletChallenge>('/me', { method: 'POST', body: { action: 'wallet_challenge', domain: APP_DOMAIN } })
+// `domain`: ask for the app's MWA identity host as SIWS domain (sides-app#556): the host actually in use (dentro.cloud or
+// the sides-preview fallback, api/host.ts). Older APIs ignore it and answer "dentro-seeker", which still signs in (some
+// wallets then warn about the domain).
+export async function walletChallenge() {
+  const { domain } = await hostReady()
+  return apiFetch<WalletChallenge>('/me', { method: 'POST', body: { action: 'wallet_challenge', domain } })
 }
 
 /**
