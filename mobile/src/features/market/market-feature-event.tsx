@@ -16,8 +16,9 @@ import {
   DentroUiTitle,
 } from '@/features/dentro/dentro-ui-kit'
 import { useT } from '@/i18n/i18n'
-import { useListings } from '@/features/market/market-data-access'
+import { useListings, useMarketStats } from '@/features/market/market-data-access'
 import { MarketUiListingRow } from '@/features/market/market-ui-listing-row'
+import { MarketUiStats } from '@/features/market/market-ui-stats'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 
 export function MarketFeatureEvent({ eventId }: { eventId: string }) {
@@ -27,6 +28,9 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
   const rates = useRates()
   const cur = useCurrency()
   const list = (listings.data?.listings ?? []).filter((l) => l.event_id === eventId)
+  // Event › Stats (#34): only once the event has a sale or a ticket on sale; hidden on servers without /api/stats.
+  const marketStats = useMarketStats()
+  const stats = marketStats.data?.events?.[eventId]
 
   if (!e) {
     return (
@@ -39,7 +43,13 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
   }
 
   return (
-    <ShellUiPage onRefresh={() => void listings.refetch()} refreshing={listings.isRefetching}>
+    <ShellUiPage
+      onRefresh={() => {
+        void listings.refetch()
+        void marketStats.refetch()
+      }}
+      refreshing={listings.isRefetching}
+    >
       <View className="pt-2">
         <DentroUiEventBanner eventId={eventId} height={214}>
           <DentroUiKicker color="rgba(255,255,255,0.75)">
@@ -64,6 +74,12 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
           </View>
         </DentroUiEventBanner>
       </View>
+      {stats ? (
+        <>
+          <DentroUiSectionTitle>{t('Stats')}</DentroUiSectionTitle>
+          <MarketUiStats cur={cur} full rates={rates.data} stats={stats} />
+        </>
+      ) : null}
       {list.length ? (
         <DentroUiSectionTitle right={<DentroUiChip label={String(list.length)} tone="brand" />}>
           {t('Listings')}
