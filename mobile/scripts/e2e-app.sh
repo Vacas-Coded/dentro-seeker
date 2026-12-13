@@ -77,11 +77,16 @@ hide_kb() {
 }
 shot() { sleep "${2:-3}"; dismiss_anr; adb exec-out screencap -p > "$OUT/$1.png" && echo "shot $1"; }
 link() { adb shell am start -W -a android.intent.action.VIEW -d "$1" "$PKG" > /dev/null; }
-# wait_for <step name> <text> [seconds]: passes when the text (same matching as find_xy) shows up.
+# wait_for <step name> <text>[||<other text>] [seconds]: passes when one of the texts (find_xy matching) shows up.
 wait_for() {
-  local t=0
+  local t=0 alt
   while [ "$t" -lt "${3:-60}" ]; do
-    if [ -n "$(find_xy "$2")" ]; then
+    IFS='|' read -ra alts <<< "${2//||/|}"
+    for alt in "${alts[@]}"; do
+      [ -n "$(find_xy "$alt")" ] && break
+      alt=""
+    done
+    if [ -n "$alt" ]; then
       PASS=$((PASS + 1))
       echo "PASS  $1 · '$2'" | tee -a "$OUT/result.txt"
       return 0
@@ -124,7 +129,7 @@ sleep 3
 tap Wallet
 sleep 4
 # 3 a day per wallet: after the limit the app must say so plainly (that also passes).
-tap "Get 100 test USDC" && wait_for "faucet" "^New balance" 30 || wait_for "faucet (daily limit message)" "~times today" 5
+tap "Get 100 test USDC" && wait_for "faucet (new balance or daily-limit message)" "^New balance||~times today" 40
 shot 02-faucet 1
 
 # Listings: cheapest one not sold by our TEST profile and without the Luma email step; a second one for the offer.
@@ -184,7 +189,8 @@ hide_kb
 tap "^Note for buyers" 4 || tap "edit:1" 4
 type_text "TEST e2e app run"
 hide_kb
-tap "^Put it on sale" 6 && wait_for "sell" "~is now listed" 60
+# After publishing, the app opens the new listing (seller's price line) or says it went to review.
+tap "^Put it on sale" 6 && wait_for "sell" "^Seller's price: 5 USD||~is now listed||Sent for review" 60
 shot 08-sold-listed 1
 
 # 7. Profile › link email (Save) — synced or kept on this phone.
