@@ -135,7 +135,7 @@ export type MarketStats = {
 }
 
 // Dentro points (sides-app api/_points.js, dentro-seeker#32). Off-chain, no cash value. Daily claim once per UTC day.
-export type PointsReason = 'purchase' | 'sale' | 'daily' | string
+export type PointsReason = 'purchase' | 'sale' | 'daily' | 'attend' | 'organize' | string
 export type PointsSummary = {
   ok: boolean
   points: number

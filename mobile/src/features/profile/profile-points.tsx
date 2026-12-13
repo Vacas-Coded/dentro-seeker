@@ -37,17 +37,32 @@ export function usePoints() {
   return { ...query, data, claim }
 }
 
+/** sides-app api/_points.js ATTEND (dentro-seeker#33). */
+const ATTEND_POINTS = 10
+
 function reasonText(t: T, reason: string) {
   if (reason === 'purchase') return t('Purchase')
   if (reason === 'sale') return t('Sale')
   if (reason === 'daily') return t('Daily claim')
+  if (reason === 'attend') return t('Went to an event')
+  if (reason === 'organize') return t('Organized an event')
   return t('Other')
 }
 
-function reasonIcon(reason: string): 'bag-handle-outline' | 'pricetag-outline' | 'sunny-outline' | 'star-outline' {
+function reasonIcon(
+  reason: string,
+):
+  | 'bag-handle-outline'
+  | 'pricetag-outline'
+  | 'sunny-outline'
+  | 'ticket-outline'
+  | 'megaphone-outline'
+  | 'star-outline' {
   if (reason === 'purchase') return 'bag-handle-outline'
   if (reason === 'sale') return 'pricetag-outline'
   if (reason === 'daily') return 'sunny-outline'
+  if (reason === 'attend') return 'ticket-outline'
+  if (reason === 'organize') return 'megaphone-outline'
   return 'star-outline'
 }
 
@@ -101,6 +116,11 @@ export function ProfilePoints() {
 
       <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
         {t('Earn points when an order you bought or sold is released (1 per USDC), plus a daily claim.')}
+      </Text>
+      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+        {t('Going to an event adds {n} points once per event, after your order is released with no problem reported.', {
+          n: ATTEND_POINTS,
+        })}
       </Text>
 
       {rows.length ? (

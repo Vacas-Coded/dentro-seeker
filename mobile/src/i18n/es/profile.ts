@@ -61,6 +61,10 @@ export const profile: Record<string, string> = {
   Purchase: 'Compra',
   Sale: 'Venta',
   'Daily claim': 'Reclamo diario',
+  'Went to an event': 'Fuiste a un evento',
+  'Organized an event': 'Organizaste un evento',
+  'Going to an event adds {n} points once per event, after your order is released with no problem reported.':
+    'Ir a un evento suma {n} puntos, una vez por evento, cuando tu pedido se libera sin ningún problema reportado.',
   Other: 'Otro',
   'Show less': 'Ver menos',
   'Show all': 'Ver todo',
