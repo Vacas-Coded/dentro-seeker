@@ -12,7 +12,7 @@ on:
   pull_request:
     paths: ["mobile/src/api/**", "mobile/scripts/e2e-api-devnet.mjs", ".github/workflows/e2e-app-api.yml"]
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 6 * * *" # once a day: each run buys one listing of the shared test market
 
 concurrency:
   group: e2e-app-api # one run at a time: one test wallet, shared devnet faucet

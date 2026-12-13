@@ -67,8 +67,14 @@ tap() {
   echo "no '$1' on screen"
   return 1
 }
-type_text() { adb shell input text "$(printf '%s' "$1" | sed 's/ /%s/g')"; sleep 1; }
-hide_kb() { adb shell input keyevent KEYCODE_ESCAPE > /dev/null 2>&1 || true; sleep 1; }
+# Round 1 lesson: type only once the field has focus, and close the keyboard with BACK only when it is open
+# (ESCAPE did not close it, so later taps landed on its keys: «146», «59TEST…»).
+type_text() { sleep 2; adb shell input text "$(printf '%s' "$1" | sed 's/ /%s/g')"; sleep 1; }
+kb_open() { adb shell dumpsys input_method | grep -q "mInputShown=true"; }
+hide_kb() {
+  if kb_open; then adb shell input keyevent KEYCODE_BACK; fi
+  sleep 1
+}
 shot() { sleep "${2:-3}"; dismiss_anr; adb exec-out screencap -p > "$OUT/$1.png" && echo "shot $1"; }
 link() { adb shell am start -W -a android.intent.action.VIEW -d "$1" "$PKG" > /dev/null; }
 # wait_for <step name> <text> [seconds]: passes when the text (same matching as find_xy) shows up.
@@ -117,7 +123,8 @@ link "dentro:///"
 sleep 3
 tap Wallet
 sleep 4
-tap "Get 100 test USDC" && wait_for "faucet" "^New balance" 60 || wait_for "faucet (limit/enough)" "~test USDC" 5
+# 3 a day per wallet: after the limit the app must say so plainly (that also passes).
+tap "Get 100 test USDC" && wait_for "faucet" "^New balance" 30 || wait_for "faucet (daily limit message)" "~times today" 5
 shot 02-faucet 1
 
 # Listings: cheapest one not sold by our TEST profile and without the Luma email step; a second one for the offer.
@@ -132,7 +139,8 @@ echo "buy=$BUY offer=$OFFER"
 # 3. Buy into escrow: Listing › Pay (TEST wallet signs) › Paid · QR unlocked.
 link "dentro:///market/listing/$BUY"
 sleep 8
-tap "^Pay " && wait_for "buy into escrow" "^Paid" 90 || wait_for "buy (confirming)" "^Payment sent" 5
+# After paying, the app opens the ticket (QR unlocked): «Ready to use».
+tap "^Pay " && wait_for "buy into escrow" "Ready to use" 90
 shot 03-paid 1
 
 # 4. My tickets + the ticket QR.
@@ -173,7 +181,7 @@ wait_for "sample QR" "Sample QR (test app)" 30
 tap "edit:0" 4
 type_text 5
 hide_kb
-tap "edit:1" 4
+tap "^Note for buyers" 4 || tap "edit:1" 4
 type_text "TEST e2e app run"
 hide_kb
 tap "^Put it on sale" 6 && wait_for "sell" "~is now listed" 60
