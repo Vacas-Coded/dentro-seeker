@@ -15,8 +15,10 @@ import {
   DentroUiTitle,
 } from '@/features/dentro/dentro-ui-kit'
 import { useT } from '@/i18n/i18n'
-import { useEventVotes, useListings, voteScore } from '@/features/market/market-data-access'
+import { useCurrency, useRates } from '@/features/catalog/money'
+import { useEventVotes, useListings, useMarketStats, voteScore } from '@/features/market/market-data-access'
 import { MarketUiEventVotes } from '@/features/market/market-ui-event-votes'
+import { MarketUiStats } from '@/features/market/market-ui-stats'
 import { useSession } from '@/features/session/use-session'
 import { colors, radii } from '@/features/shell/theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -30,6 +32,10 @@ export function MarketFeatureEvents() {
   // Likes / dislikes (#35): hidden until the server has them (older API or table not created yet).
   const v = votes.data?.available ? votes.data : undefined
   const [sort, setSort] = useState<'date' | 'wanted'>('date')
+  // Market stats (#34): hidden on servers without /api/stats.
+  const stats = useMarketStats()
+  const rates = useRates()
+  const cur = useCurrency()
   const ids = sort === 'wanted' && v ? [...EVENT_IDS].sort((a, b) => voteScore(v, b) - voteScore(v, a)) : EVENT_IDS
 
   return (
@@ -37,6 +43,7 @@ export function MarketFeatureEvents() {
       onRefresh={() => {
         void listings.refetch()
         void votes.refetch()
+        void stats.refetch()
       }}
       refreshing={listings.isRefetching}
     >
@@ -85,6 +92,12 @@ export function MarketFeatureEvents() {
           retrying={listings.isFetching}
           title={t("Couldn't load the market")}
         />
+      ) : null}
+      {stats.data?.global ? (
+        <>
+          <DentroUiSectionTitle>{t('Market stats')}</DentroUiSectionTitle>
+          <MarketUiStats cur={cur} rates={rates.data} stats={stats.data.global} />
+        </>
       ) : null}
       <DentroUiSectionTitle>{t('Events')}</DentroUiSectionTitle>
       {v ? (

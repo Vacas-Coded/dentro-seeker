@@ -114,6 +114,26 @@ export type EventVotes = {
   mine: Record<string, EventVote>
 }
 
+// OpenSea-style market stats (sides-app api/_market_stats.js, dentro-seeker#34). USDC, cached 60 s server-side.
+export type MarketStatsBlock = {
+  volume_usdc: number
+  sales: number
+  avg_usdc: number
+  floor_usdc: number | null
+  volume_24h: number
+  change_24h_pct: number | null
+  volume_7d: number
+  change_7d_pct: number | null
+  by_day: { day: string; volume_usdc: number }[]
+  top_sellers: { seller_id: string; name?: string; volume_usdc: number; sales: number }[]
+}
+export type MarketStats = {
+  ok: boolean
+  updated_at: string
+  global: MarketStatsBlock
+  events: Record<string, MarketStatsBlock>
+}
+
 export const api = {
   health: () => apiFetch<Health>('/health'),
 
@@ -212,6 +232,9 @@ export const api = {
       auth: true,
       body: { action: 'vote', event_id, vote },
     }),
+
+  // Volume, sales, floor and trend per event and overall (#34). Public, no sign-in.
+  stats: () => apiFetch<MarketStats>('/stats'),
 
   wallet: () => apiFetch<DeploymentWallet>('/wallet', { auth: true }),
   faucet: () => apiFetch<FaucetResult>('/wallet', { method: 'POST', auth: true, body: { action: 'faucet' } }),

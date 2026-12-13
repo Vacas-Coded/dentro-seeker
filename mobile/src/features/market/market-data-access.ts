@@ -52,3 +52,8 @@ export function useVoteEvent(signedIn: boolean) {
     onSettled: () => void qc.invalidateQueries({ queryKey: VOTES_KEY }),
   })
 }
+
+/** Market stats (#34). Older servers without /api/stats: the query fails and the stats block hides. */
+export function useMarketStats() {
+  return useQuery({ queryKey: ['dentro', 'stats'], queryFn: api.stats, staleTime: 60_000, retry: 1 })
+}
