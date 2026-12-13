@@ -7,6 +7,8 @@ export default function ProfileLayout() {
       screens={[
         { name: 'index', title: tk('Profile'), icon: 'person-circle-outline' },
         { name: 'settings', title: tk('Settings'), icon: 'settings-outline' },
+        { name: 'messages', title: tk('Messages'), icon: 'chatbubbles-outline' },
+        { name: 'dm/[peer]', title: tk('Chat'), icon: 'chatbubble-outline' },
       ]}
     />
   )

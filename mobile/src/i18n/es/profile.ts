@@ -70,4 +70,19 @@ export const profile: Record<string, string> = {
   'Show all': 'Ver todo',
   'No points yet.': 'Aún no tienes puntos.',
   'Points have no cash value.': 'Los puntos no tienen valor en dinero.',
+  Messages: 'Mensajes',
+  'Sign in with your wallet to chat with other people on Dentro.':
+    'Entra con tu wallet para chatear con otras personas de Dentro.',
+  'Loading your messages...': 'Cargando tus mensajes...',
+  'No messages yet. Tap a name in an event chat to write to that person.':
+    'Aún no tienes mensajes. Toca un nombre en el chat de un evento para escribir a esa persona.',
+  'Private: only the two of you can read it. Never share seed phrases or pay outside Dentro.':
+    'Privado: solo lo leéis vosotros dos. Nunca compartas tu frase semilla ni pagues fuera de Dentro.',
+  'Chats with friends are not on this server yet.': 'El chat con amigos aún no está en este servidor.',
+  'No messages yet · say hi': 'Aún no hay mensajes · saluda',
+  'Write to {name}': 'Escribe a {name}',
+  'Message {name}?': '¿Escribir a {name}?',
+  'Only the two of you can read a private chat.': 'Un chat privado solo lo leéis vosotros dos.',
+  Write: 'Escribir',
+  'Tap to write privately, long-press to report': 'Toca para escribir en privado, mantén pulsado para reportar',
 }

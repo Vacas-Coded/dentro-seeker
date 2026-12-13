@@ -166,6 +166,14 @@ export type ChatMessage = {
   mine: boolean
 }
 
+// 1:1 chat (dentro-seeker#31): rooms `dm:<uuid>:<uuid>` on sides-app /api/chat. `peer` is missing on order rooms.
+export type ChatRoom = {
+  room: string
+  order?: string
+  peer?: { id: string; name: string }
+  last: { id: number; body: string; kind: string; at: string; mine: boolean }
+}
+
 export const api = {
   health: () => apiFetch<Health>('/health'),
 
@@ -275,6 +283,9 @@ export const api = {
   // Event chat (dentro-seeker#30): public rooms `ev:<event>` / `side:<event>:<side>` on sides-app /api/chat.
   chat: (room: string, after?: number) =>
     apiFetch<{ room: string; messages: ChatMessage[] }>(`/chat?${qs({ room, after })}`, { auth: 'optional' }),
+  chatRooms: () => apiFetch<{ rooms: ChatRoom[] }>('/chat?rooms=1', { auth: true }),
+  dmRoom: (peer: string) =>
+    apiFetch<{ room: string; peer: { id: string; name: string } }>(`/chat?${qs({ dm: peer })}`, { auth: true }),
   sendChat: (room: string, body: string) =>
     apiFetch<{ message: ChatMessage }>('/chat', { method: 'POST', auth: true, body: { room, body } }),
   reportMessage: (id: number, reason: string) =>

@@ -82,6 +82,28 @@ export function useSendChat(room: string) {
   })
 }
 
+/** Your 1:1 chats (#31), newest first; order rooms are left out. Refreshed every 15 s while the list is open. */
+export function useDmRooms(enabled: boolean) {
+  return useQuery({
+    queryKey: ['dentro', 'chat', 'rooms'],
+    queryFn: async () => (await api.chatRooms()).rooms.filter((r) => r.peer && r.room.startsWith('dm:')),
+    refetchInterval: enabled ? 15_000 : false,
+    enabled,
+    retry: 1,
+  })
+}
+
+/** Room name of the 1:1 chat with `peer` (a Dentro profile id). */
+export function useDmRoom(peer: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['dentro', 'chat', 'dm', peer],
+    queryFn: () => api.dmRoom(peer),
+    enabled,
+    retry: false,
+    staleTime: Infinity,
+  })
+}
+
 export function useReportMessage() {
   return useMutation({ mutationFn: ({ id, reason }: { id: number; reason: string }) => api.reportMessage(id, reason) })
 }

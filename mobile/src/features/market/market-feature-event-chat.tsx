@@ -10,6 +10,7 @@ import type { CatalogEvent } from '@/features/catalog/catalog'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAvatar, DentroUiCard, DentroUiChip, DentroUiSectionTitle } from '@/features/dentro/dentro-ui-kit'
 import { chatRoom, useEventChat, useReportMessage, useSendChat } from '@/features/market/market-data-access'
+import { openDm } from '@/features/profile/profile-messages'
 import { useSession } from '@/features/session/use-session'
 import { colors } from '@/features/shell/theme'
 import { locale, useT } from '@/i18n/i18n'
@@ -63,6 +64,20 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
           variant: 'danger',
         }),
     })
+  }
+
+  /** Tap a name (#31): write to that person in a private 1:1 chat. */
+  function askDm(m: ChatMessage) {
+    if (m.mine || m.kind === 'sides' || !m.author) return
+    if (!signedIn) {
+      toast.show({ id: 'event-chat', label: t('Sign in with your wallet first'), placement: 'bottom' })
+      return
+    }
+    const author = m.author
+    Alert.alert(t('Message {name}?', { name: author.name }), t('Only the two of you can read a private chat.'), [
+      { text: t('Cancel'), style: 'cancel' },
+      { text: t('Write'), onPress: () => openDm(author) },
+    ])
   }
 
   function askReport(m: ChatMessage) {
@@ -145,10 +160,11 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
           messages.map((m) => (
             <Pressable
               key={m.id}
-              accessibilityHint={m.mine ? undefined : t('Long-press to report')}
+              accessibilityHint={m.mine ? undefined : t('Tap to write privately, long-press to report')}
               className="flex-row gap-2"
               delayLongPress={400}
               onLongPress={() => askReport(m)}
+              onPress={() => askDm(m)}
             >
               <DentroUiAvatar seller={m.author} size={26} />
               <View className="flex-1 gap-0.5">
