@@ -7,7 +7,7 @@ import { Image, Pressable, Text, View } from 'react-native'
 
 import { api } from '@/api/client'
 import type { Currency, UsdcRates, WalletToken, WalletTokens } from '@/api/types'
-import { useCurrency, useRates } from '@/features/catalog/money'
+import { num, useCurrency, useRates } from '@/features/catalog/money'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
 import { DentroUiEmptyState, DentroUiErrorState } from '@/features/dentro/dentro-ui-error-state'
 import { MarketUiCurrencyPicker } from '@/features/market/market-ui-currency-picker'
@@ -213,7 +213,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
         <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
           {t(
             "Every token in a Solana wallet, valued live by CoinGecko: price, 24 h change and liquidity decide which ones could pay a {need} USDC ticket, and why the others can't.",
-            { need: need.toFixed(2) },
+            { need: num(need) },
           )}
         </Text>
         <MarketUiCurrencyPicker />
@@ -331,7 +331,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
                 {payable.length
                   ? payable.length > 3
                     ? t('You can pay {need} USDC with {tokens} and {more} more.', {
-                        need: need.toFixed(2),
+                        need: num(need),
                         tokens: payable
                           .slice(0, 3)
                           .map((x) => x.symbol || '?')
@@ -339,7 +339,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
                         more: payable.length - 3,
                       })
                     : t('You can pay {need} USDC with {tokens}.', {
-                        need: need.toFixed(2),
+                        need: num(need),
                         tokens: payable.map((x) => x.symbol || '?').join(', '),
                       })
                   : t('None of these can pay right now: see why under each token.')}

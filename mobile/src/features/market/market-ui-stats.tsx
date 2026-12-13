@@ -3,7 +3,7 @@ import { Text, View } from 'react-native'
 
 import type { MarketStatsBlock } from '@/api/client'
 import type { Currency, UsdcRates } from '@/api/types'
-import { localPrice, usdc } from '@/features/catalog/money'
+import { localPrice, num, usdc } from '@/features/catalog/money'
 import { DentroUiAvatar, DentroUiCard } from '@/features/dentro/dentro-ui-kit'
 import { colors } from '@/features/shell/theme'
 import { useT } from '@/i18n/i18n'
@@ -50,7 +50,7 @@ function Change({ pct, label }: { pct: number | null; label: string }) {
   return (
     <View className="flex-row items-center gap-1">
       {flat ? null : <Ionicons color={color} name={up ? 'arrow-up' : 'arrow-down'} size={11} />}
-      <Text style={{ color, fontSize: 12 }}>{`${label} ${up ? '+' : ''}${pct.toFixed(1)}%`}</Text>
+      <Text style={{ color, fontSize: 12 }}>{`${label} ${up ? '+' : ''}${num(pct, 1)}%`}</Text>
     </View>
   )
 }
