@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Linking, Pressable, Text, View } from 'react-native'
 
-import { WEB_BASE } from '@/api/config'
+import { currentHost } from '@/api/host'
 import { colors, fonts, radii } from '@/features/shell/theme'
 import { useT } from '@/i18n/i18n'
 
@@ -12,7 +12,7 @@ export function DentroUiOpenOnWeb({ label, path = '/' }: { label: string; path?:
     <Pressable
       accessibilityRole="link"
       className="border-neutral-200 dark:border-neutral-800"
-      onPress={() => void Linking.openURL(`${WEB_BASE}${path}`)}
+      onPress={() => void Linking.openURL(`${currentHost().web}${path}`)}
       style={{
         borderRadius: radii.md,
         borderStyle: 'dashed',

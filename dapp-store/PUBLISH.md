@@ -18,8 +18,8 @@ Fuente: documentación oficial, revisada el 12-dic-2026 (https://docs.solanamobi
 | Nombre, descripción corta y larga, categoría, enlaces | `dapp-store/config.yaml` (copiar y pegar) |
 | Novedades de esta versión ("What's New") | `dapp-store/release-notes.txt` |
 | Instrucciones para el revisor | `reviewer_notes` en `config.yaml` |
-| Política de privacidad (con apartado para la app Android) | https://sides-preview.vercel.app/privacy |
-| Condiciones de uso | https://sides-preview.vercel.app/terms |
+| Política de privacidad (con apartado para la app Android) | https://dentro.cloud/privacy |
+| Condiciones de uso | https://dentro.cloud/terms |
 | APK firmado con la clave propia de Dentro (no la de pruebas) | GitHub → Releases → v0.3.0 → el archivo `.apk` |
 
 ## Antes de empezar: qué necesitáis
@@ -41,7 +41,7 @@ Fuente: documentación oficial, revisada el 12-dic-2026 (https://docs.solanamobi
 1. Entrad en https://publish.solanamobile.com y pulsad **Sign up**.
 2. Poned email, nombre y contraseña. Os llega un código al email: escribidlo.
 3. Elegid **Individual** (persona) u **Organization** (empresa).
-4. Nombre del publicador: `Dentro` (o vuestro nombre legal). Web: `https://sides-preview.vercel.app`.
+4. Nombre del publicador: `Dentro` (o vuestro nombre legal). Web: `https://dentro.cloud`.
 
 ### 2. Verificar la identidad (KYC/KYB)
 1. El portal os pide la verificación. Seguid los pasos (foto del documento y selfie, o datos de la empresa).
@@ -64,9 +64,9 @@ Copiad de `dapp-store/config.yaml`:
 | Short description | `Resell event tickets safely, escrow on Solana` |
 | Long description | el bloque `long_description` entero |
 | Category | `Marketplace` (o la más parecida de la lista) |
-| Website | `https://sides-preview.vercel.app` |
-| Privacy policy | `https://sides-preview.vercel.app/privacy` |
-| Terms of service | `https://sides-preview.vercel.app/terms` |
+| Website | `https://dentro.cloud` |
+| Privacy policy | `https://dentro.cloud/privacy` |
+| Terms of service | `https://dentro.cloud/terms` |
 | Contact / support email | `send.dentro@gmail.com` |
 | Icon | `icon-512.png` |
 | Banner | `banner-1200x600.png` |

@@ -16,7 +16,7 @@
 
 publisher:
   name: "Dentro" # or the legal name used for KYC/KYB (humans decide: individual vs company)
-  website: "https://sides-preview.vercel.app" # public page about the app (Dentro web app, same backend)
+  website: "https://dentro.cloud" # public page about the app (Dentro web app, same backend)
   email: "send.dentro@gmail.com" # contact email (Redox 13-Dec); the Privacy Policy changes with sides-app PR
   support_email: "send.dentro@gmail.com"
   wallet: "<PUBLISHER_WALLET_ADDRESS>" # new Solana wallet used ONLY for publishing; must sign every future release
@@ -26,9 +26,9 @@ app:
   android_package: "fun.dentro.seeker" # must match the APK; can't change later
   category: "Marketplace" # pick the closest in the Portal list (alternatives: Lifestyle, Events, Finance)
   urls:
-    website: "https://sides-preview.vercel.app"
-    privacy_policy: "https://sides-preview.vercel.app/privacy" # has a "Dentro for Seeker (Android app)" section (#android)
-    terms_of_service: "https://sides-preview.vercel.app/terms"
+    website: "https://dentro.cloud"
+    privacy_policy: "https://dentro.cloud/privacy" # has a "Dentro for Seeker (Android app)" section (#android)
+    terms_of_service: "https://dentro.cloud/terms"
     license: "https://github.com/Vacas-Coded/dentro-seeker/blob/main/mobile/LICENSE"
     copyright: "https://github.com/Vacas-Coded/dentro-seeker"
     source_code: "https://github.com/Vacas-Coded/dentro-seeker"

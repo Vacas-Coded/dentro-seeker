@@ -8,24 +8,18 @@ type DentroExtra = { apiBase?: string; network?: string; identityUri?: string }
 
 const extra = (Constants.expoConfig?.extra ?? {}) as DentroExtra
 
-export const API_BASE = (extra.apiBase || DEFAULT_API_BASE).replace(/\/$/, '')
-// The Dentro web app on the same deployment (offers and chat still live there).
-export const WEB_BASE = API_BASE.replace(/\/api$/, '')
+// 14-Dec: app.json points at the own domain (https://dentro.cloud). These are only the *preferred* host: the host
+// actually used (API base, web base, MWA identity uri, SIWS domain) is chosen at start by api/host.ts, which falls back
+// to sides-preview.vercel.app when the own domain does not answer Dentro's /api/health within 4 s.
+export const PRIMARY_API_BASE = (extra.apiBase || DEFAULT_API_BASE).replace(/\/$/, '')
+export const PRIMARY_WEB_BASE = (extra.identityUri || PRIMARY_API_BASE.replace(/\/api$/, '')).replace(/\/$/, '')
 export const API_NETWORK = extra.network || 'devnet'
 /** MWA chain of the escrow rail. Never mixed with the mainnet swap rail (that one stays on the web app). */
 export const DENTRO_CLUSTER = `solana:${API_NETWORK}` as `solana:${string}`
 export const NETWORK_LABEL = API_NETWORK.charAt(0).toUpperCase() + API_NETWORK.slice(1)
 
-// MWA app identity. Its host is also the SIWS sign-in domain, so wallets see a matching domain (no mismatch warning).
-// Seed Vault Wallet blocks payments from *.vercel.app identities ("Scam site detected"): once Dentro has its own domain,
-// set `extra.identityUri` in app.json (the API must accept that host as SIWS domain first). Until then, see
-// features/wallet/data-access/wallet-identity.ts (compatibility mode).
-export const APP_IDENTITY_URI = (extra.identityUri || 'https://sides-preview.vercel.app').replace(/\/$/, '')
-export const APP_DOMAIN = APP_IDENTITY_URI.replace(/^https?:\/\//, '').replace(/\/.*$/, '')
-
-// Public pages for the store listing and the Settings screen.
-export const PRIVACY_URL = `${WEB_BASE}/privacy`
-export const TERMS_URL = `${WEB_BASE}/terms`
+// Public pages for the store listing and the Settings screen: `${host.web}/privacy` and `${host.web}/terms`
+// (api/host.ts), so they open on whichever host is live.
 export const SUPPORT_EMAIL = 'send.dentro@gmail.com'
 export const SOURCE_URL = 'https://github.com/Vacas-Coded/dentro-seeker'
 

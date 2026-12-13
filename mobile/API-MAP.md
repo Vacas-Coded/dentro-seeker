@@ -1,7 +1,8 @@
 # Dentro API map (for the mobile app)
 
-Base URL: `https://sides-preview.vercel.app/api` (test app, devnet). In the app it comes from `expo.extra.apiBase`
-in `app.json` (`src/api/config.ts`). The app never calls CoinGecko directly: `api/_coingecko.js` does it server-side,
+Base URL: `https://dentro.cloud/api` (test app, devnet; same deployment as `https://sides-preview.vercel.app/api`). In the
+app it comes from `expo.extra.apiBase` in `app.json` (`src/api/config.ts`); `src/api/host.ts` checks `/api/health` there at
+start and uses sides-preview when the own domain does not answer Dentro's JSON in 4 s. The app never calls CoinGecko directly: `api/_coingecko.js` does it server-side,
 so the CoinGecko key never ships in the APK. Typed client: `src/api/` (`client.ts`, `types.ts`, `wallet-auth.ts`).
 
 ## Conventions
@@ -105,8 +106,8 @@ No auth header on these two calls:
 
 1. `POST /me {action:"wallet_challenge", domain?}` → `{message|null, fields:{domain, statement, version:"1",
 chainId:"devnet", nonce, issuedAt, expirationTime}, expires_at}`. Pass `fields` as the MWA `signIn` payload; the app sends
-   `chainId` as `solana:devnet` (both accepted) and asks for `domain: "sides-preview.vercel.app"` (its MWA identity host, allowed
-   since sides-app#556; older deployments ignore it and answer `dentro-seeker`).
+   `chainId` as `solana:devnet` (both accepted) and asks for `domain: "dentro.cloud"` (or `"sides-preview.vercel.app"` on the fallback: always its MWA identity host,
+   allowed since sides-app#556 / dentro.cloud since the own-domain PR; older deployments ignore it and answer `dentro-seeker`).
 2. `POST /me {action:"wallet_login", signedMessage:<base64>, signature:<base64>, publicKey:<base58|base64>}`
    (MWA `signIn` output) or `{action:"wallet_login", message, signature, address}` →
    `{token:"dw1.…", token_type:"Bearer", expires_at, address, profile, …}`.

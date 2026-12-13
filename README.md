@@ -36,7 +36,7 @@ _Taken by CI from the release APK on an Android emulator (1080x1920), see `dapp-
 ## How CoinGecko API is used
 
 CoinGecko is where every price in the app comes from. **The app never calls CoinGecko and contains no API key:** it calls the Dentro
-API (`https://sides-preview.vercel.app/api`), whose server-side module [`api/_coingecko.js`](api/_coingecko.js) calls CoinGecko with the key
+API (`https://dentro.cloud/api`; the app falls back to `https://sides-preview.vercel.app/api` if the own domain does not answer), whose server-side module [`api/_coingecko.js`](api/_coingecko.js) calls CoinGecko with the key
 from the server's environment (`COINGECKO_API_KEY`, see [`.env.example`](.env.example)) and caches the answers. Every screen that shows
 CoinGecko data carries **"Data by CoinGecko API"** linking to coingecko.com ([`DentroUiAttribution`](mobile/src/features/dentro/dentro-ui-attribution.tsx)).
 
@@ -80,7 +80,8 @@ cd mobile && npm ci && npx expo run:android     # needs Android SDK + a device/e
 ```
 
 - The app needs **no environment variables and no keys**: the API base is `expo.extra.apiBase` in [`mobile/app.json`](mobile/app.json)
-  (default: the public devnet test API). API reference for the app: [`mobile/API-MAP.md`](mobile/API-MAP.md).
+  (`https://dentro.cloud/api`, Dentro's own domain; at start the app checks `/api/health` there and falls back to
+  `https://sides-preview.vercel.app/api` if it does not answer in 4 s, see [`mobile/src/api/host-pick.ts`](mobile/src/api/host-pick.ts)). API reference for the app: [`mobile/API-MAP.md`](mobile/API-MAP.md).
 - To run your own backend instead, copy [`.env.example`](.env.example) to `.env` (no real keys in the repo) and see
   "Dentro web app" below; then point `apiBase` at it.
 - Release APK: built by GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml): `expo prebuild` + Gradle
@@ -120,7 +121,7 @@ with the buyer's money held in a Solana escrow until they confirm they got in.
 > **Name:** the app was renamed from *Sides* to **Dentro** on 4 Dec 2026. Only the visible name changed: the repo (`sides-app`), Vercel projects/domains (`sides-preview`, `sides-main`), env vars (`SIDES_*`), database tables, browser storage keys and program ids keep the old name on purpose.
 
 The web app and its API are the backend of Dentro for Seeker; the hackathon submission is the Seeker app above (one project, one track).
-Test app: https://sides-preview.vercel.app (browse without an account; to buy or sell, tap "Sign in or create an account": email code or a Solana wallet).
+Test app: https://dentro.cloud (also https://sides-preview.vercel.app; browse without an account; to buy or sell, tap "Sign in or create an account": email code or a Solana wallet).
 
 **Try it in 60 s:** open the test app → **Sign in or create an account** (email code) → Account › **Get 100 test USDC** → open any listing → **Pay**. All on devnet, free test money.
 

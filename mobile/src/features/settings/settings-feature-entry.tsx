@@ -6,7 +6,8 @@ import { Card } from 'heroui-native/card'
 import type { ComponentProps } from 'react'
 import { Linking, Pressable, Text, View } from 'react-native'
 
-import { NETWORK_LABEL, PRIVACY_URL, SOURCE_URL, SUPPORT_EMAIL, TERMS_URL } from '@/api/config'
+import { NETWORK_LABEL, SOURCE_URL, SUPPORT_EMAIL } from '@/api/config'
+import { useAppHost } from '@/api/host'
 import { setCurrency, useCurrency } from '@/features/catalog/money'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
 import { DentroUiNetworkBadge } from '@/features/dentro/dentro-ui-network-badge'
@@ -68,6 +69,7 @@ export function SettingsFeatureEntry() {
   const cur = useCurrency()
   const { address } = useSession()
   const compat = useWalletCompat()
+  const host = useAppHost()
   const appName = Constants.expoConfig?.name ?? 'Dentro'
   const appVersion = Constants.expoConfig?.version ?? ''
   const open = (url: string) => () => void Linking.openURL(url)
@@ -110,14 +112,25 @@ export function SettingsFeatureEntry() {
       <Card className="gap-2 p-5">
         <Card.Title className="font-sans text-xl font-bold">{t('Wallet compatibility mode')}</Card.Title>
         <Card.Description className="leading-relaxed">
-          {/* Redox feedback ae768e98: Seed Vault still blocks with it on, so no promise that it fixes that. */}
-          {compat
-            ? t(
-                'On: your wallet sees Dentro without the web address. It may help with some wallets; Seed Vault Wallet still blocks payments from the test address. Some wallets may warn that the app is not verified.',
-              )
-            : t(
-                'Off. Sends your wallet the app name without the web address. It may help with some wallets; it does not stop Seed Vault Wallet\'s "Scam site detected" block.',
-              )}
+          {/* Redox feedback ae768e98: Seed Vault still blocks with it on, so no promise that it fixes that. 14-Dec: on the
+              own domain (api/host.ts) the standard identity is the one to use; compatibility is only for a wallet that refuses. */}
+          {host.own
+            ? compat
+              ? t(
+                  'On: your wallet sees Dentro without the web address. Turn it off to use the normal identity ({domain}); some wallets may warn that the app is not verified.',
+                  { domain: host.domain },
+                )
+              : t(
+                  'Off. Your wallet sees Dentro with its own web address ({domain}). Turn it on only if a wallet refuses to connect.',
+                  { domain: host.domain },
+                )
+            : compat
+              ? t(
+                  'On: your wallet sees Dentro without the web address. It may help with some wallets; Seed Vault Wallet still blocks payments from the test address. Some wallets may warn that the app is not verified.',
+                )
+              : t(
+                  'Off. Sends your wallet the app name without the web address. It may help with some wallets; it does not stop Seed Vault Wallet\'s "Scam site detected" block.',
+                )}
         </Card.Description>
         <Button size="sm" variant="outline" onPress={() => setWalletCompat(!compat)}>
           {compat ? t('Turn off') : t('Turn on')}
@@ -125,8 +138,8 @@ export function SettingsFeatureEntry() {
       </Card>
       <Card className="px-5 py-2">
         <Row icon="sparkles-outline" label={t('Show the intro again')} onPress={reopenIntro} />
-        <Row icon="document-text-outline" label={t('Privacy policy')} onPress={open(PRIVACY_URL)} />
-        <Row icon="reader-outline" label={t('Terms of service')} onPress={open(TERMS_URL)} />
+        <Row icon="document-text-outline" label={t('Privacy policy')} onPress={open(`${host.web}/privacy`)} />
+        <Row icon="reader-outline" label={t('Terms of service')} onPress={open(`${host.web}/terms`)} />
         <Row icon="logo-github" label={t('Source code')} onPress={open(SOURCE_URL)} />
         <Row
           icon="mail-outline"

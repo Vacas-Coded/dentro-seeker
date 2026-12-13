@@ -13,6 +13,7 @@ import { applySavedTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 import { setOnUnauthorized } from '@/api/client'
 import { DENTRO_CLUSTER } from '@/api/config'
+import { hostReady, useAppHost } from '@/api/host'
 import { expireSession, loadSession } from '@/features/session/session-store'
 import { identityFor, useWalletCompat } from '@/features/wallet/data-access/wallet-identity'
 
@@ -21,6 +22,8 @@ const clusterConfig = createClusterProps()
 
 applySavedTheme()
 void loadSession()
+// Own domain or fallback (api/host.ts): start the check now so the first API call rarely waits.
+void hostReady()
 setOnUnauthorized(() => void expireSession())
 // Dentro runs on devnet only (escrow + test USDC): the wallet must never be authorized for another cluster.
 try {
@@ -47,7 +50,8 @@ function AppWalletProviders({ children }: PropsWithChildren) {
   const { cluster } = useAppCluster()
   // Standard identity, or name only when the user turned on wallet compatibility mode (wallet-identity.ts).
   const compat = useWalletCompat()
-  const identity = useMemo(() => identityFor(compat), [compat])
+  const { web } = useAppHost()
+  const identity = useMemo(() => identityFor(compat, web), [compat, web])
 
   return (
     <MobileWalletProvider cluster={cluster} identity={identity}>

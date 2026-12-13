@@ -1,4 +1,4 @@
-import { API_BASE } from '@/api/config'
+import { hostReady } from '@/api/host'
 import type {
   ApiErrorBody,
   CreatedOrder,
@@ -72,7 +72,9 @@ export async function apiFetch<T>(
     }
     headers.authorization = `Bearer ${authToken}`
   }
-  const res = await fetch(`${API_BASE}${path}`, {
+  // Own domain or the sides-preview fallback, chosen once at start (api/host.ts, at most ~4 s).
+  const { api } = await hostReady()
+  const res = await fetch(`${api}${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
