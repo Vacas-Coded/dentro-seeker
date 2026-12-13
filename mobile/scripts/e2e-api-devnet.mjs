@@ -155,6 +155,17 @@ async function main() {
   })
   if (!signedIn) return
 
+  // E2E_CLEANUP=1 (after the in-app E2E, workflow e2e-app): take down the TEST listings the app run put on sale.
+  if (process.env.E2E_CLEANUP === '1') {
+    await step('cleanup TEST listings', async () => {
+      const { listings: my } = await call('/listings?mine=1', { auth: true })
+      const mineTest = my.filter((l) => l.status === 'active' && String(l.note || '').startsWith('TEST'))
+      for (const l of mineTest) await call(`/listings?id=${encodeURIComponent(l.id)}`, { method: 'DELETE', auth: true })
+      return `${mineTest.length} removed`
+    })
+    return
+  }
+
   let me
   await step('profile (GET /me)', async () => {
     me = await call('/me', { auth: true })
@@ -174,6 +185,8 @@ async function main() {
     return `${wallet.usdc} test USDC · ${wallet.sol} SOL`
   })
   await step('faucet (+100 test USDC)', async () => {
+    // 3 a day per wallet, shared with the in-app E2E: only when the balance runs low.
+    if (wallet && wallet.usdc >= 40) return `skipped: balance ${wallet.usdc} is enough`
     try {
       const f = await call('/wallet', { method: 'POST', auth: true, body: { action: 'faucet' } })
       for (let i = 0; i < 10 && f.confirming; i++) {
