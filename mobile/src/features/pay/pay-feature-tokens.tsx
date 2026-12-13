@@ -179,6 +179,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
   const rates = useRates()
   const [other, setOther] = useState<string | null>(example ? EXAMPLE_ADDRESS : null)
   const [typed, setTyped] = useState('')
+  const [showBlocked, setShowBlocked] = useState(false)
   const address = other ?? connected
   const q = useQuery({
     enabled: !!address,
@@ -188,7 +189,8 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
   })
   const list = (q.data?.tokens ?? []).filter((x) => x.amount > 0)
   const payable = list.filter((x) => CAN_PAY.has(x.status))
-  const blocked = list.length - payable.length
+  const blockedList = list.filter((x) => !CAN_PAY.has(x.status))
+  const blocked = blockedList.length
   const total = list.reduce((a, x) => a + (x.value_usd ?? 0), 0)
   const validTyped = BASE58.test(typed.trim())
 
@@ -326,9 +328,18 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
             </Card.Body>
           </Card>
           {q.data?.rules ? <Rules rules={q.data.rules} /> : null}
-          {list.map((x) => (
+          {payable.map((x) => (
             <TokenCard key={x.mint} cur={cur} rates={rates.data} tok={x} />
           ))}
+          {/* Blocked tokens (mostly unpriced or $0-liquidity spam) stay folded so the ones that can pay come first. */}
+          {blocked ? (
+            <Button size="sm" variant="outline" onPress={() => setShowBlocked((v) => !v)}>
+              {showBlocked
+                ? t('Hide the {n} blocked tokens', { n: blocked })
+                : t('Show the {n} blocked tokens', { n: blocked })}
+            </Button>
+          ) : null}
+          {showBlocked ? blockedList.map((x) => <TokenCard key={x.mint} cur={cur} rates={rates.data} tok={x} />) : null}
           {q.data?.hidden ? (
             <Text className="font-sans text-xs text-neutral-500">
               {t('+ {n} more tokens not shown', { n: q.data.hidden })}
