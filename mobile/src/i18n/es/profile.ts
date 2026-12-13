@@ -47,4 +47,23 @@ export const profile: Record<string, string> = {
   'Buyers and sellers see this name next to your listings and orders.':
     'Compradores y vendedores ven este nombre junto a tus anuncios y pedidos.',
   'Use 2 to 32 characters, without < > " \' ` &': 'Usa de 2 a 32 caracteres, sin < > " \' ` &',
+  // points (#32)
+  Points: 'Puntos',
+  '{n} points': '{n} puntos',
+  'Claimed today': 'Reclamado hoy',
+  'Come back after {time} for {n} more.': 'Vuelve después de las {time} para {n} más.',
+  'Claiming…': 'Reclamando…',
+  'Claim {n} daily points': 'Reclamar {n} puntos del día',
+  "Couldn't claim": 'No se pudo reclamar',
+  'Earn points when an order you bought or sold is released (1 per USDC), plus a daily claim.':
+    'Ganas puntos cuando se libera un pedido que compraste o vendiste (1 por USDC), más el reclamo diario.',
+  History: 'Historial',
+  Purchase: 'Compra',
+  Sale: 'Venta',
+  'Daily claim': 'Reclamo diario',
+  Other: 'Otro',
+  'Show less': 'Ver menos',
+  'Show all': 'Ver todo',
+  'No points yet.': 'Aún no tienes puntos.',
+  'Points have no cash value.': 'Los puntos no tienen valor en dinero.',
 }

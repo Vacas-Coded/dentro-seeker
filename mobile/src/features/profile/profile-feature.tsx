@@ -8,6 +8,7 @@ import { Pressable, Text, View } from 'react-native'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAvatar, DentroUiCard, DentroUiChip } from '@/features/dentro/dentro-ui-kit'
 import { EMAIL_RE, type Linked, useProfile } from '@/features/profile/profile-data-access'
+import { ProfilePoints } from '@/features/profile/profile-points'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { useSession } from '@/features/session/use-session'
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -19,7 +20,7 @@ import { useT } from '@/i18n/i18n'
 type IconName = ComponentProps<typeof Ionicons>['name']
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`
 
-/** Profile tab (issue #15): who you are, your wallet, linked email + Luma account, and Settings inside. */
+/** Profile tab (issue #15): who you are, your points (#32), your wallet, linked email + Luma account, and Settings inside. */
 export function ProfileFeature() {
   const t = useT()
   const { address, session } = useSession()
@@ -56,6 +57,7 @@ export function ProfileFeature() {
       </DentroUiCard>
 
       <SessionUiGate why={t('Your wallet is your Dentro account. Sign in to link your email and Luma account.')}>
+        <ProfilePoints />
         <ProfileName />
         <ProfileLinkedAccounts />
       </SessionUiGate>

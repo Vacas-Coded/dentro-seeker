@@ -134,6 +134,28 @@ export type MarketStats = {
   events: Record<string, MarketStatsBlock>
 }
 
+// Dentro points (sides-app api/_points.js, dentro-seeker#32). Off-chain, no cash value. Daily claim once per UTC day.
+export type PointsReason = 'purchase' | 'sale' | 'daily' | string
+export type PointsSummary = {
+  ok: boolean
+  points: number
+  cash_value: false
+  note: string
+  daily_points: number
+  claimed_today: boolean
+  today: string
+  history: { points: number; reason: PointsReason; order_id: string | null; day: string | null; created_at: string }[]
+}
+export type PointsClaim = {
+  ok: boolean
+  claimed: boolean
+  already: boolean
+  day: string
+  points: number
+  balance: number
+  note: string
+}
+
 export const api = {
   health: () => apiFetch<Health>('/health'),
 
@@ -232,6 +254,10 @@ export const api = {
       auth: true,
       body: { action: 'vote', event_id, vote },
     }),
+
+  // Points balance, today's claim and the last 20 entries (#32). Older servers answer a plain /me (no `points`).
+  points: () => apiFetch<PointsSummary>('/me?points=1', { auth: true }),
+  claimPoints: () => apiFetch<PointsClaim>('/me', { method: 'POST', auth: true, body: { action: 'claim_points' } }),
 
   // Volume, sales, floor and trend per event and overall (#34). Public, no sign-in.
   stats: () => apiFetch<MarketStats>('/stats'),
