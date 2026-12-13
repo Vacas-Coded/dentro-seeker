@@ -13,6 +13,7 @@
 // Refuses anything that is not devnet. Output: one line per step + a JSON summary (E2E_REPORT=path to save it).
 //
 //   E2E_WALLET_FILE=~/.config/…/e2e-test-wallet.json node scripts/e2e-api-devnet.mjs
+import { Buffer } from 'node:buffer'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 import {
