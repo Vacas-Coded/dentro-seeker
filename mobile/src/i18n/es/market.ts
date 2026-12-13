@@ -9,7 +9,7 @@ export const market: Record<string, string> = {
   "Tickets and side-event QRs from people who can't go. You pay into an escrow and the seller is paid after the event.":
     'Entradas y QR de side events de gente que no puede ir. Pagas a un escrow y el vendedor cobra después del evento.',
   'Sell a side-event ticket': 'Vender una entrada de side event',
-  'Check a ticket QR with the camera': 'Comprobar el QR de una entrada con la cámara',
+  'Check a ticket QR': 'Comprobar el QR de una entrada',
   "Couldn't load the market": 'No se pudo cargar el mercado',
   Events: 'Eventos',
   'Side events': 'Side events',
@@ -93,4 +93,37 @@ export const market: Record<string, string> = {
   'Put it on sale': 'Ponerlo a la venta',
   'Sign in with your wallet to sell: it is your Dentro account and where you get paid.':
     'Inicia sesión con tu wallet para vender: es tu cuenta de Dentro y donde cobras.',
+  'Your currency is {cur}.': 'Tu moneda es {cur}.',
+  'Change it in Settings': 'Cámbiala en Ajustes',
+  'Message the seller on the Dentro web app': 'Escribe al vendedor en la web de Dentro',
+  'This is your listing': 'Este anuncio es tuyo',
+  "You can't buy or make an offer on your own ticket. Buyers see it in the market.":
+    'No puedes comprar ni hacer una oferta en tu propia entrada. Los compradores la ven en el mercado.',
+  'Preparing your offer...': 'Preparando tu oferta...',
+  'Approve locking the offer in your wallet...': 'Aprueba en tu wallet bloquear la oferta...',
+  'Offer sent · confirming on devnet': 'Oferta enviada · confirmando en devnet',
+  'Offer sent': 'Oferta enviada',
+  "{total} locked. The seller has 24 h; if they don't accept, it all comes back.":
+    '{total} bloqueados. El vendedor tiene 24 h; si no la acepta, te vuelve todo.',
+  'Offer not sent': 'Oferta no enviada',
+  'You closed the wallet without approving. Nothing was locked.':
+    'Cerraste la wallet sin aprobar. No se ha bloqueado nada.',
+  'Withdrawing · your money comes back...': 'Retirando · te vuelve el dinero...',
+  'Offer withdrawn': 'Oferta retirada',
+  'Everything is back in your wallet.': 'Todo ha vuelto a tu wallet.',
+  'Could not withdraw': 'No se pudo retirar',
+  'Make an offer': 'Hacer una oferta',
+  'Your offer: {amount} · {locked} locked in the escrow.': 'Tu oferta: {amount} · {locked} bloqueados en el escrow.',
+  'Your offer: {amount}.': 'Tu oferta: {amount}.',
+  'Withdraw offer': 'Retirar oferta',
+  'Your offer in USDC': 'Tu oferta en USDC',
+  'From {min} to under {price}': 'Desde {min} hasta menos de {price}',
+  '{total} is locked in the escrow now (offer + 2.5% fee + network).':
+    'Ahora se bloquean {total} en el escrow (oferta + comisión del 2,5% + red).',
+  'Your offer + 2.5% fee + network are locked in the escrow.':
+    'Tu oferta + la comisión del 2,5% + la red se bloquean en el escrow.',
+  "If the seller accepts, it's a sale; if not, or after 24 h, everything comes back.":
+    'Si el vendedor acepta, es una venta; si no, o pasadas 24 h, te vuelve todo.',
+  'Make offer · {amount}': 'Hacer oferta · {amount}',
+  'Make offer': 'Hacer oferta',
 }

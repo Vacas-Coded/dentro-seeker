@@ -200,7 +200,13 @@ function LinkedField({
             autoFocus
             keyboardType="email-address"
             onChangeText={setText}
+            // feedback 90082bc5: the keyboard's Send key saves too (it did nothing before)
+            onSubmitEditing={() => {
+              if (valid && !busy) void save(text.trim().toLowerCase())
+            }}
             placeholder="you@example.com"
+            returnKeyType="send"
+            submitBehavior="blurAndSubmit"
             value={text}
           />
           {suggestion && !value && suggestion !== text ? (

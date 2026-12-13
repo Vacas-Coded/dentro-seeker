@@ -26,7 +26,7 @@ export const APP_DOMAIN = APP_IDENTITY_URI.replace(/^https?:\/\//, '').replace(/
 // Public pages for the store listing and the Settings screen.
 export const PRIVACY_URL = `${WEB_BASE}/privacy`
 export const TERMS_URL = `${WEB_BASE}/terms`
-export const SUPPORT_EMAIL = 'cybertruki@proton.me'
+export const SUPPORT_EMAIL = 'send.dentro@gmail.com'
 export const SOURCE_URL = 'https://github.com/Vacas-Coded/dentro-seeker'
 
 // Attribution required wherever CoinGecko data is shown.

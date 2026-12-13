@@ -15,8 +15,7 @@ import {
 } from '@/features/dentro/dentro-ui-kit'
 import { useT } from '@/i18n/i18n'
 import { useListings } from '@/features/market/market-data-access'
-import { MarketUiCurrencyPicker } from '@/features/market/market-ui-currency-picker'
-import { colors } from '@/features/shell/theme'
+import { colors, radii } from '@/features/shell/theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 
 export function MarketFeatureEvents() {
@@ -33,17 +32,35 @@ export function MarketFeatureEvents() {
             "Tickets and side-event QRs from people who can't go. You pay into an escrow and the seller is paid after the event.",
           )}
         </Text>
-        <MarketUiCurrencyPicker />
+        {/* Currency: chosen in the onboarding, changed in Profile › Settings (feedback 7df3d396). */}
         <Link asChild href="/market/sell">
           <Button>{t('Sell a side-event ticket')}</Button>
         </Link>
+        {/* One line, icon + text, same height as the button above (feedback 20bd5fff: the label wrapped in the pill). */}
         <Link asChild href="/market/scan">
-          <Button variant="outline">
-            <View className="flex-row items-center justify-center gap-2">
-              <Ionicons color={colors.accSoft} name="scan-outline" size={18} />
-              <Button.Label>{t('Check a ticket QR with the camera')}</Button.Label>
-            </View>
-          </Button>
+          <Pressable
+            accessibilityRole="button"
+            className="border-neutral-300 dark:border-neutral-700"
+            style={{
+              alignItems: 'center',
+              borderRadius: radii.pill,
+              borderWidth: 1,
+              flexDirection: 'row',
+              gap: 8,
+              justifyContent: 'center',
+              minHeight: 48,
+              paddingHorizontal: 16,
+            }}
+          >
+            <Ionicons color={colors.accSoft} name="scan-outline" size={18} />
+            <Text
+              className="font-sans text-base font-semibold text-neutral-900 dark:text-white"
+              numberOfLines={1}
+              style={{ flexShrink: 1 }}
+            >
+              {t('Check a ticket QR')}
+            </Text>
+          </Pressable>
         </Link>
       </View>
       {listings.isError ? (

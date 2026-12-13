@@ -17,8 +17,8 @@
 publisher:
   name: "Dentro" # or the legal name used for KYC/KYB (humans decide: individual vs company)
   website: "https://sides-preview.vercel.app" # public page about the app (Dentro web app, same backend)
-  email: "cybertruki@proton.me" # contact email (same as the Privacy Policy); humans may change it
-  support_email: "cybertruki@proton.me"
+  email: "send.dentro@gmail.com" # contact email (Redox 13-Dec); the Privacy Policy changes with sides-app PR
+  support_email: "send.dentro@gmail.com"
   wallet: "<PUBLISHER_WALLET_ADDRESS>" # new Solana wallet used ONLY for publishing; must sign every future release
 
 app:
