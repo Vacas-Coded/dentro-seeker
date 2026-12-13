@@ -19,6 +19,15 @@ export const market: Record<string, string> = {
   '1 on sale': '1 a la venta',
   '{n} on sale': '{n} a la venta',
   'Nothing on sale yet': 'Aún no hay nada a la venta',
+  // event likes / dislikes (#35)
+  'By date': 'Por fecha',
+  'Most wanted': 'Más deseados',
+  "Couldn't save your vote": 'No se pudo guardar tu voto',
+  'I want to go to {name} · {n} likes': 'Quiero ir a {name} · {n} me gusta',
+  'Not for me · {n} dislikes': 'No es para mí · {n} no me gusta',
+  'You want to go': 'Quieres ir',
+  'Not for you': 'No es para ti',
+  'Want to go?': '¿Quieres ir?',
   'local-currency prices converted with live rates': 'precios en moneda local convertidos con tipos en directo',
   // event
   'This event is not on Dentro.': 'Este evento no está en Dentro.',

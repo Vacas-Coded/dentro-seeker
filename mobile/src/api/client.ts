@@ -107,6 +107,13 @@ const qs = (params: Record<string, string | number | undefined>) =>
     .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
     .join('&')
 
+export type EventVote = 'up' | 'down'
+export type EventVotes = {
+  available?: boolean
+  counts: Record<string, { up: number; down: number }>
+  mine: Record<string, EventVote>
+}
+
 export const api = {
   health: () => apiFetch<Health>('/health'),
 
@@ -196,6 +203,15 @@ export const api = {
     }),
   // The bell: notifications + my pending offers (test app).
   inbox: () => apiFetch<Inbox>('/me?inbox=1', { auth: true }),
+
+  // Likes / dislikes on events (sides-app#596, dentro-seeker#35). `available:false` until the server table exists.
+  eventVotes: () => apiFetch<EventVotes>('/social?votes=1', { auth: 'optional' }),
+  voteEvent: (event_id: string, vote: EventVote | null) =>
+    apiFetch<{ vote: EventVote | null }>('/social', {
+      method: 'POST',
+      auth: true,
+      body: { action: 'vote', event_id, vote },
+    }),
 
   wallet: () => apiFetch<DeploymentWallet>('/wallet', { auth: true }),
   faucet: () => apiFetch<FaucetResult>('/wallet', { method: 'POST', auth: true, body: { action: 'faucet' } }),

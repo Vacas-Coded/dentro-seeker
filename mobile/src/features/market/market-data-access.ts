@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { api } from '@/api/client'
+import { api, type EventVote, type EventVotes } from '@/api/client'
 
 /** All live listings (≤300, newest first). Filtering per event happens on the device to save calls. */
 export function useListings() {
@@ -10,4 +10,45 @@ export function useListings() {
 export function useListing(id: string | undefined) {
   const q = useListings()
   return { ...q, listing: q.data?.listings.find((l) => l.id === id) ?? null }
+}
+
+const VOTES_KEY = ['dentro', 'event-votes']
+
+/** Likes / dislikes per event (+ mine when signed in). Older servers without votes: the query fails and the UI hides. */
+export function useEventVotes(signedIn: boolean) {
+  return useQuery({ queryKey: [...VOTES_KEY, signedIn], queryFn: api.eventVotes, staleTime: 15_000, retry: 1 })
+}
+
+/** Score for «Most wanted»: likes minus dislikes, then likes. */
+export function voteScore(v: EventVotes | undefined, id: string) {
+  const c = v?.counts[id]
+  return c ? (c.up - c.down) * 10_000 + c.up : 0
+}
+
+/** One vote per event: tapping your current vote again clears it. Optimistic, rolled back on error. */
+export function useVoteEvent(signedIn: boolean) {
+  const qc = useQueryClient()
+  const key = [...VOTES_KEY, signedIn]
+  return useMutation({
+    mutationFn: ({ id, vote }: { id: string; vote: EventVote | null }) => api.voteEvent(id, vote),
+    onMutate: async ({ id, vote }) => {
+      await qc.cancelQueries({ queryKey: key })
+      const prev = qc.getQueryData<EventVotes>(key)
+      if (prev) {
+        const was = prev.mine[id]
+        const c = { ...(prev.counts[id] ?? { up: 0, down: 0 }) }
+        if (was) c[was] = Math.max(0, c[was] - 1)
+        if (vote) c[vote] += 1
+        const mine = { ...prev.mine }
+        if (vote) mine[id] = vote
+        else delete mine[id]
+        qc.setQueryData<EventVotes>(key, { ...prev, counts: { ...prev.counts, [id]: c }, mine })
+      }
+      return { prev }
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.prev) qc.setQueryData(key, ctx.prev)
+    },
+    onSettled: () => void qc.invalidateQueries({ queryKey: VOTES_KEY }),
+  })
 }
