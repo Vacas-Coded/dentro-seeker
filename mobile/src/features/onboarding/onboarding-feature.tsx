@@ -5,7 +5,6 @@ import { type ComponentProps, type ReactNode, useState } from 'react'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { NETWORK_LABEL } from '@/api/config'
 import type { Currency } from '@/api/types'
 import { CURRENCIES, CURRENCY_NAME, setCurrency, useCurrency } from '@/features/catalog/money'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
@@ -19,48 +18,32 @@ type Slide = {
   key: string
   art: ReactNode
   title: string
-  body: string
-  points: string[]
+  /** At most two short lines (Redox feedback 28ea8e7f: say only the essentials). */
+  points: [string, string]
   coingecko?: boolean
 }
 
-// Copy: Redox feedback on v0.4.0-rc.1 (issue #20). Escrow lines match programa/ + docs/escrow-minimo.md: funds locked in
-// the order vault, auto release 24 h after the event, dispute freezes, full refund if a dispute isn't decided in 30 days.
+// Copy: Redox feedback 28ea8e7f (13-Dec) — one headline and two short lines per card. Escrow lines match programa/ +
+// docs/escrow-minimo.md (funds locked in the order vault until after the event; a report freezes them).
 const SLIDES: Slide[] = [
   {
     key: 'dentro',
     art: <DentroUiIconTile icon="ticket-outline" size={112} solid />,
     title: tk('Tickets from people who can’t go'),
-    body: tk(
-      'Dentro is a marketplace for crypto events: buy a side-event QR or ticket from someone who can’t make it, or sell yours.',
-    ),
-    points: [
-      tk('Luma side events at Breakpoint, Token2049, ETHDenver…'),
-      tk('Your QR is saved on the phone and opens offline'),
-    ],
+    points: [tk('Buy or sell side-event QRs and tickets.'), tk('Your QR opens offline at the door.')],
   },
   {
     key: 'coingecko',
     art: <OnboardingUiGecko size={112} />,
-    title: tk('Pay with any token — powered by CoinGecko'),
-    body: tk('CoinGecko values the Solana tokens in your wallet live, and every price shows in your currency.'),
-    points: [
-      tk('What can pay: see which of your tokens could cover a ticket'),
-      tk('Internal metrics may not allow some tokens for payment'),
-    ],
+    title: tk('Pay with any token'),
+    points: [tk('Live prices by CoinGecko, in your currency.'), tk('See which of your tokens can pay.')],
     coingecko: true,
   },
   {
     key: 'escrow',
     art: <DentroUiIconTile icon="shield-checkmark-outline" size={112} solid />,
-    title: tk('Protected funds along the process'),
-    body: tk('This test app runs on Solana {network} with free test USDC: no real money.'),
-    points: [
-      tk('You pay and the funds are locked in a Solana escrow, not sent to the seller'),
-      tk('The seller is paid automatically 24 h after the event'),
-      tk('A problem with the ticket? Report it and the funds freeze until Dentro decides'),
-      tk('No decision within 30 days: you get a full refund'),
-    ],
+    title: tk('Your money is protected'),
+    points: [tk('Your payment waits in an escrow until after the event.'), tk('A problem? Report it and it freezes.')],
   },
 ]
 
@@ -147,15 +130,14 @@ function OnboardingFlow({ intro, needPrefs }: { intro: boolean; needPrefs: boole
         <View className="flex-1 justify-center gap-4 px-7">
           <View className="mb-1">{s.art}</View>
           <Title>{t(s.title)}</Title>
-          <Text className="font-sans text-center text-base leading-6 text-neutral-600 dark:text-neutral-300">
-            {t(s.body, { network: NETWORK_LABEL })}
-          </Text>
-          <View className="gap-2">
+          <View className="items-center gap-1">
             {s.points.map((p) => (
-              <View key={p} className="flex-row items-start gap-2">
-                <Ionicons color={colors.ok} name="checkmark-circle" size={18} style={{ marginTop: 1 }} />
-                <Text className="font-sans flex-1 text-sm text-neutral-700 dark:text-neutral-300">{t(p)}</Text>
-              </View>
+              <Text
+                key={p}
+                className="font-sans text-center text-base leading-6 text-neutral-600 dark:text-neutral-300"
+              >
+                {t(p)}
+              </Text>
             ))}
           </View>
           {s.coingecko ? (

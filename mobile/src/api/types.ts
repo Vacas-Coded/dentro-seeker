@@ -144,3 +144,23 @@ export type FeedbackBody = {
   meta: { version: string; account: string; errors: string[] }
   client_at: string
 }
+
+// Per-listing offers (sides-app api/_offers.js): the money is locked in the escrow when offering. Same shapes as PR #21.
+export type MadeOffer = {
+  offer: { amount: number; fee_buyer: number; fee_network: number; total: number; expires_at: string }
+  order: { id: string; total: number; escrow_order: string }
+  tx: string
+  sign_with: string
+}
+export type MyOffer = { id: string; listing: string; amount: number; locked: number | null; expires_at: string | null }
+export type InboxItem = {
+  id: number
+  kind: string
+  title: string
+  body: string | null
+  link: string | null
+  at: string
+  read: boolean
+  offer?: { id: string; status: string; amount: number; listing: string; expires_at: string | null; locked: boolean }
+}
+export type Inbox = { items: InboxItem[]; unread: number; my_offers: MyOffer[] }

@@ -17,7 +17,6 @@ import {
 } from '@/features/dentro/dentro-ui-kit'
 import { useT } from '@/i18n/i18n'
 import { useListings } from '@/features/market/market-data-access'
-import { MarketUiCurrencyPicker } from '@/features/market/market-ui-currency-picker'
 import { MarketUiListingRow } from '@/features/market/market-ui-listing-row'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 
@@ -65,7 +64,6 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
           </View>
         </DentroUiEventBanner>
       </View>
-      <MarketUiCurrencyPicker />
       {list.length ? (
         <DentroUiSectionTitle right={<DentroUiChip label={String(list.length)} tone="brand" />}>
           {t('Listings')}

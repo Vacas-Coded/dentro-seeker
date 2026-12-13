@@ -25,6 +25,7 @@ import {
 } from '@/features/dentro/dentro-ui-kit'
 import { DentroUiOpenOnWeb } from '@/features/dentro/dentro-ui-open-on-web'
 import { useListing } from '@/features/market/market-data-access'
+import { MarketFeatureOffer } from '@/features/market/market-feature-offer'
 import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
 import { listingDay } from '@/features/market/market-ui-listing-row'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
@@ -149,12 +150,9 @@ export function MarketFeatureListing({ id }: { id: string }) {
         </View>
       </DentroUiCard>
       <SessionUiGate why={t('Buying needs your wallet: you approve the payment in it, in one step.')}>
-        <MarketFeatureBuy listing={listing} total={cost.tot} />
+        <MarketFeatureBuyOrOwn listing={listing} total={cost.tot} />
       </SessionUiGate>
-      <DentroUiOpenOnWeb
-        label={t('Make a lower offer or message the seller on the Dentro web app')}
-        path={`/?l=${listing.id}`}
-      />
+      <DentroUiOpenOnWeb label={t('Message the seller on the Dentro web app')} path={`/?l=${listing.id}`} />
     </ShellUiPage>
   )
 }
@@ -186,6 +184,40 @@ function CostRow({ label, value, strong }: { label: string; value: string; stron
 }
 
 type Status = { status: 'success' | 'danger'; title: string; description: string } | null
+
+/**
+ * Your own listing (feedback b6677425): no Pay and no offer, just say so. The API refuses it too (orders and offers
+ * answer own_listing), this only stops the wallet round trip. Otherwise: Pay, then Make an offer.
+ */
+function MarketFeatureBuyOrOwn({ listing, total }: { listing: Listing; total: number }) {
+  const t = useT()
+  const { profile, isLoading } = useProfile()
+  // Profile still loading: don't show Pay yet for a listing that may be yours (on error, Pay shows; the API still refuses).
+  if (isLoading) return <Text className="font-sans text-sm text-neutral-500">{t('Loading...')}</Text>
+  if (profile && listing.seller?.id === profile.id) {
+    return (
+      <Card className="gap-2 p-4">
+        <Card.Body className="gap-2">
+          <View className="flex-row items-center gap-2">
+            <Ionicons color={colors.accSoft} name="pricetag-outline" size={18} />
+            <Text className="font-sans text-base font-bold text-neutral-900 dark:text-white">
+              {t('This is your listing')}
+            </Text>
+          </View>
+          <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
+            {t("You can't buy or make an offer on your own ticket. Buyers see it in the market.")}
+          </Text>
+        </Card.Body>
+      </Card>
+    )
+  }
+  return (
+    <>
+      <MarketFeatureBuy listing={listing} total={total} />
+      <MarketFeatureOffer listing={listing} />
+    </>
+  )
+}
 
 function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number }) {
   const t = useT()

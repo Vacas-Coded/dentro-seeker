@@ -136,4 +136,13 @@ export const dentro: Record<string, string> = {
   NOV: 'NOV',
   DEC: 'DIC',
   TBA: 'PEND.',
+  'Check the amount': 'Revisa el importe',
+  'That is the price already · just buy it': 'Ese ya es el precio · cómpralo directamente',
+  'Offers start at half the price': 'Las ofertas empiezan en la mitad del precio',
+  "The offer can't be below the seller's collateral": 'La oferta no puede ser menor que la garantía del vendedor',
+  'You already have an offer on this ticket · withdraw it to change it':
+    'Ya tienes una oferta en esta entrada · retírala para cambiarla',
+  'This offer is no longer open': 'Esta oferta ya no está abierta',
+  'This offer expired · your money came back': 'Esta oferta caducó · te ha vuelto el dinero',
+  'Offers are not available on this app': 'Las ofertas no están disponibles en esta app',
 }

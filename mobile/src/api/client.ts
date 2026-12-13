@@ -7,7 +7,9 @@ import type {
   FaucetResult,
   FeedbackBody,
   Health,
+  Inbox,
   Listing,
+  MadeOffer,
   MeResponse,
   Order,
   SubmittedOrder,
@@ -178,6 +180,19 @@ export const api = {
 
   // In-app feedback, same endpoint and storage as the web's Feedback button (api/_feedback.js). Works signed out too.
   feedback: (body: FeedbackBody) => apiFetch<{ id: string }>('/feedback', { method: 'POST', auth: 'optional', body }),
+
+  // Offer on one listing (sides-app api/_offers.js): money locked in the escrow. Sign the tx and send it with
+  // submitOrder(order.id, tx). The API refuses offers on your own listing (own_listing).
+  makeOffer: (id: string, amount: number, ticket_email?: string) =>
+    apiFetch<MadeOffer>('/listings?offer=1', { method: 'POST', auth: true, body: { id, amount, ticket_email } }),
+  withdrawOffer: (offer_id: string) =>
+    apiFetch<{ offer: { id: string; status: string } }>('/listings?offer=withdraw', {
+      method: 'POST',
+      auth: true,
+      body: { offer_id },
+    }),
+  // The bell: notifications + my pending offers (test app).
+  inbox: () => apiFetch<Inbox>('/me?inbox=1', { auth: true }),
 
   wallet: () => apiFetch<DeploymentWallet>('/wallet', { auth: true }),
   faucet: () => apiFetch<FaucetResult>('/wallet', { method: 'POST', auth: true, body: { action: 'faucet' } }),

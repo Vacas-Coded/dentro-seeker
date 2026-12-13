@@ -1,4 +1,6 @@
+import { useStore } from '@nanostores/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { atom } from 'nanostores'
 import { createMMKV } from 'react-native-mmkv'
 import { useCallback } from 'react'
 
@@ -25,14 +27,20 @@ function readLocal(address: string): Linked {
   }
 }
 
+// Values written on this phone in this run, by wallet. The screens subscribe to it so they redraw after a link (feedback
+// d85c70da: the Profile kept showing "Not linked" because the React Compiler memoized merge() on (address, query data),
+// which don't change when only the phone copy does).
+const $written = atom<Record<string, Linked>>({})
+
 function writeLocal(address: string, v: Linked) {
   store.set(keyOf(address), JSON.stringify(v))
+  $written.set({ ...$written.get(), [address]: v })
 }
 
 export const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/
 
-function merge(address: string, me: MeResponse | undefined): LinkedState {
-  const local = readLocal(address)
+function merge(address: string, me: MeResponse | undefined, written: Record<string, Linked>): LinkedState {
+  const local = written[address] ?? readLocal(address)
   const server = me?.linked
   if (!server) return { ...local, email: me?.profile?.email ?? local.email, synced: false }
   return {
@@ -53,7 +61,8 @@ export function useProfile() {
     queryFn: api.me,
     staleTime: 60_000,
   })
-  const linked = signedIn && address ? merge(address, query.data) : null
+  const written = useStore($written)
+  const linked = signedIn && address ? merge(address, query.data, written) : null
 
   /** Link or unlink (null) the email and/or the Luma account. Returns whether the Dentro account has it too. */
   const link = useCallback(

@@ -32,8 +32,8 @@ Fuente: documentación oficial, revisada el 12-dic-2026 (https://docs.solanamobi
    "NFT" que son el registro de la app y de la versión en la blockchain. La documentación no da una cifra exacta; lo
    normal es gastar bastante menos. Es dinero real: que lo apruebe quien pone el dinero.
 4. **Documento de identidad** para la verificación (KYC si publicáis como persona; KYB si es como empresa).
-5. Un **email de contacto y de soporte**. En `config.yaml` está puesto `cybertruki@proton.me` (el de la política de
-   privacidad); cambiadlo si preferís otro, y entonces avisad para cambiarlo también en la política.
+5. Un **email de contacto y de soporte**. En `config.yaml` está puesto `send.dentro@gmail.com` (Redox, 13-dic). La
+   política de privacidad y los términos aún dicen el antiguo hasta que se apruebe la PR de sides-app que los cambia.
 
 ## Paso a paso
 
@@ -67,7 +67,7 @@ Copiad de `dapp-store/config.yaml`:
 | Website | `https://sides-preview.vercel.app` |
 | Privacy policy | `https://sides-preview.vercel.app/privacy` |
 | Terms of service | `https://sides-preview.vercel.app/terms` |
-| Contact / support email | `cybertruki@proton.me` (o el que elijáis) |
+| Contact / support email | `send.dentro@gmail.com` |
 | Icon | `icon-512.png` |
 | Banner | `banner-1200x600.png` |
 | Feature graphic (si aparece) | `feature-graphic-1200x1200.png` |

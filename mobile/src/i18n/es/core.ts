@@ -27,8 +27,6 @@ export const core: Record<string, string> = {
     'Tu pago espera en un escrow on-chain hasta que acaba el evento. App de prueba: Solana devnet con USDC de prueba, no se mueve dinero real.',
   'Buying needs your wallet: you approve the payment in it, in one step.':
     'Para comprar necesitas tu wallet: apruebas el pago en ella, en un solo paso.',
-  'Make a lower offer or message the seller on the Dentro web app':
-    'Haz una oferta más baja o escribe al vendedor en la web de Dentro',
   'Minting 100 test USDC to your wallet...': 'Enviando 100 USDC de prueba a tu wallet...',
   '+100 test USDC': '+100 USDC de prueba',
   'Free test money, nothing real.': 'Dinero de prueba gratis, nada real.',

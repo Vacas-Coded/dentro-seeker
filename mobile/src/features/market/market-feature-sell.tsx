@@ -15,7 +15,6 @@ import { EVENT_IDS, EVENTS } from '@/features/catalog/catalog'
 import { fiat, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
-import { MarketUiCurrencyPicker } from '@/features/market/market-ui-currency-picker'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { useT } from '@/i18n/i18n'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -283,7 +282,13 @@ function SellForm() {
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
           <Card.Title className="font-sans text-base font-bold">{t('3 · Your price')}</Card.Title>
-          <MarketUiCurrencyPicker />
+          {/* Currency: the one chosen in the onboarding (feedback 7df3d396), changed in Settings. */}
+          <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+            {t('Your currency is {cur}.', { cur })}{' '}
+            <Text className="text-brand underline" onPress={() => router.push('/profile/settings')}>
+              {t('Change it in Settings')}
+            </Text>
+          </Text>
           <Input
             accessibilityLabel={t('Price in {cur}', { cur })}
             keyboardType="decimal-pad"

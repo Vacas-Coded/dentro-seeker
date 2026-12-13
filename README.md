@@ -101,8 +101,9 @@ cd mobile && npm ci && npx expo run:android     # needs Android SDK + a device/e
 ## Limitations (honest)
 
 - **Devnet only.** The main app on mainnet shows payments as "Coming soon" until the escrow is audited; this APK points at the test API.
-- **Offers and chat are not in the app yet:** a link opens the Dentro web app, which has its own sign-in (email or wallet via Privy),
-  so the web account is not the same as the wallet-signed-in app account for now.
+- **Offers** are in the app (make / withdraw an offer on a listing, money locked in the escrow, v0.5.2). **Chat is not in the app
+  yet:** a link opens the Dentro web app, which has its own sign-in (email or wallet via Privy), so the web account is not the same as
+  the wallet-signed-in app account for now.
 - **Selling** is for side-event Luma QRs only (main-event ticket transfers stay on the web). Real Luma QRs are checked by the server's
   QR reviewer; a manual-review verdict means Dentro checks it by hand before it goes live.
 - **Price alerts** are checked every minute while the app is running (local notification); no server push yet.

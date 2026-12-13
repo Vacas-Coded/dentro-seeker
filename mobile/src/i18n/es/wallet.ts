@@ -41,18 +41,17 @@ export const wallet: Record<string, string> = {
   'Balance error': 'Error de saldo',
   'What can pay · your tokens valued by CoinGecko': 'Con qué puedes pagar · tus tokens valorados por CoinGecko',
   'Did your wallet block this payment?': '¿Tu wallet ha bloqueado este pago?',
-  'If it said "Scam site detected" ("Sitio web fraudulento detectado"), that is a false alarm about the address of the Dentro test web app ({domain}), not about the payment: wallets distrust shared *.vercel.app addresses. Nothing was paid.':
-    'Si decía «Sitio web fraudulento detectado» («Scam site detected»), es una falsa alarma por la dirección de la web de pruebas de Dentro ({domain}), no por el pago: las wallets desconfían de las direcciones compartidas *.vercel.app. No se ha pagado nada.',
-  'Compatibility mode is on: your wallet sees Dentro without the web address. Try again and approve the connection in the wallet.':
-    'El modo compatibilidad está activado: tu wallet ve Dentro sin la dirección web. Vuelve a intentarlo y aprueba la conexión en la wallet.',
-  'Use wallet compatibility mode': 'Usar el modo compatibilidad de la wallet',
-  'Still blocked? Use Phantom: in Phantom, Settings › Developer settings › Testnet mode › Solana Devnet. Then, in the Wallet tab, sign out of Dentro and sign in again choosing Phantom.':
-    '¿Sigue bloqueado? Usa Phantom: en Phantom, Ajustes › Ajustes de desarrollador › Modo testnet › Solana Devnet. Después, en la pestaña Wallet, cierra la sesión de Dentro y vuelve a entrar eligiendo Phantom.',
   'Wallet compatibility mode': 'Modo compatibilidad de la wallet',
-  'On: your wallet sees Dentro without the web address, so wallets that block the test address (*.vercel.app) let you approve. Some wallets may warn that the app is not verified.':
-    'Activado: tu wallet ve Dentro sin la dirección web, así que las wallets que bloquean la dirección de pruebas (*.vercel.app) te dejan aprobar. Algunas wallets pueden avisar de que la app no está verificada.',
-  'Off. Turn it on if your wallet blocks payments with "Scam site detected" ("Sitio web fraudulento detectado").':
-    'Desactivado. Actívalo si tu wallet bloquea los pagos con «Sitio web fraudulento detectado» («Scam site detected»).',
+  'If it said "Scam site detected", it is a false alarm about the test web address ({domain}), not about the payment. Nothing was paid.':
+    'Si decía «Sitio web fraudulento detectado», es una falsa alarma por la dirección de la web de pruebas ({domain}), no por el pago. No se ha pagado nada.',
+  'Seed Vault Wallet keeps blocking it, even in compatibility mode. Dentro is moving to its own web address to fix this.':
+    'Seed Vault Wallet lo sigue bloqueando, también con el modo compatibilidad. Dentro se pasa a su propia dirección web para arreglarlo.',
+  'To pay now, use Phantom: in Phantom, Settings › Developer settings › Testnet mode › Solana Devnet. Then, in the Wallet tab, sign out of Dentro and sign in again choosing Phantom.':
+    'Para pagar ya, usa Phantom: en Phantom, Ajustes › Ajustes de desarrollador › Modo testnet › Solana Devnet. Después, en la pestaña Wallet, cierra la sesión de Dentro y vuelve a entrar eligiendo Phantom.',
+  'On: your wallet sees Dentro without the web address. It may help with some wallets; Seed Vault Wallet still blocks payments from the test address. Some wallets may warn that the app is not verified.':
+    'Activado: tu wallet ve Dentro sin la dirección web. Puede ayudar con algunas wallets; Seed Vault Wallet sigue bloqueando los pagos desde la dirección de pruebas. Algunas wallets pueden avisar de que la app no está verificada.',
+  'Off. Sends your wallet the app name without the web address. It may help with some wallets; it does not stop Seed Vault Wallet\'s "Scam site detected" block.':
+    'Desactivado. Envía a tu wallet el nombre de la app sin la dirección web. Puede ayudar con algunas wallets; no evita el bloqueo «Sitio web fraudulento detectado» de Seed Vault Wallet.',
   'Turn on': 'Activar',
   'Turn off': 'Desactivar',
 }

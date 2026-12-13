@@ -110,12 +110,13 @@ export function SettingsFeatureEntry() {
       <Card className="gap-2 p-5">
         <Card.Title className="font-sans text-xl font-bold">{t('Wallet compatibility mode')}</Card.Title>
         <Card.Description className="leading-relaxed">
+          {/* Redox feedback ae768e98: Seed Vault still blocks with it on, so no promise that it fixes that. */}
           {compat
             ? t(
-                'On: your wallet sees Dentro without the web address, so wallets that block the test address (*.vercel.app) let you approve. Some wallets may warn that the app is not verified.',
+                'On: your wallet sees Dentro without the web address. It may help with some wallets; Seed Vault Wallet still blocks payments from the test address. Some wallets may warn that the app is not verified.',
               )
             : t(
-                'Off. Turn it on if your wallet blocks payments with "Scam site detected" ("Sitio web fraudulento detectado").',
+                'Off. Sends your wallet the app name without the web address. It may help with some wallets; it does not stop Seed Vault Wallet\'s "Scam site detected" block.',
               )}
         </Card.Description>
         <Button size="sm" variant="outline" onPress={() => setWalletCompat(!compat)}>

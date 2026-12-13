@@ -1,52 +1,43 @@
-import { View } from 'react-native'
-import Svg, { Circle, Path } from 'react-native-svg'
-
-import { colors, gradients } from '@/features/shell/theme'
+import Svg, { Ellipse, Path } from 'react-native-svg'
 
 /**
- * "Powered by CoinGecko" art for the onboarding (issue #20): a gecko head redrawn in Dentro's style (hollow violet shape,
- * dark outline lines, big eye), in the same tilted tile as the other onboarding icons. Our own drawing, not the
- * CoinGecko logo file.
+ * The official CoinGecko symbol (Redox feedback 28ea8e7f: no redrawn gecko). Paths copied unchanged from
+ * `CG/CG-Symbol.svg` in the brand kit (brand.coingecko.com › Resources › Brand kit, "CG-GT Logos.zip"). Brand rules
+ * (brand.coingecko.com/visual-identity/logo/symbol): original colours, not rotated, skewed or outlined, on a calm
+ * background, with clear space around it; the onboarding shows it alone, upright, with the "Data by CoinGecko API"
+ * attribution link under the card.
  */
-export function OnboardingUiGecko({ size = 132 }: { size?: number }) {
-  const ink = colors.accInk
+export function OnboardingUiGecko({ size = 112 }: { size?: number }) {
   return (
-    <View
+    <Svg
       accessibilityLabel="CoinGecko"
-      style={{
-        alignItems: 'center',
-        alignSelf: 'center',
-        backgroundImage: gradients.tile,
-        borderColor: 'rgba(167,139,250,0.3)',
-        borderRadius: size * 0.3,
-        borderWidth: 1,
-        boxShadow: '0 18px 40px -14px rgba(140,120,255,0.75)',
-        height: size,
-        justifyContent: 'center',
-        transform: [{ rotate: '-8deg' }],
-        width: size,
-      }}
+      height={size * 1.0106}
+      style={{ alignSelf: 'center' }}
+      viewBox="0 0 1000 1011"
+      width={size}
     >
-      <Svg height={size * 0.78} style={{ transform: [{ rotate: '8deg' }] }} viewBox="0 0 100 100" width={size * 0.78}>
-        {/* head: violet ring with a dark outline */}
-        <Circle cx={50} cy={50} fill={colors.acc} r={42} stroke={ink} strokeWidth={4} />
-        {/* hollow face */}
-        <Path
-          d="M30 30 C 42 18, 72 18, 80 40 C 86 58, 76 80, 54 82 C 40 83, 30 74, 28 62 C 27 52, 30 44, 36 40 C 33 37, 31 34, 30 30 Z"
-          fill={colors.bg}
-          stroke={ink}
-          strokeLinejoin="round"
-          strokeWidth={3.5}
-        />
-        {/* big eye */}
-        <Circle cx={58} cy={42} fill={colors.accSoft} r={13} stroke={ink} strokeWidth={3.5} />
-        <Circle cx={60} cy={43} fill={ink} r={6} />
-        <Circle cx={57.5} cy={40} fill="#ffffff" r={2} />
-        {/* smile */}
-        <Path d="M40 64 Q 54 74, 70 62" fill="none" stroke={colors.acc} strokeLinecap="round" strokeWidth={4} />
-        {/* tail curl */}
-        <Path d="M22 78 C 14 70, 16 58, 24 56" fill="none" stroke={ink} strokeLinecap="round" strokeWidth={3.5} />
-      </Svg>
-    </View>
+      <Path
+        d="M999.995 501.717C1001.24 779.849 778.389 1006.32 502.273 1007.58C226.118 1008.84 1.25532 784.39 0.00523352 506.257C-1.24485 228.125 221.611 1.65138 497.765 0.392348C773.882 -0.828534 998.745 223.585 999.995 501.717Z"
+        fill="#FFE866"
+      />
+      <Path
+        d="M753.577 323.781C717.287 313.213 679.709 298.181 641.6 283.034C639.403 273.42 630.955 261.44 613.833 246.751C588.945 225.004 542.2 225.576 501.818 235.191C457.232 224.623 413.176 220.845 370.901 231.07C25.1964 327.024 221.194 561.014 94.2539 796.301C112.323 834.873 311.615 1020.19 588.68 999.616C588.68 999.616 492.348 766.466 709.749 654.526C886.086 563.761 1013.48 395.203 753.539 323.743L753.577 323.781Z"
+        fill="#4BCC00"
+      />
+      <Path
+        d="M494.507 233.779C525.458 246.149 636.279 285.529 685.181 300.307C629.864 220.766 556.806 223.642 494.507 233.779Z"
+        fill="#35AF00"
+      />
+      <Path
+        d="M525.759 379.88C525.759 433.675 482.461 477.246 429.086 477.246C375.711 477.246 332.413 433.675 332.413 379.88C332.413 326.085 375.711 282.553 429.086 282.553C482.461 282.553 525.759 326.123 525.759 379.88Z"
+        fill="white"
+      />
+      <Path
+        d="M874.561 520.005C796.261 575.593 707.126 617.752 580.792 617.752C521.66 617.752 509.651 554.457 470.558 585.475C450.367 601.499 379.226 637.324 322.745 634.615C265.772 631.868 174.819 598.523 149.249 477.16C139.135 598.523 133.983 687.953 88.7148 790.431C199.838 953.745 393.589 1035 588.672 999.659C567.723 852.276 695.61 707.945 767.66 634.081C794.935 606.115 847.211 560.447 874.561 520.005Z"
+        fill="#4BCC00"
+      />
+      <Ellipse cx="469.83" cy="379.214" fill="#0D1217" rx="56.7287" ry="79.4202" />
+      <Path d="M469.833 379.205L401.759 333.822V424.588L469.833 379.205Z" fill="white" />
+    </Svg>
   )
 }
