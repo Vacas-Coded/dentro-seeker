@@ -83,7 +83,19 @@ function TokenCard({ tok, cur, rates }: { tok: WalletToken; cur: Currency; rates
             {compactAmount(tok.amount)} {tok.name || tok.symbol || ''}
           </Text>
         </View>
-        <Text className="font-sans text-base font-bold text-neutral-900 dark:text-white">{value ?? '—'}</Text>
+        {/* A blocked token's value is only on paper (no price, or a pool too thin to sell into): shown muted. */}
+        <View className="items-end">
+          <Text
+            className={
+              blocked && value
+                ? 'font-sans text-base font-bold text-neutral-400 dark:text-neutral-500'
+                : 'font-sans text-base font-bold text-neutral-900 dark:text-white'
+            }
+          >
+            {value ?? '—'}
+          </Text>
+          {blocked && value ? <Text className="font-sans text-[10px] text-neutral-500">{t('on paper')}</Text> : null}
+        </View>
       </View>
       {tok.status !== 'usdc' && tok.price_usd != null ? (
         <View className="flex-row flex-wrap gap-2">
@@ -179,6 +191,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
   const rates = useRates()
   const [other, setOther] = useState<string | null>(example ? EXAMPLE_ADDRESS : null)
   const [typed, setTyped] = useState('')
+  const [showBlocked, setShowBlocked] = useState(false)
   const address = other ?? connected
   const q = useQuery({
     enabled: !!address,
@@ -188,14 +201,15 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
   })
   const list = (q.data?.tokens ?? []).filter((x) => x.amount > 0)
   const payable = list.filter((x) => CAN_PAY.has(x.status))
-  const blocked = list.length - payable.length
+  const blockedList = list.filter((x) => !CAN_PAY.has(x.status))
+  const blocked = blockedList.length
   const total = list.reduce((a, x) => a + (x.value_usd ?? 0), 0)
+  const paper = blockedList.reduce((a, x) => a + (x.value_usd ?? 0), 0)
   const validTyped = BASE58.test(typed.trim())
 
   return (
     <ShellUiPage onRefresh={address ? () => void q.refetch() : undefined} refreshing={q.isRefetching}>
       <View className="gap-2 pt-2">
-        <Text className="font-display text-3xl text-neutral-900 dark:text-white">{t('What can pay')}</Text>
         <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
           {t(
             "Every token in a Solana wallet, valued live by CoinGecko: price, 24 h change and liquidity decide which ones could pay a {need} USDC ticket, and why the others can't.",
@@ -290,6 +304,13 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
               <Text className="font-sans text-3xl font-bold text-neutral-900 dark:text-white">
                 {toLocal(total, cur, rates.data) ?? '—'}
               </Text>
+              {paper > 0 ? (
+                <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+                  {t("of which {value} only on paper: blocked tokens can't be sold at that price", {
+                    value: toLocal(paper, cur, rates.data) ?? '—',
+                  })}
+                </Text>
+              ) : null}
               <View className="flex-row gap-2">
                 <Metric
                   cls="text-lg font-bold text-green-700 dark:text-green-400"
@@ -326,9 +347,18 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
             </Card.Body>
           </Card>
           {q.data?.rules ? <Rules rules={q.data.rules} /> : null}
-          {list.map((x) => (
+          {payable.map((x) => (
             <TokenCard key={x.mint} cur={cur} rates={rates.data} tok={x} />
           ))}
+          {/* Blocked tokens (mostly unpriced or $0-liquidity spam) stay folded so the ones that can pay come first. */}
+          {blocked ? (
+            <Button size="sm" variant="outline" onPress={() => setShowBlocked((v) => !v)}>
+              {showBlocked
+                ? t('Hide the {n} blocked tokens', { n: blocked })
+                : t('Show the {n} blocked tokens', { n: blocked })}
+            </Button>
+          ) : null}
+          {showBlocked ? blockedList.map((x) => <TokenCard key={x.mint} cur={cur} rates={rates.data} tok={x} />) : null}
           {q.data?.hidden ? (
             <Text className="font-sans text-xs text-neutral-500">
               {t('+ {n} more tokens not shown', { n: q.data.hidden })}

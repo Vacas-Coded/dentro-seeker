@@ -44,6 +44,11 @@ export const pay: Record<string, string> = {
   'You can pay {need} USDC with {tokens}.': 'Puedes pagar {need} USDC con {tokens}.',
   'None of these can pay right now: see why under each token.':
     'Ninguno puede pagar ahora mismo: mira el motivo debajo de cada token.',
+  'on paper': 'sobre el papel',
+  "of which {value} only on paper: blocked tokens can't be sold at that price":
+    'de los que {value} solo sobre el papel: los tokens bloqueados no se pueden vender a ese precio',
+  'Show the {n} blocked tokens': 'Ver los {n} tokens bloqueados',
+  'Hide the {n} blocked tokens': 'Ocultar los {n} tokens bloqueados',
   '+ {n} more tokens not shown': '+ {n} tokens más sin mostrar',
   'Read-only: Dentro never moves these tokens unless you approve a payment.':
     'Solo lectura: Dentro nunca mueve estos tokens salvo que apruebes un pago.',
