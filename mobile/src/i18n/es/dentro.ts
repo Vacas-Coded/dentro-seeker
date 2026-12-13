@@ -119,7 +119,6 @@ export const dentro: Record<string, string> = {
     'Compra y vende entradas de eventos con seguridad. El pago espera en escrow hasta que estás dentro.',
   'Solana {network} · test app': 'Solana {network} · app de prueba',
   'Network: Solana {network}. Test money only.': 'Red: Solana {network}. Solo dinero de prueba.',
-  'Network: {network}': 'Red: {network}',
   'The web app has its own sign-in (email or wallet), separate from this app for now.':
     'La web tiene su propio acceso (email o wallet), separado de esta app por ahora.',
   // Date stub months

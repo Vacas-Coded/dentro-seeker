@@ -101,7 +101,7 @@ export function MarketFeatureListing({ id }: { id: string }) {
         <View className="border-neutral-200 dark:border-neutral-800" style={{ borderTopWidth: 1, paddingTop: 6 }}>
           <CostRow label={t('Ticket')} value={usdc(listing.price_usdc)} />
           <CostRow label={t('Dentro fee (2.5%)')} value={usdc(cost.fee)} />
-          <CostRow label={t('Network')} value={usdc(cost.net)} />
+          <CostRow label={t('Network fee')} value={usdc(cost.net)} />
           <CostRow strong label={t('You pay')} value={usdc(cost.tot)} />
         </View>
         {listing.currency && listing.price_fiat != null ? (

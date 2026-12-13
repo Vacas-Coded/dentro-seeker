@@ -35,6 +35,7 @@ const ERR: Record<string, string> = {
   ticket_not_in_custody: tk("This ticket isn't in Dentro custody yet"),
   ticket_email_needed: tk('Add the email where you want the ticket'),
   bad_email: tk("That email doesn't look right"),
+  bad_display_name: tk('Use 2 to 32 characters, without < > " \' ` &'),
   enough_test_funds: tk('You already have plenty of test USDC'),
   faucet_unavailable: tk('Not available here'),
   escrow_coming_soon: tk('Payments are coming soon'),

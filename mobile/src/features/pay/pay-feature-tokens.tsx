@@ -37,7 +37,13 @@ function Metric({ label, value, cls }: { label: string; value: string; cls?: str
       <Text className="font-sans text-[10px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
         {label}
       </Text>
-      <Text className={cls ?? 'font-sans text-sm font-semibold text-neutral-900 dark:text-white'}>{value}</Text>
+      <Text
+        adjustsFontSizeToFit
+        className={cls ?? 'font-sans text-sm font-semibold text-neutral-900 dark:text-white'}
+        numberOfLines={1}
+      >
+        {value}
+      </Text>
     </View>
   )
 }

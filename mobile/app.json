@@ -9,7 +9,7 @@
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "package": "fun.dentro.seeker",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 8
+      "versionCode": 9
     },
     "experiments": {
       "reactCompiler": true,
@@ -127,7 +127,7 @@
       "favicon": "./assets/images/favicon.png",
       "output": "static"
     },
-    "version": "0.5.2",
+    "version": "0.5.3",
     "extra": {
       "apiBase": "https://sides-preview.vercel.app/api",
       "network": "devnet"

@@ -25,7 +25,7 @@ export function DentroUiNetworkBadge() {
     >
       <View style={{ backgroundColor: colors.warn, borderRadius: 3, height: 6, width: 6 }} />
       <Text style={{ color: colors.warnSoft, fontFamily: fonts.body, fontSize: 12, fontWeight: '600' }}>
-        {t('Network: {network}', { network: NETWORK_LABEL })}
+        {NETWORK_LABEL}
       </Text>
     </View>
   )

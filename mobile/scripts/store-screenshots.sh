@@ -34,6 +34,22 @@ dismiss_anr() {
     sleep 2
   fi
 }
+# Like tap_text, but scrolls down (up to 5 swipes) until the text is on screen (loop 1: the Spanish intro row was
+# below the fold after one swipe, so shots 19/20 were Settings again).
+tap_text_scroll() {
+  local i
+  for i in 1 2 3 4 5 6; do
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    if adb shell cat /sdcard/ui.xml 2> /dev/null | grep -qF "text=\"$1\""; then
+      tap_text "$1"
+      return 0
+    fi
+    adb shell input swipe 540 1500 540 700 300
+    sleep 1
+  done
+  echo "no '$1' after scrolling"
+  return 1
+}
 link() { adb shell am start -W -a android.intent.action.VIEW -d "$1" "$PKG" > /dev/null; }
 
 adb install -r "$APK"
@@ -111,10 +127,8 @@ link "dentro:///profile"
 shot 18-es-profile 4
 link "dentro:///profile/settings"
 sleep 4
-adb shell input swipe 540 1500 540 500 300
-sleep 1
-tap_text "Ver la introducción otra vez"
-sleep 2
+tap_text_scroll "Ver la introducción otra vez"
+sleep 3
 tap_text "Continuar"
 tap_text "Siguiente"
 shot 19-es-intro-coingecko 3

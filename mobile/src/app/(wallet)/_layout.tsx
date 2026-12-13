@@ -25,10 +25,10 @@ export default function WalletLayout() {
               foregroundColor={foregroundColor}
               icon="wallet-outline"
               tintColor={tintColor}
-              title="Dentro"
+              title={t('Wallet')}
             />
           ),
-          title: 'Dentro',
+          title: t('Wallet'),
         }}
       />
       <Stack.Screen

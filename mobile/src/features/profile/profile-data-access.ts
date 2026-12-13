@@ -85,5 +85,19 @@ export function useProfile() {
     [address, qc],
   )
 
-  return { ...query, profile: query.data?.profile ?? null, linked, link, signedIn }
+  /** Change the public name; the Profile card redraws with the server's answer. */
+  const rename = useCallback(
+    async (name: string) => {
+      const res = await api.rename(name)
+      if (address && res.profile) {
+        qc.setQueryData<MeResponse>(['dentro', 'me', address], (old) =>
+          old ? { ...old, profile: res.profile } : { ...res, linked: undefined },
+        )
+      }
+      return res.profile?.display_name ?? name
+    },
+    [address, qc],
+  )
+
+  return { ...query, profile: query.data?.profile ?? null, linked, link, rename, signedIn }
 }
