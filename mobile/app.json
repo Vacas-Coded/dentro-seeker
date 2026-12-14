@@ -9,7 +9,7 @@
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "package": "fun.dentro.seeker",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 14
+      "versionCode": 15
     },
     "experiments": {
       "reactCompiler": true,
@@ -127,7 +127,7 @@
       "favicon": "./assets/images/favicon.png",
       "output": "static"
     },
-    "version": "0.5.8",
+    "version": "0.5.9",
     "extra": {
       "apiBase": "https://dentro.cloud/api",
       "identityUri": "https://dentro.cloud",
