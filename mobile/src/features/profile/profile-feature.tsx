@@ -56,7 +56,7 @@ export function ProfileFeature() {
         </View>
       </DentroUiCard>
 
-      <SessionUiGate why={t('Your wallet is your Dentro account. Sign in to link your email and Luma account.')}>
+      <SessionUiGate why={t('Wallet = account · sign in')}>
         <ProfilePoints />
         <ProfileName />
         <ProfileLinkedAccounts />
@@ -146,9 +146,7 @@ function ProfileName() {
           </Button>
         )}
       </View>
-      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-        {t('Buyers and sellers see this name next to your listings and orders.')}
-      </Text>
+      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">{t('Public name')}</Text>
       {editing ? (
         <View className="gap-2">
           <Input
@@ -187,18 +185,14 @@ function ProfileLinkedAccounts() {
       {/* Feedback e47c7681: one field for now. It must be the email of your Luma account, so nobody links someone
           else's email; it is saved as both the contact email and the Luma account. Direct Luma sign-in comes later. */}
       <LinkedField
-        hint={t(
-          'Use the email of your Luma account. Luma tickets you buy on Dentro are transferred there, and we use it for receipts.',
-        )}
+        hint={t('Luma email · tickets & receipts')}
         icon="calendar-outline"
         label={t('Luma email')}
         link={link}
         value={linked.luma_email ?? linked.email}
       />
       {!linked.synced && (linked.email || linked.luma_email) ? (
-        <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-          {t('Saved on this phone. It will sync to your Dentro account when the server supports it.')}
-        </Text>
+        <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">{t('Saved on this phone')}</Text>
       ) : null}
     </DentroUiCard>
   )

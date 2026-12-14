@@ -30,9 +30,7 @@ export function DentroUiOpenOnWeb({ label, path = '/' }: { label: string; path?:
         >
           {label} ↗
         </Text>
-        <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-          {t('The web app has its own sign-in (email or wallet), separate from this app for now.')}
-        </Text>
+        <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">{t('Separate web sign-in')}</Text>
       </View>
     </Pressable>
   )

@@ -27,7 +27,7 @@ export function DentroFeatureSignIn() {
       await signIn()
     } catch (e) {
       if (isWalletNotFound(e)) showWalletMissing()
-      setError(e instanceof WalletAuthUnavailable ? t('Wallet sign-in is coming to Dentro soon.') : errorText(e))
+      setError(e instanceof WalletAuthUnavailable ? t('Wallet sign-in soon') : errorText(e))
     } finally {
       setBusy(false)
     }
@@ -41,12 +41,10 @@ export function DentroFeatureSignIn() {
         </Card.Title>
         <Card.Description>
           {session
-            ? `${session.display_name ? `${t('Hello {name}.', { name: session.display_name })} ` : ''}${t('Session valid until {date}.', { date: new Date(session.expires_at).toLocaleDateString(locale()) })}`
+            ? `${session.display_name ? `${t('Hello {name}.', { name: session.display_name })} ` : ''}${t('Until {date}', { date: new Date(session.expires_at).toLocaleDateString(locale()) })}`
             : expired
-              ? t(
-                  'For your security, sign in again: one tap in your wallet, nothing is paid. Your saved tickets are still here.',
-                )
-              : t('Use your wallet as your Dentro account. No email or password, nothing is paid.')}
+              ? t('Sign in again · free')
+              : t('Wallet = account · free')}
         </Card.Description>
         {error ? <ToolsUiStatusAlert description={error} status="danger" title={t('Sign-in failed')} /> : null}
         {session ? (

@@ -21,13 +21,13 @@ export function ToolsFeatureSignIn({
     <ToolsUiActionCard
       actionLabel={t('Sign In')}
       defaultText="We hope you enjoy your stay!"
-      description={t('Create and sign a Solana Sign-In payload.')}
+      description={t('Sign-In With Solana')}
       isLoading={isPending}
       onSubmit={async (statement) => {
         const result = await mutateAsync(statement)
 
         return {
-          description: t('Signed in as {address}. Signature: {signature}', {
+          description: t('{address} · {signature}', {
             address: result.account.address.toString(),
             signature: mwaFieldToBase64(result.signature),
           }),

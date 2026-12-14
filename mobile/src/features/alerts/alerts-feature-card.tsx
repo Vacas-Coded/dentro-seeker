@@ -33,10 +33,7 @@ export function AlertsFeatureCard({ eventId, listings }: { eventId: string; list
         {alert ? (
           <>
             <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
-              {t(
-                "We'll notify you when something for this event is on sale at or under {max} USDC (checked while Dentro is open).",
-                { max: alert.maxUsdc },
-              )}
+              {t('Alert ≤ {max} USDC', { max: alert.maxUsdc })}
             </Text>
             <Button variant="ghost" onPress={() => removeAlert(eventId)}>
               {t('Remove alert')}

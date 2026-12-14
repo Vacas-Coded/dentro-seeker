@@ -100,12 +100,12 @@ export function ProfilePoints() {
             {t('Claimed today')}
           </Button>
           <Text className="font-sans text-center text-xs text-neutral-500 dark:text-neutral-400">
-            {t('Come back after {time} for {n} more.', { n: data.daily_points, time: nextClaimAt() })}
+            {t('+{n} after {time}', { n: data.daily_points, time: nextClaimAt() })}
           </Text>
         </View>
       ) : (
         <Button isDisabled={claim.isPending} size="sm" onPress={() => claim.mutate()}>
-          {claim.isPending ? t('Claiming…') : t('Claim {n} daily points', { n: data.daily_points })}
+          {claim.isPending ? t('Claiming…') : t('Claim +{n}', { n: data.daily_points })}
         </Button>
       )}
       {claim.error ? (
@@ -134,7 +134,7 @@ export function ProfilePoints() {
           ) : null}
         </View>
       ) : (
-        <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400">{t('No points yet.')}</Text>
+        <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400">{t('No points')}</Text>
       )}
     </DentroUiCard>
   )

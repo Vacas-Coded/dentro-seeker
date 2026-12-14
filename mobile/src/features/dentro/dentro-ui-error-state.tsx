@@ -30,7 +30,7 @@ export function DentroUiErrorState({
         size={32}
       />
       <Text className="text-center font-sans text-base font-bold text-neutral-900 dark:text-white">
-        {offline ? t("You're offline") : (title ?? t("Couldn't load this"))}
+        {offline ? t("You're offline") : (title ?? t('Unavailable'))}
       </Text>
       <Text className="text-center font-sans text-sm text-neutral-600 dark:text-neutral-300">{text}</Text>
       {onRetry ? (
@@ -51,7 +51,7 @@ export function DentroUiEmptyState({
 }: {
   icon: React.ComponentProps<typeof Ionicons>['name']
   title: string
-  text: string
+  text?: string
   children?: React.ReactNode
 }) {
   return (
@@ -60,7 +60,9 @@ export function DentroUiEmptyState({
       <Text className="mt-3 text-center font-sans text-lg font-extrabold text-neutral-900 dark:text-white">
         {title}
       </Text>
-      <Text className="text-center font-sans text-sm leading-5 text-neutral-600 dark:text-neutral-300">{text}</Text>
+      {text ? (
+        <Text className="text-center font-sans text-sm leading-5 text-neutral-600 dark:text-neutral-300">{text}</Text>
+      ) : null}
       {children ? <View className="mt-2">{children}</View> : null}
     </View>
   )

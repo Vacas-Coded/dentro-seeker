@@ -1,9 +1,7 @@
 // Spanish UI strings (shell). Keys are the exact English strings passed to t().
 export const shell: Record<string, string> = {
   // Stack titles (src/app/market/_layout.tsx)
-  Market: 'Mercado',
   Event: 'Evento',
-  Listing: 'Anuncio',
   'Check a QR': 'Comprobar un QR',
   'Sell a ticket': 'Vender una entrada',
   Sell: 'Vender',
@@ -12,19 +10,18 @@ export const shell: Record<string, string> = {
   Light: 'Claro',
   System: 'Sistema',
   // Cluster settings (developer screen)
-  'No RPC URL configured.': 'No hay URL de RPC configurada.',
+  'No RPC URL': 'Sin URL de RPC',
   Active: 'Activo',
   Ready: 'Listo',
   Disabled: 'Desactivado',
   Cluster: 'Clúster',
-  'RPC and wallet authorization target.': 'RPC y red para la que se autoriza la wallet.',
+  'RPC & wallet network': 'RPC y red de la wallet',
   '{cluster} URL': 'URL de {cluster}',
-  'Leave the URL empty to keep this cluster visible but disabled.':
-    'Deja la URL vacía para que el clúster se vea pero quede desactivado.',
+  'Empty URL = disabled': 'URL vacía = desactivado',
   'RPC URL': 'URL de RPC',
   '{cluster} URL updated.': 'URL de {cluster} actualizada.',
-  'Unable to update cluster URL.': 'No se pudo actualizar la URL del clúster.',
+  'URL not updated': 'URL no actualizada',
   'Update URL': 'Actualizar URL',
-  'Cluster settings reset to default.': 'Ajustes del clúster restablecidos.',
+  'Cluster reset': 'Clúster restablecido',
   'Reset to Default': 'Restablecer',
 }

@@ -19,8 +19,8 @@ import { tk, useT } from '@/i18n/i18n'
 const REASONS = [
   tk('QR rejected at the door'),
   tk('Ticket was already used'),
-  tk('QR is unreadable or looks fake'),
-  tk('Wrong event or ticket type'),
+  tk('Unreadable or fake QR'),
+  tk('Wrong event or type'),
   tk('Event cancelled or moved'),
   tk("Seller isn't answering"),
   tk('Other'),
@@ -52,14 +52,14 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
       setStep(t('Preparing the report...'))
       const r = await api.reportOrder(order.id, reason, detail.trim() || undefined)
       if (r.tx) {
-        setStep(t('Approve the freeze in your wallet (Dentro pays the network fee)...'))
+        setStep(t('Approve freeze in wallet...'))
         const signed = await signServerTransaction({
           base64Tx: r.tx,
           signWith: r.sign_with ?? '',
           account: address,
           signTransactions: wallet.signTransactions,
         })
-        setStep(t('Freezing the payment on Solana devnet...'))
+        setStep(t('Freezing...'))
         let state = (await api.submitOrder(order.id, signed)).state
         for (let i = 0; state === 'confirming' && i < 24; i++) {
           await sleep(2500)
@@ -72,20 +72,14 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
       setResult({
         status: 'success',
         title: t('Payment frozen'),
-        description: t(
-          'The seller is not paid until Dentro reviews your report (Dentro aims to answer within 72 hours).',
-        ),
+        description: t('Seller unpaid until review · ≤72 h'),
       })
     } catch (e) {
       setWalletClosed(isWalletCancelled(e))
       setResult({
         status: 'danger',
         title: t('Report not sent'),
-        description: isWalletCancelled(e)
-          ? t(
-              'You closed the wallet without approving, so the payment was not frozen. You can report until 24 h after the event.',
-            )
-          : errorText(e),
+        description: isWalletCancelled(e) ? t('Not approved · not frozen') : errorText(e),
       })
     } finally {
       setStep(null)
@@ -139,15 +133,13 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
               value={detail}
             />
             <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-              {t(
-                'This freezes your payment in the escrow on-chain. Dentro reviews it within 7 days; the seller can answer with evidence for 72 h.',
-              )}
+              {t('Freezes payment · review ≤7 days')}
             </Text>
             {step ? (
               <Text className="font-sans text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text>
             ) : null}
             <Button isDisabled={!reason || !!step} onPress={() => void report()}>
-              {t('Freeze the payment and report')}
+              {t('Freeze & report')}
             </Button>
             <Button isDisabled={!!step} variant="ghost" onPress={() => setOpen(false)}>
               {t('Back')}

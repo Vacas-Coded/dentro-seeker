@@ -9,7 +9,7 @@ export function DentroUiNetworkBadge() {
   const t = useT()
   return (
     <View
-      accessibilityLabel={t('Network: Solana {network}. Test money only.', { network: NETWORK_LABEL })}
+      accessibilityLabel={t('Solana {network} · test money', { network: NETWORK_LABEL })}
       accessibilityRole="text"
       style={{
         alignItems: 'center',

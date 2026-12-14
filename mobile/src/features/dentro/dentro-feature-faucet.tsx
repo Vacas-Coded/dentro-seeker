@@ -32,7 +32,7 @@ export function DentroFeatureFaucet() {
       setResult({
         status: 'success',
         title: t('+100 test USDC'),
-        description: r.confirming ? t('Confirming on devnet…') : t('New balance: {amount}', { amount: usdc(r.usdc) }),
+        description: r.confirming ? t('Confirming on devnet…') : t('Balance: {amount}', { amount: usdc(r.usdc) }),
         url: r.url,
       })
       void qc.invalidateQueries({ queryKey: ['dentro', 'wallet'] })
@@ -48,9 +48,7 @@ export function DentroFeatureFaucet() {
       <Card.Body className="gap-3">
         <Card.Title className="font-sans text-lg font-bold">{t('Test USDC')}</Card.Title>
         <DentroUiPrice size={28}>{w.isLoading ? '...' : w.isError ? '—' : usdc(w.data?.usdc ?? 0)}</DentroUiPrice>
-        <Card.Description>
-          {t('Free test money on Solana devnet to try buying. Nothing real. Up to 3 times a day.')}
-        </Card.Description>
+        <Card.Description>{t('Free test USDC · 3/day')}</Card.Description>
         {result ? (
           <ToolsUiStatusAlert description={result.description} status={result.status} title={result.title} />
         ) : null}

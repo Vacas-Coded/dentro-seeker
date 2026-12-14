@@ -44,7 +44,7 @@ Notifications.setNotificationHandler({
 
 export async function setAlert(eventId: string, maxUsdc: number, current: Listing[]) {
   const perm = await Notifications.requestPermissionsAsync()
-  if (!perm.granted) throw new Error(t('Allow notifications for Dentro to get price alerts.'))
+  if (!perm.granted) throw new Error(t('Allow notifications'))
   await Notifications.setNotificationChannelAsync('price-alerts', {
     name: t('Price alerts'),
     importance: AndroidImportance.DEFAULT,
@@ -76,7 +76,7 @@ export async function checkAlerts(listings: Listing[]) {
       await Notifications.scheduleNotificationAsync({
         content: {
           title: `${eventOf(l.event_id)?.name ?? 'Dentro'}: ${l.price_usdc.toFixed(2)} USDC`,
-          body: t('{item} is on sale under your {max} USDC alert.', { item: itemName(l), max: a.maxUsdc }),
+          body: t('{item} · ≤ {max} USDC', { item: itemName(l), max: a.maxUsdc }),
           data: { listingId: l.id },
         },
         trigger: { channelId: 'price-alerts' },

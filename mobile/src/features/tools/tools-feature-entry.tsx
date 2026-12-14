@@ -20,11 +20,11 @@ type ToolItem = {
 
 const toolItems = [
   {
-    description: tk('Run the example wallet requests for signing in, signing messages, and sending transactions.'),
+    description: tk('Sign in, sign, send'),
     href: '/tools/wallet-actions',
     icon: 'wallet-outline',
     id: 'wallet-actions',
-    summary: tk('Wallet examples for signing in, signing messages, and sending transactions.'),
+    summary: tk('Sign in, sign, send'),
     title: tk('Wallet actions'),
   },
 ] as const satisfies readonly ToolItem[]

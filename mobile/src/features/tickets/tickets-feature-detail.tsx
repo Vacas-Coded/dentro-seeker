@@ -46,7 +46,7 @@ function Ticket({ id }: { id: string }) {
         error={q.error}
         onRetry={() => void q.refetch()}
         retrying={q.isFetching}
-        title={t("Couldn't open this ticket")}
+        title={t('Ticket unavailable')}
       />
     )
   }
@@ -69,31 +69,27 @@ function Ticket({ id }: { id: string }) {
           />
         </View>
       </View>
-      {offline ? (
-        <DentroUiChip icon="cloud-offline-outline" label={t('Offline · QR saved on this phone')} tone="warn" />
-      ) : null}
+      {offline ? <DentroUiChip icon="cloud-offline-outline" label={t('Offline · QR saved')} tone="warn" /> : null}
       {qr ? (
         <DentroUiCard glow style={{ alignItems: 'center', gap: 18, paddingBottom: 18, paddingTop: 28 }}>
           <Image accessibilityLabel={t('Ticket QR code')} resizeMode="contain" source={{ uri: qr }} style={QR_STYLE} />
           <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-            {t('Show this QR at the door. It works without internet.')}
+            {t('Show at the door · works offline')}
           </Text>
         </DentroUiCard>
       ) : o.state === 'paid' ? (
         <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
-          {o.listing.kind === 'transfer'
-            ? t('This ticket is transferred to your email by Dentro. Check the ticket site for it.')
-            : t('The QR is not saved on this phone yet. Open this ticket once with internet.')}
+          {o.listing.kind === 'transfer' ? t('Sent to your email') : t('QR not saved · open online once')}
         </Text>
       ) : null}
       <Card className="gap-1 p-4">
         <Card.Body className="gap-1">
           <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
-            {t('Paid {amount} (Solana devnet)', { amount: usdc(o.price) })}
+            {t('Paid {amount} · devnet', { amount: usdc(o.price) })}
           </Text>
           {o.state === 'paid' ? (
             <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-              {t('Your money is safe with Dentro: the seller gets paid after the event unless you report a problem.')}
+              {t('Escrow · seller paid after the event')}
             </Text>
           ) : null}
           {sigs.map((s) => (
@@ -102,16 +98,13 @@ function Ticket({ id }: { id: string }) {
               className="font-sans text-xs text-neutral-500 underline dark:text-neutral-400"
               onPress={() => void Linking.openURL(s.url)}
             >
-              {t('{label} · view on Solana Explorer', { label: SIG_LABEL[s.k] ? t(SIG_LABEL[s.k]) : s.k })}
+              {t('{label} ↗', { label: SIG_LABEL[s.k] ? t(SIG_LABEL[s.k]) : s.k })}
             </Text>
           ))}
         </Card.Body>
       </Card>
       {offline ? null : <TicketsFeatureReport order={o} />}
-      <DentroUiOpenOnWeb
-        label={t('Chat with the seller or add evidence on the Dentro web app')}
-        path={`/#chats/${o.id}`}
-      />
+      <DentroUiOpenOnWeb label={t('Chat or evidence on web')} path={`/#chats/${o.id}`} />
     </>
   )
 }
@@ -125,15 +118,8 @@ function SavedQr({ address, id }: { address: string; id: string }) {
   return (
     <DentroUiCard glow style={{ alignItems: 'center', gap: 18, paddingBottom: 18, paddingTop: 18 }}>
       <Text className="font-sans text-base font-bold text-neutral-900 dark:text-white">{itemName(o.listing)}</Text>
-      <Image
-        accessibilityLabel={t('Ticket QR code saved on this phone')}
-        resizeMode="contain"
-        source={{ uri: qr }}
-        style={QR_STYLE}
-      />
-      <Text className="font-sans text-xs text-neutral-500">
-        {t('Saved on this phone · show it at the door, no internet needed.')}
-      </Text>
+      <Image accessibilityLabel={t('Saved ticket QR')} resizeMode="contain" source={{ uri: qr }} style={QR_STYLE} />
+      <Text className="font-sans text-xs text-neutral-500">{t('Saved · works offline')}</Text>
     </DentroUiCard>
   )
 }
@@ -145,10 +131,7 @@ export function TicketsFeatureDetail({ id }: { id: string }) {
   const savedFor = address ?? expired
   return (
     <ShellUiPage>
-      <SessionUiGate
-        fallback={savedFor ? <SavedQr address={savedFor} id={id} /> : null}
-        why={t('Sign in with your wallet to open this ticket.')}
-      >
+      <SessionUiGate fallback={savedFor ? <SavedQr address={savedFor} id={id} /> : null} why={t('Sign in to open')}>
         <Ticket id={id} />
       </SessionUiGate>
     </ShellUiPage>

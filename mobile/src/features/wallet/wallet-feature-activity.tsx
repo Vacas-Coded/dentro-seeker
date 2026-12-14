@@ -135,7 +135,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
               </Button>
             </View>
             <Card.Description className="leading-relaxed">
-              {t('Latest confirmed transactions on {cluster}.', { cluster: cluster.label })}
+              {t('Latest on {cluster}', { cluster: cluster.label })}
             </Card.Description>
           </View>
           {activity.isError ? (
@@ -153,14 +153,12 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
       ) : transactions === undefined ? (
         // Without this branch a failed read falls through to the empty state and claims there is
         // no activity, which is indistinguishable from a genuinely empty history.
-        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
-          {t('Unable to load activity.')}
-        </Text>
+        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">{t('Activity unavailable')}</Text>
       ) : groups.length ? (
         <View className="gap-5">
           {isStale ? (
             <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400">
-              {t('Last known activity; refresh failed')}
+              {t('Stale · refresh failed')}
             </Text>
           ) : null}
           {groups.map((group) => (
@@ -186,7 +184,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
                         <View className="flex-row items-start justify-between gap-3">
                           <View className="flex-1 flex-row items-center gap-2">
                             <Pressable
-                              accessibilityHint={t('Opens this transaction in Solana Explorer.')}
+                              accessibilityHint={t('Opens Solana Explorer')}
                               accessibilityLabel={t('Open transaction {signature}', {
                                 signature: transaction.signature,
                               })}
@@ -220,9 +218,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
           ))}
         </View>
       ) : (
-        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
-          {t('No recent activity found.')}
-        </Text>
+        <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">{t('No activity')}</Text>
       )}
     </View>
   )

@@ -56,7 +56,7 @@ export function AppClusterSwitcher({
                 </Label>
                 {isActive ? <Ionicons color="#5eead4" name="checkmark-circle" size={16} /> : null}
               </View>
-              <Description>{cluster.url || t('No RPC URL configured.')}</Description>
+              <Description>{cluster.url || t('No RPC URL')}</Description>
             </View>
             <ClusterStatusChip isActive={isActive} isEnabled={cluster.isEnabled} />
           </Pressable>

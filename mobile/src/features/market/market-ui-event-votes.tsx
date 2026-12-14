@@ -31,7 +31,7 @@ export function MarketUiEventVotes({
 
   function tap(v: EventVote) {
     if (!signedIn) {
-      toast.show({ id: 'event-vote', label: t('Sign in with your wallet first'), placement: 'bottom' })
+      toast.show({ id: 'event-vote', label: t('Sign in first'), placement: 'bottom' })
       return
     }
     vote.mutate(
@@ -41,7 +41,7 @@ export function MarketUiEventVotes({
           toast.show({
             description: errorText(e),
             id: 'event-vote',
-            label: t("Couldn't save your vote"),
+            label: t('Vote not saved'),
             placement: 'bottom',
             variant: 'danger',
           }),
@@ -85,8 +85,8 @@ export function MarketUiEventVotes({
 
   return (
     <View className="flex-row items-center gap-2" style={{ marginTop: -4 }}>
-      {pill('up', c.up, 'thumbs-up', t('I want to go to {name} · {n} likes', { name, n: c.up }))}
-      {pill('down', c.down, 'thumbs-down', t('Not for me · {n} dislikes', { n: c.down }))}
+      {pill('up', c.up, 'thumbs-up', t('Want to go · {name} · {n}', { name, n: c.up }))}
+      {pill('down', c.down, 'thumbs-down', t('Not for me · {n}', { n: c.down }))}
       <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400" numberOfLines={1} style={{ flex: 1 }}>
         {mine === 'up' ? t('You want to go') : mine === 'down' ? t('Not for you') : t('Want to go?')}
       </Text>

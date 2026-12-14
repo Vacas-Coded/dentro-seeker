@@ -129,7 +129,7 @@ function TokenCard({ tok, cur, rates }: { tok: WalletToken; cur: Currency; rates
           {[
             src,
             tok.pool
-              ? t('deepest pool {name} ({liquidity})', {
+              ? t('pool {name} ({liquidity})', {
                   name: tok.pool.name,
                   liquidity: compactUsd(tok.pool.liquidity_usd) ?? '?',
                 })
@@ -151,22 +151,22 @@ function Rules({ rules }: { rules: WalletTokens['rules'] }) {
     <Card className="gap-2 p-4">
       <Pressable accessibilityRole="button" onPress={() => setOpen(!open)}>
         <Text className="font-sans text-sm font-semibold text-neutral-900 dark:text-white">
-          {open ? '▾' : '▸'} {t('How Dentro decides with CoinGecko data')}
+          {open ? '▾' : '▸'} {t('Rules · CoinGecko')}
         </Text>
       </Pressable>
       {open ? (
         <View className="gap-1">
           {[
-            t('CoinGecko must price the token (aggregated price, or on-chain price from its DEX data).'),
-            t('DEX price and CoinGecko price must agree within {pct}.', { pct: pct(rules.maxPriceGap) }),
-            t('At least {liquidity} of liquidity and {volume} traded in 24 h.', {
+            t('Priced by CoinGecko'),
+            t('DEX ≈ CoinGecko (±{pct})', { pct: pct(rules.maxPriceGap) }),
+            t('≥ {liquidity} liquidity · ≥ {volume} 24 h', {
               liquidity: compactUsd(rules.minLiquidityUsd) ?? '?',
               volume: compactUsd(rules.minVolume24hUsd) ?? '?',
             }),
-            t("The payment must be under {pct} of the deepest pool, so the swap doesn't move the price.", {
+            t('Payment < {pct} of top pool', {
               pct: pct(rules.maxShareOfPool),
             }),
-            t('A {margin}% margin is added; SOL keeps {reserve} SOL for fees.', {
+            t('+{margin}% margin · {reserve} SOL for fees', {
               margin: (rules.slippageBps ?? 100) / 100,
               reserve: rules.solReserve ?? 0.01,
             }),
@@ -211,10 +211,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
     <ShellUiPage onRefresh={address ? () => void q.refetch() : undefined} refreshing={q.isRefetching}>
       <View className="gap-2 pt-2">
         <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
-          {t(
-            "Every token in a Solana wallet, valued live by CoinGecko: price, 24 h change and liquidity decide which ones could pay a {need} USDC ticket, and why the others can't.",
-            { need: num(need) },
-          )}
+          {t('Your tokens vs a {need} USDC ticket', { need: num(need) })}
         </Text>
         <MarketUiCurrencyPicker />
       </View>
@@ -240,7 +237,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
               autoCapitalize="none"
               autoCorrect={false}
               onChangeText={setTyped}
-              placeholder={t('Or paste any Solana address')}
+              placeholder={t('Solana address')}
               value={typed}
             />
           </View>
@@ -248,42 +245,28 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
             {t('Check')}
           </Button>
         </View>
-        <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-          {t(
-            'Read-only, Solana mainnet. Payments in this test app use devnet test USDC; on the main app these tokens are swapped to USDC at checkout.',
-          )}
-        </Text>
+        <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">{t('Read-only · mainnet')}</Text>
       </View>
 
       {!address ? (
-        <DentroUiEmptyState
-          icon="wallet-outline"
-          text={t('Connect your wallet to value your own tokens, or try the example wallet above.')}
-          title={t('Which of your tokens could pay?')}
-        >
+        <DentroUiEmptyState icon="wallet-outline" text={t('Connect or try the example')} title={t('What can pay')}>
           <WalletUiConnectButton connect={wallet.connect} size="sm">
             {t('Connect wallet')}
           </WalletUiConnectButton>
         </DentroUiEmptyState>
       ) : q.isLoading ? (
         <Text className="font-sans text-sm text-neutral-500">
-          {t('Reading {address} on mainnet and asking CoinGecko...', { address: ellipsify(address) })}
+          {t('Reading {address}...', { address: ellipsify(address) })}
         </Text>
       ) : q.isError ? (
         <DentroUiErrorState
           error={q.error}
           onRetry={() => void q.refetch()}
           retrying={q.isFetching}
-          title={t("Couldn't read this wallet")}
+          title={t('Wallet unreadable')}
         />
       ) : !list.length ? (
-        <DentroUiEmptyState
-          icon="file-tray-outline"
-          text={t(
-            "This wallet has no tokens on Solana mainnet (a fresh devnet test wallet usually doesn't). Try the example wallet to see how CoinGecko data is used.",
-          )}
-          title={t('No tokens on mainnet')}
-        >
+        <DentroUiEmptyState icon="file-tray-outline" title={t('No tokens on mainnet')}>
           <Button size="sm" variant="outline" onPress={() => setOther(EXAMPLE_ADDRESS)}>
             {t('Show the example wallet')}
           </Button>
@@ -306,7 +289,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
               </Text>
               {paper > 0 ? (
                 <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                  {t("of which {value} only on paper: blocked tokens can't be sold at that price", {
+                  {t('{value} on paper', {
                     value: toLocal(paper, cur, rates.data) ?? '—',
                   })}
                 </Text>
@@ -330,7 +313,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
               <Text className="font-sans text-sm font-semibold text-neutral-800 dark:text-neutral-200">
                 {payable.length
                   ? payable.length > 3
-                    ? t('You can pay {need} USDC with {tokens} and {more} more.', {
+                    ? t('{need} USDC: {tokens} +{more}', {
                         need: num(need),
                         tokens: payable
                           .slice(0, 3)
@@ -338,11 +321,11 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
                           .join(', '),
                         more: payable.length - 3,
                       })
-                    : t('You can pay {need} USDC with {tokens}.', {
+                    : t('{need} USDC: {tokens}', {
                         need: num(need),
                         tokens: payable.map((x) => x.symbol || '?').join(', '),
                       })
-                  : t('None of these can pay right now: see why under each token.')}
+                  : t('None can pay')}
               </Text>
             </Card.Body>
           </Card>
@@ -353,20 +336,14 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
           {/* Blocked tokens (mostly unpriced or $0-liquidity spam) stay folded so the ones that can pay come first. */}
           {blocked ? (
             <Button size="sm" variant="outline" onPress={() => setShowBlocked((v) => !v)}>
-              {showBlocked
-                ? t('Hide the {n} blocked tokens', { n: blocked })
-                : t('Show the {n} blocked tokens', { n: blocked })}
+              {showBlocked ? t('{n} blocked ▴', { n: blocked }) : t('{n} blocked ▾', { n: blocked })}
             </Button>
           ) : null}
           {showBlocked ? blockedList.map((x) => <TokenCard key={x.mint} cur={cur} rates={rates.data} tok={x} />) : null}
           {q.data?.hidden ? (
-            <Text className="font-sans text-xs text-neutral-500">
-              {t('+ {n} more tokens not shown', { n: q.data.hidden })}
-            </Text>
+            <Text className="font-sans text-xs text-neutral-500">{t('+{n} more', { n: q.data.hidden })}</Text>
           ) : null}
-          <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-            {t('Read-only: Dentro never moves these tokens unless you approve a payment.')}
-          </Text>
+          <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">{t('Read-only')}</Text>
         </>
       )}
       <DentroUiAttribution extra="On-chain data by GeckoTerminal" />

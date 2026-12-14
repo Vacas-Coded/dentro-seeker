@@ -36,9 +36,7 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
   if (!e) {
     return (
       <ShellUiPage>
-        <Text className="font-sans text-base text-neutral-700 dark:text-neutral-300">
-          {t('This event is not on Dentro.')}
-        </Text>
+        <Text className="font-sans text-base text-neutral-700 dark:text-neutral-300">{t('Event not found')}</Text>
       </ShellUiPage>
     )
   }
@@ -94,17 +92,11 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
           error={listings.error}
           onRetry={() => void listings.refetch()}
           retrying={listings.isFetching}
-          title={t("Couldn't load the listings")}
+          title={t('Listings unavailable')}
         />
       ) : null}
       {!listings.isLoading && !listings.isError && !list.length ? (
-        <DentroUiEmptyState
-          icon="pricetags-outline"
-          text={t(
-            "Nobody is selling for this event right now. Set a price alert below and we'll tell you when one shows up, or sell yours.",
-          )}
-          title={t('Nothing on sale yet')}
-        >
+        <DentroUiEmptyState icon="pricetags-outline" title={t('Nothing on sale')}>
           <Link asChild href={{ pathname: '/market/sell', params: { event: eventId } }}>
             <Button size="sm" variant="outline">
               {t('Sell a side-event ticket')}
@@ -117,7 +109,7 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
       ))}
       <MarketFeatureEventChat event={e} eventId={eventId} />
       <AlertsFeatureCard eventId={eventId} listings={listings.data?.listings ?? []} />
-      <DentroUiAttribution extra={t('local-currency prices converted with live rates')} />
+      <DentroUiAttribution extra={t('live rates')} />
     </ShellUiPage>
   )
 }

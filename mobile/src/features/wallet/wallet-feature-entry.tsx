@@ -29,7 +29,7 @@ export function WalletFeatureEntry() {
           <DentroFeatureSignIn />
           {session ? <DentroFeatureFaucet /> : null}
           <Link asChild href={{ pathname: '/pay', params: { need: '25' } }}>
-            <Button variant="outline">{t('What can pay · your tokens valued by CoinGecko')}</Button>
+            <Button variant="outline">{t('What can pay')}</Button>
           </Link>
           <DentroFeatureSignTest address={account.address} signMessages={wallet.signMessages} />
           <WalletFeatureConnected account={account} wallet={wallet} />

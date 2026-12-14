@@ -15,13 +15,9 @@ export function DentroUiHero() {
         Dentro
       </Text>
       <Text className="text-center font-sans text-base leading-6 text-neutral-500 dark:text-neutral-400">
-        {t('Buy and sell event tickets safely. Payments wait in escrow until you are in.')}
+        {t("Tickets · escrow until you're in")}
       </Text>
-      <DentroUiChip
-        icon="flask-outline"
-        label={t('Solana {network} · test app', { network: API_NETWORK })}
-        tone="warn"
-      />
+      <DentroUiChip icon="flask-outline" label={t('Solana {network} · test', { network: API_NETWORK })} tone="warn" />
     </View>
   )
 }

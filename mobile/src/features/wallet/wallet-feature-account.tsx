@@ -37,7 +37,7 @@ export function WalletFeatureAccount({ account, disconnect }: { account: Account
       toast.show({
         description: formatError(error),
         id: WALLET_DISCONNECT_TOAST_ID,
-        label: t('Could not disconnect wallet'),
+        label: t('Disconnect failed'),
         placement: 'bottom',
         variant: 'danger',
       })
