@@ -62,7 +62,7 @@ export function MarketUiEventVotes({
         style={{
           alignItems: 'center',
           backgroundColor: on ? colors.acc : 'transparent',
-          borderColor: on ? colors.acc : undefined,
+          ...(on ? { borderColor: colors.acc } : null),
           borderRadius: radii.pill,
           borderWidth: 1,
           flexDirection: 'row',
@@ -75,7 +75,7 @@ export function MarketUiEventVotes({
         <Ionicons color={on ? colors.accInk : colors.accSoft} name={on ? icon : `${icon}-outline`} size={16} />
         <Text
           className={on ? undefined : 'text-neutral-900 dark:text-white'}
-          style={{ color: on ? colors.accInk : undefined, fontSize: 14, fontWeight: '600' }}
+          style={{ ...(on ? { color: colors.accInk } : null), fontSize: 14, fontWeight: '600' }}
         >
           {String(n)}
         </Text>
