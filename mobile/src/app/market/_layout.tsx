@@ -9,6 +9,7 @@ export default function MarketLayout() {
         { name: '[event]', title: tk('Event'), icon: 'calendar-outline' },
         { name: 'listing/[id]', title: tk('Listing'), icon: 'ticket-outline' },
         { name: 'sell', title: tk('Sell a ticket'), icon: 'pricetag-outline' },
+        { name: 'pay', title: tk('What can pay'), icon: 'pie-chart-outline' },
       ]}
     />
   )

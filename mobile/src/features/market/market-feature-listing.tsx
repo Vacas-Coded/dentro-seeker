@@ -389,7 +389,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
             {t('Get test USDC · {amount}', { amount: usdc(total) })}
           </Button>
         )}
-        <Link asChild href={{ pathname: '/pay', params: { need: String(total) } }}>
+        <Link asChild href={{ pathname: '/market/pay', params: { need: String(total) } }}>
           <Button variant="ghost">{t('What can pay')}</Button>
         </Link>
         <Text
