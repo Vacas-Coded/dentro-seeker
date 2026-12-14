@@ -192,7 +192,9 @@ async function main() {
   // 3. Buy the cheapest listing that is not ours into the escrow (Listing › Pay).
   const mine = (l) => l.seller?.id && l.seller.id === me?.profile?.id
   const buyable = listings
-    .filter((l) => !mine(l) && l.status === 'active' && +l.price_usdc + 1 < wallet.usdc)
+    // a ticket (kind "transfer") can only be paid once Dentro holds it (custody "held"); "send"/"review" → ticket_not_in_custody
+    .filter((l) => !mine(l) && l.status === 'active' && (l.kind === 'qr' || l.custody === 'held'))
+    .filter((l) => +l.price_usdc + 1 < wallet.usdc)
     .sort((a, b) => a.price_usdc - b.price_usdc)
   let bought = null
   await step('buy into escrow (POST /orders → sign → submit)', async () => {
