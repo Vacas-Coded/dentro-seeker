@@ -113,6 +113,8 @@ export const dentro: Record<string, string> = {
   DEC: 'DIC',
   TBA: 'PEND.',
   'Check the amount': 'Revisa el importe',
+  'No route · try another token': 'Sin ruta · prueba otro token',
+  'Router busy · retry': 'Router ocupado · reintenta',
   'Already the price · buy it': 'Ya es el precio · cómprala',
   'Min offer: half price': 'Oferta mín.: mitad del precio',
   'Below seller collateral': 'Bajo la garantía del vendedor',

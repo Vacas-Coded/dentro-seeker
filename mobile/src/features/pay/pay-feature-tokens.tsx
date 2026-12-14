@@ -21,6 +21,7 @@ import {
   toLocal,
   unitPrice,
 } from '@/features/pay/pay-format'
+import { PayFeatureSimulate } from '@/features/pay/pay-feature-simulate'
 import { useSession } from '@/features/session/use-session'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
@@ -48,8 +49,11 @@ function Metric({ label, value, cls }: { label: string; value: string; cls?: str
   )
 }
 
-function TokenCard({ tok, cur, rates }: { tok: WalletToken; cur: Currency; rates?: UsdcRates }) {
+type SimProps = { need: number; slippageBps: number; open: boolean; onToggle: () => void }
+
+function TokenCard({ tok, cur, rates, sim }: { tok: WalletToken; cur: Currency; rates?: UsdcRates; sim: SimProps }) {
   const t = useT()
+  const canSim = tok.status !== 'usdc' && tok.price_usd != null
   const c = chip(tok)
   const ch = change24h(tok)
   const value = toLocal(tok.value_usd, cur, rates)
@@ -139,6 +143,14 @@ function TokenCard({ tok, cur, rates }: { tok: WalletToken; cur: Currency; rates
             .join(' · ')}
         </Text>
       ) : null}
+      {canSim ? (
+        <Button size="sm" variant={sim.open ? 'primary' : 'outline'} onPress={sim.onToggle}>
+          {sim.open
+            ? t('Pay with {symbol} ▴', { symbol: tok.symbol || '?' })
+            : t('Pay with {symbol} ▾', { symbol: tok.symbol || '?' })}
+        </Button>
+      ) : null}
+      {canSim && sim.open ? <PayFeatureSimulate need={sim.need} slippageBps={sim.slippageBps} tok={tok} /> : null}
     </Card>
   )
 }
@@ -192,6 +204,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
   const [other, setOther] = useState<string | null>(example ? EXAMPLE_ADDRESS : null)
   const [typed, setTyped] = useState('')
   const [showBlocked, setShowBlocked] = useState(false)
+  const [simMint, setSimMint] = useState<string | null>(null)
   const address = other ?? connected
   const q = useQuery({
     enabled: !!address,
@@ -206,6 +219,12 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
   const total = list.reduce((a, x) => a + (x.value_usd ?? 0), 0)
   const paper = blockedList.reduce((a, x) => a + (x.value_usd ?? 0), 0)
   const validTyped = BASE58.test(typed.trim())
+  const simFor = (x: WalletToken): SimProps => ({
+    need,
+    slippageBps: q.data?.rules?.slippageBps ?? 100,
+    open: simMint === x.mint,
+    onToggle: () => setSimMint((m) => (m === x.mint ? null : x.mint)),
+  })
 
   return (
     <ShellUiPage onRefresh={address ? () => void q.refetch() : undefined} refreshing={q.isRefetching}>
@@ -331,7 +350,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
           </Card>
           {q.data?.rules ? <Rules rules={q.data.rules} /> : null}
           {payable.map((x) => (
-            <TokenCard key={x.mint} cur={cur} rates={rates.data} tok={x} />
+            <TokenCard key={x.mint} cur={cur} rates={rates.data} sim={simFor(x)} tok={x} />
           ))}
           {/* Blocked tokens (mostly unpriced or $0-liquidity spam) stay folded so the ones that can pay come first. */}
           {blocked ? (
@@ -339,7 +358,9 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
               {showBlocked ? t('{n} blocked ▴', { n: blocked }) : t('{n} blocked ▾', { n: blocked })}
             </Button>
           ) : null}
-          {showBlocked ? blockedList.map((x) => <TokenCard key={x.mint} cur={cur} rates={rates.data} tok={x} />) : null}
+          {showBlocked
+            ? blockedList.map((x) => <TokenCard key={x.mint} cur={cur} rates={rates.data} sim={simFor(x)} tok={x} />)
+            : null}
           {q.data?.hidden ? (
             <Text className="font-sans text-xs text-neutral-500">{t('+{n} more', { n: q.data.hidden })}</Text>
           ) : null}
