@@ -15,18 +15,19 @@ test USDC: no real money moves.
 
 1. Install the APK on a Seeker or any Android phone with a Mobile Wallet Adapter wallet (Seed Vault, Phantom, Solflare, or the
    [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/tree/main/android/fakewallet) for testing), set to **devnet**.
-2. **Wallet** tab → **Connect Wallet** (MWA) → **Sign in with wallet** (Sign In With Solana; nothing is paid).
-3. **Wallet** → **Get 100 test USDC** (devnet faucet run by the server: you need no SOL).
+2. **Profile** → **Wallet** → **Connect Wallet** (MWA) → **Sign in with wallet** (Sign In With Solana; nothing is paid).
+3. **Profile** → **Wallet** → **Get 100 test USDC** (devnet faucet run by the server: you need no SOL).
 4. **Market** (prices in the currency you picked at first run: USD / EUR / GBP / AED; change it in **Profile** → **Settings**)
    → open an event → open a listing → **Pay** → approve in the wallet.
-   The payment is locked in the escrow on devnet; the ticket QR appears in **Tickets** and stays there offline.
+   The payment is locked in the escrow on devnet; the ticket QR appears in **Tickets** and stays there offline;
+   your own listings are under **Tickets** → **My listings**.
 5. **Market** → **Sell a side-event ticket** → pick a side event → **Use a sample QR** (or scan / pick a screenshot of a real Luma QR)
    → type a price in your currency (you see the USDC value from CoinGecko) → **Put it on sale**.
-6. **Wallet** → **What can pay**: every token in any Solana wallet valued by CoinGecko (price, 24 h change, liquidity), and which
+6. **Profile** → **Wallet** → **What can pay**: every token in any Solana wallet valued by CoinGecko (price, 24 h change, liquidity), and which
    ones could pay and why. A fresh devnet wallet has no mainnet tokens: tap **Example wallet** or paste any address.
 7. **Market** → **Market stats** (volume, sales, floor, 24 h / 7 d change) → open an event: its **Stats** with volume per day, 👍 / 👎
    on the event, and the event **Chat** (sign in to write; long-press a message to report it). Tap a name in the chat to write to that
-   person in private (**Profile** → **Messages**).
+   person in private (**Chats** tab).
 8. **Profile** → **Points**: claim the daily points; you also get points when an order you bought or sold is released (1 per USDC)
    and once per event you went to. Points have no cash value.
 

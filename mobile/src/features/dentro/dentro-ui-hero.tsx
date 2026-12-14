@@ -5,7 +5,7 @@ import { DentroUiChip, DentroUiLogoMark } from '@/features/dentro/dentro-ui-kit'
 import { fonts } from '@/features/shell/theme'
 import { useT } from '@/i18n/i18n'
 
-/** Brand block of the Wallet tab: logo tile, gradient-coloured wordmark in the display face, test-network chip. */
+/** Brand block of Profile › Wallet: logo tile, gradient-coloured wordmark in the display face, test-network chip. */
 export function DentroUiHero() {
   const t = useT()
   return (

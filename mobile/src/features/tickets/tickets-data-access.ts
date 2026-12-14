@@ -53,3 +53,13 @@ export function useTicket(address: string | undefined, id: string, enabled: bool
     },
   })
 }
+
+/** Listings you put up for sale (GET /listings?mine=1, server-filtered to the signed-in seller). */
+export function useMyListings(address: string | undefined, enabled: boolean) {
+  return useQuery({
+    enabled: !!address && enabled,
+    queryKey: ['dentro', 'my-listings', address],
+    queryFn: async () => (await api.myListings()).listings,
+    staleTime: 15_000,
+  })
+}

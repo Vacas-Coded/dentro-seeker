@@ -11,7 +11,7 @@ import {
 
 // Same plain-English copy as the web app (web/real.js ERR), test-app wording.
 const ERR: Record<string, string> = {
-  insufficient_funds: tk('Not enough USDC · top up in Wallet'),
+  insufficient_funds: tk('Not enough USDC · top up in Profile › Wallet'),
   listing_unavailable: tk('Being bought · try another'),
   own_listing: tk("That's your own listing"),
   bad_amount: tk('Check the amount'),

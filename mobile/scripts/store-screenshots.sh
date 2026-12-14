@@ -104,7 +104,7 @@ link "dentro:///market/$EVENT"
 shot 05-event 8
 link "dentro:///market/listing/$LISTING"
 shot 06-listing 8
-link "dentro:///pay?example=1&need=25"
+link "dentro:///profile/pay?example=1&need=25"
 shot 07-what-can-pay 20
 adb shell input swipe 540 1600 540 300 400
 sleep 1
@@ -126,7 +126,10 @@ tap_text "Send feedback"
 shot 14-feedback 4
 adb shell input keyevent KEYCODE_BACK
 sleep 1
-link "dentro:///"
+# Chats took the Wallet's place in the tab bar; the wallet opens from Profile › Wallet (feedback bca2474b).
+link "dentro:///chats"
+shot 12-chats 6
+link "dentro:///profile"
 sleep 3
 tap_text Wallet
 shot 12-wallet 6

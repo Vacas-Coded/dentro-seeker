@@ -103,15 +103,17 @@ function AppTabs() {
           title: t('Sell'),
         }}
       />
+      {/* Chats instead of Wallet (feedback bca2474b): the wallet now opens from Profile › Wallet. */}
       <Tabs.Screen
-        name="(wallet)"
+        name="chats"
         options={{
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon color={color as string} focused={focused} name={focused ? 'wallet' : 'wallet-outline'} />
+            <TabIcon color={color as string} focused={focused} name={focused ? 'chatbubbles' : 'chatbubbles-outline'} />
           ),
-          title: t('Wallet'),
+          title: t('Chats'),
         }}
       />
+      <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen
         name="tools"
         options={{

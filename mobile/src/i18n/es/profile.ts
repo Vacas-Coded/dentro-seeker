@@ -64,7 +64,7 @@ export const profile: Record<string, string> = {
   'Show all': 'Ver todo',
   'No points': 'Sin puntos',
   'Points have no cash value.': 'Los puntos no tienen valor en dinero.',
-  Messages: 'Mensajes',
+  Chats: 'Chats',
   'Sign in to chat': 'Entra para chatear',
   'Loading your messages...': 'Cargando tus mensajes...',
   'No messages': 'Sin mensajes',

@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { Link } from 'expo-router'
 import { Button } from 'heroui-native/button'
+import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import type { Order } from '@/api/types'
@@ -20,6 +21,7 @@ import { $expired } from '@/features/session/session-store'
 import { useSession } from '@/features/session/use-session'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ACTIVE, useMyOrders } from '@/features/tickets/tickets-data-access'
+import { type TicketsTab, TicketsFeatureListings, TicketsUiTabs } from '@/features/tickets/tickets-feature-listings'
 import { loadOrders } from '@/features/tickets/tickets-store'
 import { tk, useT } from '@/i18n/i18n'
 
@@ -136,6 +138,17 @@ function SavedTickets({ address }: { address: string }) {
   )
 }
 
+/** Signed in: your tickets, or your own listings (feedback f1344712). */
+function TicketsTabs() {
+  const [tab, setTab] = useState<TicketsTab>('tickets')
+  return (
+    <>
+      <TicketsUiTabs tab={tab} onChange={setTab} />
+      {tab === 'tickets' ? <TicketsList /> : <TicketsFeatureListings />}
+    </>
+  )
+}
+
 export function TicketsFeatureList() {
   const t = useT()
   const { address } = useSession()
@@ -144,7 +157,7 @@ export function TicketsFeatureList() {
   return (
     <ShellUiPage>
       <SessionUiGate fallback={savedFor ? <SavedTickets address={savedFor} /> : null} why={t('Sign in to see tickets')}>
-        <TicketsList />
+        <TicketsTabs />
       </SessionUiGate>
     </ShellUiPage>
   )
