@@ -12,6 +12,7 @@ import type {
   MadeOffer,
   MeResponse,
   Order,
+  PayQuote,
   SubmittedOrder,
   UsdcRates,
   WalletTokens,
@@ -211,12 +212,13 @@ export const api = {
     ),
 
   // How a main-event ticket is handed over (public): flow "platform" = transfer it on Luma to Dentro's address.
-  lumaInfo: (event: string) =>
+  // With kind "qr" + side: the Luma page of that side event (url null for the test app's sample events).
+  lumaInfo: (event: string, kind: 'transfer' | 'qr' = 'transfer', side?: string) =>
     apiFetch<{
       luma_only: boolean
       flow?: 'platform' | 'upload' | 'qr'
       luma?: { evt: string | null; name: string | null; url: string | null; transfer: boolean } | null
-    }>(`/listings?${qs({ luma_info: 1, event, kind: 'transfer' })}`),
+    }>(`/listings?${qs({ luma_info: 1, event, kind, side: kind === 'qr' ? side : undefined })}`),
 
   // Test app only: a sample Luma transfer email for your ticket listing, through the real custody pipeline.
   custodySim: (id: string) =>
@@ -239,6 +241,9 @@ export const api = {
 
   // Mainnet: values every token of any wallet with CoinGecko and says which can pay `need` USDC.
   walletTokens: (address: string, need?: number) => apiFetch<WalletTokens>(`/pay?${qs({ tokens: 1, address, need })}`),
+  // Mainnet, read-only: Jupiter route to get `usdc` USDC out of `mint`, checked against CoinGecko. Nothing is signed.
+  payQuote: (mint: string, usdc: number) =>
+    apiFetch<{ quote: PayQuote }>(`/pay?${qs({ quote: 1, mint, usdc: Math.round(usdc * 100) / 100 })}`),
 
   orders: () => apiFetch<{ orders: Order[] }>('/orders', { auth: true }),
   order: (id: string, withQr = false) =>

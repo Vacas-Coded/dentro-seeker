@@ -49,4 +49,5 @@ export const tickets: Record<string, string> = {
   'Freezes payment · review ≤7 days': 'Congela el pago · revisión ≤7 días',
   'Freeze & report': 'Congelar y reportar',
   Back: 'Atrás',
+  'Open on Luma ↗': 'Abrir en Luma ↗',
 }

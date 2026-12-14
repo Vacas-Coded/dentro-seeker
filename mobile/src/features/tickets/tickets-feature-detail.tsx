@@ -1,7 +1,11 @@
 import { useStore } from '@nanostores/react'
+import { useQuery } from '@tanstack/react-query'
+import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Image, Linking, Text, View } from 'react-native'
 
+import { api } from '@/api/client'
+import type { Order } from '@/api/types'
 import { eventOf, itemName } from '@/features/catalog/catalog'
 import { usdc } from '@/features/catalog/money'
 import { DentroUiErrorState } from '@/features/dentro/dentro-ui-error-state'
@@ -33,6 +37,31 @@ const SIG_LABEL: Record<string, string> = {
   issue: tk('Frozen'),
   resolve: tk('Decision'),
   auto_released: tk('Auto payout'),
+}
+
+/**
+ * Papito b34bd0e3: the event's Luma page, where the buyer also finds their Luma QR (signed in on Luma). Public call
+ * (GET /listings?luma_info=1). Hidden when the event has no Luma page (e.g. the test app's sample side events).
+ * The Luma QR itself can't be shown here: Luma has no API for a guest's own ticket without their Luma account.
+ */
+function OpenOnLuma({ listing }: { listing: Order['listing'] }) {
+  const t = useT()
+  const kind = listing.kind === 'qr' ? 'qr' : 'transfer'
+  const side = listing.side_id ?? undefined
+  const q = useQuery({
+    enabled: kind === 'transfer' || !!side,
+    queryKey: ['dentro', 'luma-info', listing.event_id, kind, side],
+    queryFn: () => api.lumaInfo(listing.event_id, kind, side),
+    retry: false,
+    staleTime: 60 * 60_000,
+  })
+  const url = q.data?.luma?.url
+  if (!url || !/^https:\/\/(www\.)?(lu\.ma|luma\.com)\//.test(url)) return null
+  return (
+    <Button size="sm" variant="outline" onPress={() => void Linking.openURL(url)}>
+      {t('Open on Luma ↗')}
+    </Button>
+  )
 }
 
 function Ticket({ id }: { id: string }) {
@@ -82,6 +111,7 @@ function Ticket({ id }: { id: string }) {
           {o.listing.kind === 'transfer' ? t('Sent to your email') : t('QR not saved · open online once')}
         </Text>
       ) : null}
+      {offline ? null : <OpenOnLuma listing={o.listing} />}
       <Card className="gap-1 p-4">
         <Card.Body className="gap-1">
           <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">

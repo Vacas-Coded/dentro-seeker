@@ -73,6 +73,23 @@ export type WalletToken = {
   data_source: string | null
 }
 
+/** GET /api/pay?quote=1 (read-only Jupiter quote, exact USDC out, checked against CoinGecko). */
+export type PayQuote = {
+  mint: string
+  symbol: string | null
+  usdc_out: number
+  in_amount: number
+  in_max: number
+  price_impact: number
+  cost_usd: number
+  overpay: number
+  price_usd: number
+  route: string[]
+  slippage_bps: number
+  ok: boolean
+  reason: string
+}
+
 export type WalletTokens = {
   network: 'solana-mainnet'
   address: string
