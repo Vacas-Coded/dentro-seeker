@@ -14,13 +14,13 @@ Fuente: documentación oficial, revisada el 12-dic-2026 (https://docs.solanamobi
 | Icono 512x512 sin transparencias | `dapp-store/icon-512.png` |
 | Banner 1200x600 | `dapp-store/banner-1200x600.png` |
 | Imagen destacada 1200x1200 (por si la piden) | `dapp-store/feature-graphic-1200x1200.png` |
-| Capturas del móvil (1080x1920) | `dapp-store/screenshots/` |
+| Capturas del móvil (1080x1920) | `dapp-store/screenshots/` (hechas por CI con v0.6.1; ver el aviso en `config.yaml`) |
 | Nombre, descripción corta y larga, categoría, enlaces | `dapp-store/config.yaml` (copiar y pegar) |
 | Novedades de esta versión ("What's New") | `dapp-store/release-notes.txt` |
 | Instrucciones para el revisor | `reviewer_notes` en `config.yaml` |
 | Política de privacidad (con apartado para la app Android) | https://dentro.cloud/privacy |
 | Condiciones de uso | https://dentro.cloud/terms |
-| APK firmado con la clave propia de Dentro (no la de pruebas) | GitHub → Releases → v0.3.0 → el archivo `.apk` |
+| APK firmado con la clave propia de Dentro (no la de pruebas) | GitHub → Releases → v0.6.0 → `dentro-seeker-0.6.0-0a5e810.apk` |
 
 ## Antes de empezar: qué necesitáis
 
@@ -31,17 +31,18 @@ Fuente: documentación oficial, revisada el 12-dic-2026 (https://docs.solanamobi
 3. **Un poco de SOL de verdad (mainnet) en esa wallet**: con **0,1 SOL** sobra (hoy unos 6 $). Sirve para crear dos
    "NFT" que son el registro de la app y de la versión en la blockchain. La documentación no da una cifra exacta; lo
    normal es gastar bastante menos. Es dinero real: que lo apruebe quien pone el dinero.
-4. **Documento de identidad** para la verificación (KYC si publicáis como persona; KYB si es como empresa).
+4. **Documento de identidad** para la verificación (KYB de la organización de Redox; KYC solo si se publicara como persona).
 5. Un **email de contacto y de soporte**. En `config.yaml` está puesto `send.dentro@gmail.com` (Redox, 13-dic). La
    política de privacidad y los términos aún dicen el antiguo hasta que se apruebe la PR de sides-app que los cambia.
 
 ## Paso a paso
 
-### 1. Crear la cuenta de publicador
-1. Entrad en https://publish.solanamobile.com y pulsad **Sign up**.
-2. Poned email, nombre y contraseña. Os llega un código al email: escribidlo.
-3. Elegid **Individual** (persona) u **Organization** (empresa).
-4. Nombre del publicador: `Dentro` (o vuestro nombre legal). Web: `https://dentro.cloud`.
+### 1. Cuenta de publicador: la organización de Redox
+La app se publica con la **organización de Redox** en el portal (tipo **Organization**, verificación KYB), no con una cuenta
+personal nueva.
+1. Entrad en https://publish.solanamobile.com con la cuenta de esa organización. Si aún no existe, pulsad **Sign up**, poned
+   email, nombre y contraseña, escribid el código que llega al email y elegid **Organization**.
+2. Nombre del publicador: `Dentro` (o el nombre legal de la organización). Web: `https://dentro.cloud`.
 
 ### 2. Verificar la identidad (KYC/KYB)
 1. El portal os pide la verificación. Seguid los pasos (foto del documento y selfie, o datos de la empresa).
@@ -78,8 +79,8 @@ El almacenamiento por defecto (Cloudflare R2) vale; no hay que cambiar nada en S
 
 ### 5. Subir la versión ("New Version")
 1. Id a **Releases** → **New Version**.
-2. Subid el **APK** de la release v0.3.0 de GitHub (descargadlo de
-   https://github.com/Vacas-Coded/dentro-seeker/releases/tag/v0.3.0) o pegad su enlace de descarga.
+2. Subid el **APK** de la release v0.6.0 de GitHub (descargadlo de
+   https://github.com/Vacas-Coded/dentro-seeker/releases/download/v0.6.0/dentro-seeker-0.6.0-0a5e810.apk) o pegad ese enlace.
 3. **What's New**: pegad `release-notes.txt`.
 4. Si hay un campo de notas para el revisor, pegad `reviewer_notes` de `config.yaml`.
 5. Pulsad **Submit** y **aprobad todas las firmas** que pida la wallet (crean el "Release NFT").
@@ -98,7 +99,7 @@ El almacenamiento por defecto (Cloudflare R2) vale; no hay que cambiar nada en S
 ## Comprobado por el agente (requisitos técnicos del APK)
 - Versión de release, no de depuración; firmada con la clave propia de Dentro (`CN=Dentro`), no con la de pruebas.
 - Incluye `arm64-v8a` (Seeker) y `x86_64` (emuladores). `minSdk` 24, `targetSdk` 36.
-- `versionCode` 3 (0.3.0); sube en cada versión.
+- `versionCode` 17 (0.6.0); sube en cada versión.
 - Paquete `fun.dentro.seeker`. No lleva claves ni secretos (la clave de CoinGecko vive en el servidor).
 - Sin anuncios ni analítica. Las librerías de Google que trae Expo (Firebase para push, ML Kit para leer QR) no son
   obligatorias para usar la app: las alertas son notificaciones locales y Seeker trae Google Play Services.

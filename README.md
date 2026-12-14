@@ -118,15 +118,15 @@ cd mobile && npm ci && npx expo run:android     # needs Android SDK + a device/e
 
 - **Devnet only.** The main app on mainnet shows payments as "Coming soon" until the escrow is audited; this APK points at the test API.
 - **Offers** are in the app (make / withdraw an offer on a listing, money locked in the escrow, v0.5.2). **Chat** is in the app since
-  v0.5.6: one public room per event and private 1:1 chats. Writing to a seller from a listing still opens the Dentro web app, which has
-  its own sign-in (email or wallet via Privy), so the web account is not the same as the wallet-signed-in app account for now.
+  v0.5.6: one public room per event and private 1:1 chats. Writing to a seller from a listing opens that private chat inside the app
+  (#46, since v0.5.8); the Dentro web app keeps its own sign-in (email or wallet via Privy), separate from the wallet-signed-in app account.
 - **Selling** is for side-event Luma QRs only (main-event ticket transfers stay on the web). Real Luma QRs are checked by the server's
   QR reviewer; a manual-review verdict means Dentro checks it by hand before it goes live.
 - **Price alerts** are checked every minute while the app is running (local notification); no server push yet.
 - **"What can pay"** values mainnet tokens (CoinGecko prices real assets); paying with a non-USDC token is a web-only beta on mainnet.
 - **Seed Vault on a real Seeker** blocked payments from the old `*.vercel.app` address as "Scam site detected". Since v0.5.7 the app
-  signs in and pays under Dentro's own domain `dentro.cloud`, which is the fix, but that is not confirmed on a physical Seeker yet;
-  Phantom or Solflare on devnet work today.
+  signs in and pays under Dentro's own domain `dentro.cloud`, which should fix it, but that is still not confirmed on a physical Seeker
+  (v0.6.0 included); Phantom or Solflare on devnet work today.
 - Tested by CI (typecheck, lint, secret scan, signed APK build, screenshots of the release APK on an emulator in EN and ES, signed-in
   API E2E on devnet) and offline unit checks; manual tests on a physical Seeker are pending.
 
