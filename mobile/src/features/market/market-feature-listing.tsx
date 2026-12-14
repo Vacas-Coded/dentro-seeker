@@ -4,6 +4,7 @@ import { Link, router } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Input } from 'heroui-native/input'
+import { useToast } from 'heroui-native/toast'
 import { useState } from 'react'
 import { Linking, Text, View } from 'react-native'
 
@@ -27,6 +28,7 @@ import { DentroUiOpenOnWeb } from '@/features/dentro/dentro-ui-open-on-web'
 import { useListing } from '@/features/market/market-data-access'
 import { MarketFeatureOffer } from '@/features/market/market-feature-offer'
 import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
+import { openDm } from '@/features/profile/profile-messages'
 import { listingDay } from '@/features/market/market-ui-listing-row'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { useSession } from '@/features/session/use-session'
@@ -152,8 +154,37 @@ export function MarketFeatureListing({ id }: { id: string }) {
       <SessionUiGate why={t('Buying needs your wallet: you approve the payment in it, in one step.')}>
         <MarketFeatureBuyOrOwn listing={listing} total={cost.tot} />
       </SessionUiGate>
-      <DentroUiOpenOnWeb label={t('Message the seller on the Dentro web app')} path={`/?l=${listing.id}`} />
+      <MarketFeatureMessageSeller listing={listing} />
+      <DentroUiOpenOnWeb label={t('Open this listing on the Dentro web app')} path={`/?l=${listing.id}`} />
     </ShellUiPage>
+  )
+}
+
+/** Write to the seller in the app (1:1 chat, #31), not on the web. Hidden on your own listing. */
+function MarketFeatureMessageSeller({ listing }: { listing: Listing }) {
+  const t = useT()
+  const toast = useToast().toast
+  const signedIn = !!useSession().session
+  const { profile } = useProfile()
+  const seller = listing.seller
+  if (!seller?.id || (profile && seller.id === profile.id)) return null
+  return (
+    <Button
+      accessibilityHint={t('Only the two of you can read a private chat.')}
+      onPress={() => {
+        if (!signedIn) {
+          toast.show({ id: 'message-seller', label: t('Sign in with your wallet first'), placement: 'bottom' })
+          return
+        }
+        openDm({ id: seller.id, name: seller.name || t('Dentro user') })
+      }}
+      variant="outline"
+    >
+      <View className="flex-row items-center justify-center gap-2">
+        <Ionicons color={colors.acc} name="chatbubbles-outline" size={18} />
+        <Button.Label>{t('Message the seller')}</Button.Label>
+      </View>
+    </Button>
   )
 }
 

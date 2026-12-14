@@ -142,7 +142,8 @@ export const market: Record<string, string> = {
     'Inicia sesión con tu wallet para vender: es tu cuenta de Dentro y donde cobras.',
   'Your currency is {cur}.': 'Tu moneda es {cur}.',
   'Change it in Settings': 'Cámbiala en Ajustes',
-  'Message the seller on the Dentro web app': 'Escribe al vendedor en la web de Dentro',
+  'Message the seller': 'Escribir al vendedor',
+  'Open this listing on the Dentro web app': 'Abrir este anuncio en la web de Dentro',
   'This is your listing': 'Este anuncio es tuyo',
   "You can't buy or make an offer on your own ticket. Buyers see it in the market.":
     'No puedes comprar ni hacer una oferta en tu propia entrada. Los compradores la ven en el mercado.',
