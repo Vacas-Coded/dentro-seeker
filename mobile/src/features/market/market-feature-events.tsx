@@ -87,7 +87,7 @@ export function MarketFeatureEvents() {
               onPress={() => setSort(k)}
               style={{
                 backgroundColor: sort === k ? colors.acc : 'transparent',
-                borderColor: sort === k ? colors.acc : undefined,
+                ...(sort === k ? { borderColor: colors.acc } : null),
                 borderRadius: radii.pill,
                 borderWidth: 1,
                 justifyContent: 'center',
@@ -97,7 +97,7 @@ export function MarketFeatureEvents() {
             >
               <Text
                 className={sort === k ? undefined : 'text-neutral-900 dark:text-white'}
-                style={{ color: sort === k ? colors.accInk : undefined, fontSize: 14, fontWeight: '600' }}
+                style={{ ...(sort === k ? { color: colors.accInk } : null), fontSize: 14, fontWeight: '600' }}
               >
                 {label}
               </Text>
