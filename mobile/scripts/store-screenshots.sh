@@ -110,7 +110,8 @@ adb shell input swipe 540 1600 540 300 400
 sleep 1
 adb shell input swipe 540 1600 540 700 400
 shot 08-what-can-pay-tokens 3
-link "dentro:///market/sell"
+# The Sell tab (middle of the tab bar), not /market/sell: the store shot should show Sell selected, with no back arrow.
+link "dentro:///sell"
 shot 09-sell 8
 link "dentro:///tickets"
 shot 10-tickets 6
