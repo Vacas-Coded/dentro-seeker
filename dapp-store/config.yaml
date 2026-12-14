@@ -55,9 +55,9 @@ app:
   languages: ["en-US"]
 
 release:
-  version: "0.6.0" # = expo.version in mobile/app.json at tag v0.6.0 (main is already 0.6.1)
-  version_code: 17 # = expo.android.versionCode at tag v0.6.0; must go up on every release
-  apk: "https://github.com/Vacas-Coded/dentro-seeker/releases/download/v0.6.0/dentro-seeker-0.6.0-0a5e810.apk"
+  version: "0.6.1" # = expo.version in mobile/app.json at tag v0.6.1
+  version_code: 18 # = expo.android.versionCode at tag v0.6.1; must go up on every release
+  apk: "https://github.com/Vacas-Coded/dentro-seeker/releases/download/v0.6.1/dentro-seeker-0.6.1-05652a2.apk"
   signing: "Dentro release key (CN=Dentro, SHA-256 0a3900316f32a35482cff9cbb0201c2701592b34179dc497e043fc7186a5871d). Not the debug key. Every update must use this same key."
   min_sdk: 24
   target_sdk: 36
@@ -67,9 +67,7 @@ release:
     icon: "icon-512.png" # 512x512, no transparency
     banner: "banner-1200x600.png" # 1200x600
     feature_graphic: "feature-graphic-1200x1200.png" # optional (SPEC example); upload if the Portal asks for it
-    screenshots: # 4 to 8, same size: 1080x1920 portrait (9:16), PNG under 3 MB; taken by CI from the v0.6.1 build (UI copy diet, #56).
-      # Not v0.6.0: the APK above (v0.6.0, vc17) still has the longer texts. Point version/version_code/apk to v0.6.1 (vc18) once its
-      # tag and signed APK exist, so the listing matches the APK; or keep v0.6.0 and accept slightly shorter copy in the screenshots.
+    screenshots: # 4 to 8, same size: 1080x1920 portrait (9:16), PNG under 3 MB; taken by CI from the v0.6.1 build (UI copy diet, #56), same as the APK above.
       - "screenshots/01-market-in-your-currency.png"
       - "screenshots/02-listing-escrow.png"
       - "screenshots/03-what-can-pay.png"
