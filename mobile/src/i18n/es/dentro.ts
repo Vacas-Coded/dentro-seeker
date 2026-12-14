@@ -144,4 +144,11 @@ export const dentro: Record<string, string> = {
   'This offer is no longer open': 'Esta oferta ya no está abierta',
   'This offer expired · your money came back': 'Esta oferta caducó · te ha vuelto el dinero',
   'Offers are not available on this app': 'Las ofertas no están disponibles en esta app',
+  'Pick a ticket type': 'Elige un tipo de entrada',
+  'Add the email of your Luma account': 'Añade el email de tu cuenta de Luma',
+  'Tickets for this event are handed over as a file · sell it on the Dentro web app':
+    'Las entradas de este evento se entregan como archivo · véndela desde la web de Dentro',
+  "This event's Luma tickets can't be transferred · sell its QR instead":
+    'Las entradas de Luma de este evento no se pueden transferir · vende su QR',
+  'Ticket handover is not open yet on this app': 'La entrega de entradas aún no está abierta en esta app',
 }

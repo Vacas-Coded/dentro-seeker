@@ -192,7 +192,9 @@ async function main() {
   // 3. Buy the cheapest listing that is not ours into the escrow (Listing › Pay).
   const mine = (l) => l.seller?.id && l.seller.id === me?.profile?.id
   const buyable = listings
-    .filter((l) => !mine(l) && l.status === 'active' && +l.price_usdc + 1 < wallet.usdc)
+    // a ticket (kind "transfer") can only be paid once Dentro holds it (custody "held"); "send"/"review" → ticket_not_in_custody
+    .filter((l) => !mine(l) && l.status === 'active' && (l.kind === 'qr' || l.custody === 'held'))
+    .filter((l) => +l.price_usdc + 1 < wallet.usdc)
     .sort((a, b) => a.price_usdc - b.price_usdc)
   let bought = null
   await step('buy into escrow (POST /orders → sign → submit)', async () => {
@@ -252,8 +254,9 @@ async function main() {
 
   // 6. Sell: sample QR (test app) → dry-run check → publish → remove (cleanup).
   await step('sell with sample QR (+ remove)', async () => {
-    const ev = listings.find((l) => l.kind === 'qr' && l.side_id) || listings.find((l) => l.side_id)
-    if (!ev) throw new Error('no side event to sell on')
+    // a side event on the market, else one of the catalogue (the run may have just bought the only QR on sale)
+    const ev = listings.find((l) => l.kind === 'qr' && l.side_id) ||
+      listings.find((l) => l.side_id) || { event_id: 'token27', side_id: 't1' }
     const s = await call('/listings?sample_qr=1', {
       method: 'POST',
       auth: true,
@@ -284,6 +287,38 @@ async function main() {
     const seen = my.some((x) => x.id === id)
     await call(`/listings?id=${encodeURIComponent(id)}`, { method: 'DELETE', auth: true })
     return `check ${chk.verdict} · listed ${created.listing.status}${created.review ? ' (review)' : ''} · in mine ${seen} · removed`
+  })
+
+  // 6b. Sell a ticket of a main event (R #12, 14-dic): same calls as the Sell form for an "Event ticket" row. luma_info →
+  // listing kind "transfer" with the Luma return email → sample Luma transfer (test app) → remove (cleanup).
+  await step('sell a main-event ticket (+ sample transfer, remove)', async () => {
+    const eventId = 'dasnyc27'
+    const info = await call(`/listings?luma_info=1&event=${eventId}&kind=transfer`)
+    const platform = info.luma_only === true && info.flow === 'platform'
+    const created = await call('/listings', {
+      method: 'POST',
+      auth: true,
+      body: {
+        client_id: `e2e-t-${Date.now()}`,
+        event_id: eventId,
+        kind: 'transfer',
+        tier: 'General Admission',
+        ...(platform ? { flow: 'platform', platform: 'luma', return_email: 'test-e2e-luma@example.com' } : {}),
+        price: 5,
+        currency: 'USD',
+        note: `${TAG}: automatic test listing, removed right away`,
+      },
+    })
+    const id = created.listing.id
+    let sim = 'no custody address'
+    if (created.listing.custody_email) {
+      const r = await call('/listings?custody_sim=1', { method: 'POST', auth: true, body: { id, scenario: 'valid' } })
+      sim = `sample transfer ${r.verdict || r.custody || 'sent'}`
+    }
+    const { listings: my } = await call('/listings?mine=1', { auth: true })
+    const mine = my.find((x) => x.id === id)
+    await call(`/listings?id=${encodeURIComponent(id)}`, { method: 'DELETE', auth: true })
+    return `flow ${info.flow || 'none'} · listed ${created.listing.status}/${created.listing.custody} · ${sim} · custody now ${mine?.custody} · removed`
   })
 
   // 7. Profile › link email + Luma (sides-app#585; older API answers without `linked` and the app keeps it on the phone).

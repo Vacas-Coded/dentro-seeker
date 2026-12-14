@@ -190,22 +190,40 @@ export const api = {
       body,
     }),
 
-  // Sell a side-event QR (same call as the web Sell form). Idempotent per client_id. `review`: Dentro checks it by hand.
-  createListing: (body: {
-    client_id: string
-    event_id: string
-    kind: 'qr'
-    side_id: string
-    price: number
-    currency: Currency
-    note?: string
-    qr: string
-    qr_text?: string
-  }) =>
-    apiFetch<{ listing: Listing; review: boolean; existing?: boolean }>('/listings', {
+  // Sell a side-event QR or a main-event ticket (same call as the web Sell form). Idempotent per client_id.
+  // `review`: Dentro checks it by hand. A ticket (kind "transfer") comes back with custody_email: the Dentro address the
+  // seller transfers it to on Luma (flow "platform"); it goes on sale when that transfer arrives.
+  createListing: (
+    body: {
+      client_id: string
+      event_id: string
+      price: number
+      currency: Currency
+      note?: string
+    } & (
+      | { kind: 'qr'; side_id: string; qr: string; qr_text?: string }
+      | { kind: 'transfer'; tier: string; flow?: 'platform'; platform?: 'luma'; return_email?: string }
+    ),
+  ) =>
+    apiFetch<{ listing: Listing & { custody_email?: string | null }; review: boolean; existing?: boolean }>(
+      '/listings',
+      { method: 'POST', auth: true, body },
+    ),
+
+  // How a main-event ticket is handed over (public): flow "platform" = transfer it on Luma to Dentro's address.
+  lumaInfo: (event: string) =>
+    apiFetch<{
+      luma_only: boolean
+      flow?: 'platform' | 'upload' | 'qr'
+      luma?: { evt: string | null; name: string | null; url: string | null; transfer: boolean } | null
+    }>(`/listings?${qs({ luma_info: 1, event, kind: 'transfer' })}`),
+
+  // Test app only: a sample Luma transfer email for your ticket listing, through the real custody pipeline.
+  custodySim: (id: string) =>
+    apiFetch<{ custody?: string }>('/listings?custody_sim=1', {
       method: 'POST',
       auth: true,
-      body,
+      body: { id, scenario: 'valid' },
     }),
 
   // Test app only: a valid sample Luma check-in QR for a side event, so the sell flow can be tried without a ticket.
