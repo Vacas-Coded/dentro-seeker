@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useStore } from '@nanostores/react'
 import { Button } from 'heroui-native/button'
-import { type ComponentProps, type ReactNode, useState } from 'react'
+import { type ComponentProps, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -19,24 +19,25 @@ type Slide = {
   art: ReactNode
   title: string
   /** At most two short lines (Redox feedback 28ea8e7f: say only the essentials). */
-  points: [string, string]
+  points: string[]
   coingecko?: boolean
 }
 
-// Copy: Redox feedback 28ea8e7f (13-Dec) — one headline and two short lines per card. Escrow lines match programa/ +
-// docs/escrow-minimo.md (funds locked in the order vault until after the event; a report freezes them).
+// Copy: Redox feedback 28ea8e7f (13-Dec) — one headline and at most two short lines per card; cards 2 and 3 reworded by
+// Redox on 15-Dec. Escrow lines match programa/ + docs/escrow-minimo.md (funds locked in the order vault until after the
+// event; a report freezes them).
 const SLIDES: Slide[] = [
   {
     key: 'dentro',
     art: <DentroUiIconTile icon="ticket-outline" size={112} solid />,
     title: tk('Resale tickets'),
-    points: [tk('Buy · sell QRs and tickets'), tk('Offline QR at the door')],
+    points: [tk('Trade tickets and side-event QRs')],
   },
   {
     key: 'coingecko',
     art: <OnboardingUiGecko size={112} />,
-    title: tk('Pay with any token'),
-    points: [tk('Live CoinGecko prices'), tk('What can pay')],
+    title: tk('Pay with any token on Dentro, powered by CoinGecko'),
+    points: [],
     coingecko: true,
   },
   {
@@ -55,22 +56,25 @@ export function OnboardingFeature() {
   const intro = useStore($showIntro)
   const needPrefs = useStore($needPrefs)
   const visible = intro || needPrefs
+  // Android back goes to the previous step (Redox, 15-Dec); on the first step it closes the intro, never the app.
+  const back = useRef<() => void>(null)
   return (
-    <Modal
-      animationType="fade"
-      onRequestClose={() => {
-        if (!needPrefs) finishIntro() // the preferences step can't be skipped
-      }}
-      statusBarTranslucent
-      visible={visible}
-    >
+    <Modal animationType="fade" onRequestClose={() => back.current?.()} statusBarTranslucent visible={visible}>
       {/* mounted on every opening, so the choices start from the saved currency and language */}
-      {visible ? <OnboardingFlow intro={intro} needPrefs={needPrefs} /> : null}
+      {visible ? <OnboardingFlow backRef={back} intro={intro} needPrefs={needPrefs} /> : null}
     </Modal>
   )
 }
 
-function OnboardingFlow({ intro, needPrefs }: { intro: boolean; needPrefs: boolean }) {
+function OnboardingFlow({
+  backRef,
+  intro,
+  needPrefs,
+}: {
+  backRef: RefObject<(() => void) | null>
+  intro: boolean
+  needPrefs: boolean
+}) {
   const t = useT()
   const savedLang = useLang()
   const savedCur = useCurrency()
@@ -106,6 +110,14 @@ function OnboardingFlow({ intro, needPrefs }: { intro: boolean; needPrefs: boole
     if (last) done()
     else setI(i + 1)
   }
+
+  function back() {
+    if (i > 0) setI(i - 1)
+    else done() // the preferences step can't be skipped
+  }
+  useEffect(() => {
+    backRef.current = back
+  })
 
   function pickLang(l: Lang) {
     setLangPick(l)
@@ -176,9 +188,16 @@ function OnboardingFlow({ intro, needPrefs }: { intro: boolean; needPrefs: boole
             ))}
           </View>
         ) : null}
-        <Button isDisabled={!canGo} size="lg" onPress={next}>
-          {last ? t('Get started') : onPrefs ? t('Continue') : t('Next')}
-        </Button>
+        <View className="flex-row gap-3">
+          {i > 0 ? (
+            <Button size="lg" variant="outline" onPress={back}>
+              {t('Back')}
+            </Button>
+          ) : null}
+          <Button className="flex-1" isDisabled={!canGo} size="lg" onPress={next}>
+            {last ? t('Get started') : onPrefs ? t('Continue') : t('Next')}
+          </Button>
+        </View>
         <Text className="text-center font-sans text-sm text-neutral-500 dark:text-neutral-400">
           {onPrefs && !canGo ? t('Pick both') : t('Step {n} of {total}', { n: i + 1, total: steps })}
         </Text>
