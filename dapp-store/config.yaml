@@ -48,7 +48,7 @@ app:
 
     Made for Seeker
     • Sign in with your wallet (Sign In With Solana): no email, no password.
-    • Scan a ticket QR with the camera to check it before you buy or sell.
+    • Scan the ticket QR you sell with the camera; Dentro checks it when you publish.
     • Price alerts: get a notification when a ticket for your event drops under your price.
 
     This version runs on Solana devnet with free test USDC (one tap in the app): no real money moves. Data by CoinGecko API.

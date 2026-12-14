@@ -105,7 +105,7 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
           )}
           title={t('Nothing on sale yet')}
         >
-          <Link asChild href="/market/sell">
+          <Link asChild href={{ pathname: '/market/sell', params: { event: eventId } }}>
             <Button size="sm" variant="outline">
               {t('Sell a side-event ticket')}
             </Button>

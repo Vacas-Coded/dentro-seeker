@@ -37,9 +37,6 @@ export function usePoints() {
   return { ...query, data, claim }
 }
 
-/** sides-app api/_points.js ATTEND (dentro-seeker#33). */
-const ATTEND_POINTS = 10
-
 function reasonText(t: T, reason: string) {
   if (reason === 'purchase') return t('Purchase')
   if (reason === 'sale') return t('Sale')
@@ -73,7 +70,8 @@ function nextClaimAt() {
   return next.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 }
 
-/** Profile › Points (#32): balance, the daily claim button and the latest entries. Points have no cash value. */
+/** Profile › Points (#32): balance, the daily claim button and the latest entries. Feedback 3461a566: no explainer text,
+ * only when the daily claim comes back and the history. */
 export function ProfilePoints() {
   const t = useT()
   const { data, claim } = usePoints()
@@ -114,15 +112,6 @@ export function ProfilePoints() {
         <ToolsUiStatusAlert description={errorText(claim.error)} status="danger" title={t("Couldn't claim")} />
       ) : null}
 
-      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-        {t('Earn points when an order you bought or sold is released (1 per USDC), plus a daily claim.')}
-      </Text>
-      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-        {t('Going to an event adds {n} points once per event, after your order is released with no problem reported.', {
-          n: ATTEND_POINTS,
-        })}
-      </Text>
-
       {rows.length ? (
         <View className="gap-2">
           <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('History')}</Text>
@@ -147,10 +136,6 @@ export function ProfilePoints() {
       ) : (
         <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400">{t('No points yet.')}</Text>
       )}
-
-      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-        {t('Points have no cash value.')}
-      </Text>
     </DentroUiCard>
   )
 }
