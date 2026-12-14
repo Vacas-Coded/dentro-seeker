@@ -128,186 +128,98 @@ adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi s
 adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false > /dev/null || true
 sleep 20
 
-# r01 · first launch: currency (EUR) + language, 3 intro cards, market with stats and likes.
-rec_start r01-onboarding-market
+# Pass 2 (after pass 1 on 15-dic): sign in quietly, then likes, event chat, What can pay (example wallet), Sell form.
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 15
 dismiss_anr
 tap EUR 0
-sleep 1
 adb shell input swipe 540 1300 540 800 700
 sleep 1
 tap English 2
-sleep 1
-shot 00-prefs 1
 tap Continue 0
-shot 01-intro-dentro 2
 tap Next 0
-shot 02-intro-coingecko 3
 tap Next 0
-shot 03-intro-escrow 3
 tap "Get started" 0
 sleep 3
-link "dentro:///market"
-sleep 6
-shot 04-market 1
-scroll 900 3
-shot 05-market-stats 1
-scroll 900 3
-shot 06-market-events 1
-scroll 900 2
-tap "Most wanted" 0 && sleep 3 && shot 07-most-wanted 1
-rec_stop 2
-
-# r02 · Profile › Connect wallet (MWA, TEST wallet) › Sign in with wallet (SIWS) › points + daily claim.
-rec_start r02-signin-points
 link "dentro:///profile"
 sleep 5
-shot 08-profile-out 1
 tap "Connect wallet" 0
 sleep 3
 tap "Sign in with wallet" 2
 wait_for "sign in" "Signed in with wallet" 45
-shot 09-signed-in 1
-scroll 900 2
-shot 10-points 1
-tap "^Claim +" 3 && sleep 5 && shot 11-points-claimed 1
-scroll 900 2
+
+# r09 · Market: stats, then 👍 on an event and the «Most wanted» sort.
+rec_start r09-likes
+link "dentro:///market"
+sleep 6
+scroll 900 3
+shot 40-market-stats 1
+tap "^Want to go ·" 4 && sleep 4
+shot 41-liked 1
+scroll_up 2
+tap "Most wanted" 3 && sleep 4
+shot 42-most-wanted 1
+scroll 900 3
 rec_stop 2
 
-# Listings: cheapest non-TEST, no Luma email step; a second one for the offer. Event with most listings for the chat.
-read -r BUY OFFER < <(curl -s "$API/listings" | python3 -I -c "
-import json, sys
-ls = [l for l in json.load(sys.stdin)['listings'] if l.get('status') == 'active' and l.get('custody_flow') != 'platform'
-      and not str((l.get('seller') or {}).get('name') or '').startswith('TEST') and 3 <= l['price_usdc'] <= 40]
-ls.sort(key=lambda l: l['price_usdc'])
-print(ls[0]['id'] if ls else '-', ls[1]['id'] if len(ls) > 1 else '-')")
+# r10 · Event page: stats, listings, then the event chat at the bottom (one message from the TEST wallet).
 EVENT=$(curl -s "$API/listings" | python3 -I -c "
-import json, sys
+import json, sys, collections
 ls = json.load(sys.stdin)['listings']
-b = [l for l in ls if l['id'] == '$BUY']
-print(b[0]['event_id'] if b else ls[0]['event_id'])")
-log "buy=$BUY offer=$OFFER event=$EVENT"
-
-# r03 · Event page: listings in EUR, Data by CoinGecko API, event chat (one message from the TEST wallet).
-rec_start r03-event-chat
+c = collections.Counter(l['event_id'] for l in ls)
+print(min(c, key=lambda e: c[e]))")
+log "chat event=$EVENT"
+rec_start r10-event-chat
 link "dentro:///market/$EVENT"
 sleep 8
-shot 12-event 1
-scroll 900 3
-shot 13-event-scroll 1
-for i in 1 2 3 4 5; do
-  [ -n "$(find_xy "Write")" ] && break
-  scroll 800 2
+shot 43-event 1
+for i in $(seq 1 14); do
+  [ -n "$(find_xy "Send")" ] && break
+  scroll 700 1
 done
-shot 14-chat 1
-if tap Write 0; then
-  type_text "Anyone going tonight? Selling mine here"
+shot 44-chat 1
+XY=$(find_xy "Send")
+if [ -n "$XY" ]; then
+  set -- $XY
+  adb shell input tap $(($1 - 420)) "$2"
+  type_text "Anyone going tonight? Mine is on Dentro"
   hide_kb
-  tap Send 0 && sleep 5
-  shot 15-chat-sent 1
+  tap Send 0 && sleep 6
+  shot 45-chat-sent 1
+  scroll 900 2
 fi
 rec_stop 2
 
-# r04 · Listing › Pay (TEST wallet signs via the MWA interface) › escrow on devnet › ticket unlocked.
-rec_start r04-listing-buy
-link "dentro:///market/listing/$BUY"
-sleep 8
-shot 16-listing 1
-scroll 1000 3
-shot 17-listing-scroll 1
-scroll_up 2
-tap "^Pay " 4
-sleep 2
-shot 18-paying 0
-wait_for "buy into escrow" "Ready to use||~QR unlocked" 90
-shot 19-paid 2
-rec_stop 3
-
-# r05 · What can pay: the TEST wallet, then the example wallet (price, 24 h, liquidity from CoinGecko).
-rec_start r05-what-can-pay
+# r11 · What can pay: example wallet (price, 24 h change, liquidity, can pay / why not).
+rec_start r11-what-can-pay
 link "dentro:///pay?need=25"
-sleep 15
-shot 20-what-can-pay-mine 1
-scroll 900 3
-shot 21-what-can-pay-mine-scroll 1
-link "dentro:///pay?example=1&need=25"
-sleep 15
-shot 22-what-can-pay-example 1
-scroll 800 3
-shot 23-what-can-pay-tokens 1
-scroll 800 3
-shot 24-what-can-pay-tokens2 1
-rec_stop 2
-
-# r06 · My tickets › ticket QR, then airplane mode: the QR still opens offline.
-rec_start r06-tickets-offline
-link "dentro:///tickets"
-sleep 6
-shot 25-tickets 1
-XY=$(find_xy Active)
-if [ -n "$XY" ]; then
-  set -- $XY
-  adb shell input tap "$1" $(($2 + 220))
-  sleep 6
-fi
-wait_for "ticket QR" "Ticket QR code" 30
-shot 26-ticket-qr 1
-adb shell cmd connectivity airplane-mode enable || true
-adb shell svc wifi disable || true
-adb shell svc data disable || true
-sleep 4
-adb shell input keyevent KEYCODE_BACK
-sleep 3
-shot 27-tickets-offline 1
-XY=$(find_xy Active)
-if [ -n "$XY" ]; then
-  set -- $XY
-  adb shell input tap "$1" $(($2 + 220))
-  sleep 6
-fi
-wait_for "ticket QR offline" "Ticket QR code" 30
-shot 28-ticket-qr-offline 1
-rec_stop 2
-adb shell cmd connectivity airplane-mode disable || true
-adb shell svc wifi enable || true
-adb shell svc data enable || true
 sleep 8
-
-# r07 · Offer on another listing (money locked in escrow), then withdraw (refunded).
-rec_start r07-offer
-link "dentro:///market/listing/$OFFER"
-sleep 8
-tap "Make an offer" 8 || true
-sleep 1
-AMOUNT=$(curl -s "$API/listings" | python3 -I -c "
-import json, sys, math
-l = [x for x in json.load(sys.stdin)['listings'] if x['id'] == '$OFFER'][0]
-print(math.ceil(l['price_usdc'] * 0.6))")
-tap "edit:0" 2
-type_text "$AMOUNT"
-hide_kb
-shot 29-offer-form 1
-tap "^Make offer ·" 4 && wait_for "make an offer" "Offer sent||Sent · confirming||^Your offer:" 90
-shot 30-offer-sent 2
-tap "Withdraw offer" 6 && wait_for "withdraw offer" "Offer withdrawn||Refunded" 60
-shot 31-offer-withdrawn 2
+tap "Example wallet" 0 || tap "Show the example wallet" 0
+wait_for "example wallet" "~total value||Can pay" 40
+shot 46-wcp-example 2
+scroll 700 3
+shot 47-wcp-tokens 1
+scroll 700 3
+shot 48-wcp-tokens2 1
+scroll 700 3
+shot 49-wcp-tokens3 1
 rec_stop 2
 
-# r08 · Wallet tab (devnet balance, free test USDC) and the Sell tab.
-rec_start r08-wallet-sell
-link "dentro:///"
-sleep 3
-tap Wallet 0
-sleep 5
-shot 32-wallet 1
-scroll 900 2
-shot 33-wallet-scroll 1
+# r12 · Sell: event, side event, sample QR, price in EUR → USDC at the CoinGecko rate (not published).
+rec_start r12-sell-price
 link "dentro:///sell"
 sleep 6
-shot 34-sell 1
-scroll 900 3
-shot 35-sell-scroll 1
+shot 50-sell 1
+tap "Sample QR (test app)" 8
+wait_for "sample QR" "Sample QR (test app)" 30
+sleep 2
+tap "Price in EUR" 4 || tap "^Price in" 4
+type_text 25
+hide_kb
+sleep 3
+shot 51-sell-price 1
+scroll 600 3
+shot 52-sell-price2 1
 rec_stop 2
 
 adb shell am broadcast -a com.android.systemui.demo -e command exit > /dev/null || true
