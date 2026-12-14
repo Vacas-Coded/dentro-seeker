@@ -1,11 +1,9 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, View } from 'react-native'
 
 import type { MarketStatsBlock } from '@/api/client'
 import type { Currency, UsdcRates } from '@/api/types'
-import { localPrice, num, usdc } from '@/features/catalog/money'
+import { localPrice, usdc } from '@/features/catalog/money'
 import { DentroUiAvatar, DentroUiCard } from '@/features/dentro/dentro-ui-kit'
-import { colors } from '@/features/shell/theme'
 import { useT } from '@/i18n/i18n'
 
 /** USDC amount in the viewer's currency (CoinGecko rates), USDC when there is no rate yet. */
@@ -31,21 +29,8 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: React
   )
 }
 
-function Change({ pct, label }: { pct: number | null; label: string }) {
-  if (pct === null) return <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">{label} · —</Text>
-  const up = pct > 0
-  const flat = pct === 0
-  const color = flat ? colors.mut : up ? colors.ok : colors.neg
-  return (
-    <View className="flex-row items-center gap-1">
-      {flat ? null : <Ionicons color={color} name={up ? 'arrow-up' : 'arrow-down'} size={11} />}
-      <Text style={{ color, fontSize: 12 }}>{`${label} ${up ? '+' : ''}${num(pct, 1)}%`}</Text>
-    </View>
-  )
-}
-
 /**
- * OpenSea-style stats (dentro-seeker#34): volume, sales, floor, average and 24 h / 7 d change.
+ * OpenSea-style stats (dentro-seeker#34): volume, sales, floor, average. Feedback (Papito, 14-Dec): no green/red change lines.
  * `full` adds the top sellers; the Market header uses the short one. Feedback 41c40de9: no per-day bars on the event,
  * only the totals.
  */
@@ -65,16 +50,8 @@ export function MarketUiStats({
   return (
     <DentroUiCard style={{ gap: 14, padding: 16 }}>
       <View className="flex-row flex-wrap" style={{ columnGap: 12, rowGap: 12 }}>
-        <Tile
-          label={t('Total volume')}
-          sub={<Change label={t('7 d')} pct={stats.change_7d_pct} />}
-          value={money(stats.volume_usdc, cur, rates)}
-        />
-        <Tile
-          label={t('Last 24 h')}
-          sub={<Change label={t('vs day before')} pct={stats.change_24h_pct} />}
-          value={money(stats.volume_24h, cur, rates)}
-        />
+        <Tile label={t('Total volume')} value={money(stats.volume_usdc, cur, rates)} />
+        <Tile label={t('Last 24 h')} value={money(stats.volume_24h, cur, rates)} />
         <Tile
           label={t('Floor price')}
           value={stats.floor_usdc === null ? t('Nothing on sale') : money(stats.floor_usdc, cur, rates)}
