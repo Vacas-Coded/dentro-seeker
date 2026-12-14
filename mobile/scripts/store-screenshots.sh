@@ -67,101 +67,64 @@ tap_text_scroll() {
 }
 link() { adb shell am start -W -a android.intent.action.VIEW -d "$1" "$PKG" > /dev/null; }
 
-# Cold boots (no snapshot) keep the launcher busy for a while: wait for the boot and let it settle before the app.
+# Onboarding-only pass (temporary capture branch for the onboarding PR): the 4 steps in English and Spanish, plus
+# the Back button and the Android back gesture.
 adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
 sleep 20
 dismiss_anr
 adb install -r "$APK"
 adb shell cmd uimode night yes || true
-adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2> /dev/null || true
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null
-# v0.5: a required currency + language step comes first (issue #16): Continue is disabled until both are picked.
-shot 00-prefs-empty 20
-tap_text Continue
+launch() {
+  adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2> /dev/null || true
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null
+}
+launch
+sleep 20
 tap_text USD
 adb shell input swipe 540 1300 540 700 300
 sleep 1
 tap_text English
-shot 00-prefs-picked 2
+shot en-1-prefs 2
 tap_text Continue
-shot 01-intro-dentro 3
+shot en-2-dentro 3
 tap_text Next
-shot 02-intro-coingecko 3
+shot en-3-coingecko 3
 tap_text Next
-shot 03-intro-escrow 3
-tap_text "Get started"
-sleep 2
-link "dentro:///market"
-shot 04-market 8
-
-EVENT=$(curl -s "$API/listings" | python3 -I -c "import json,sys,collections; d=json.load(sys.stdin)['listings']; print(collections.Counter(l['event_id'] for l in d).most_common(1)[0][0])")
-LISTING=$(curl -s "$API/listings?event=$EVENT" | python3 -I -c "import json,sys; print(json.load(sys.stdin)['listings'][0]['id'])")
-echo "event=$EVENT listing=$LISTING"
-link "dentro:///market/$EVENT"
-shot 05-event 8
-link "dentro:///market/listing/$LISTING"
-shot 06-listing 8
-link "dentro:///pay?example=1&need=25"
-shot 07-what-can-pay 20
-adb shell input swipe 540 1600 540 300 400
-sleep 1
-adb shell input swipe 540 1600 540 700 400
-shot 08-what-can-pay-tokens 3
-# The Sell tab (middle of the tab bar), not /market/sell: the store shot should show Sell selected, with no back arrow.
-link "dentro:///sell"
-shot 09-sell 8
-link "dentro:///tickets"
-shot 10-tickets 6
-link "dentro:///profile"
-shot 11-profile 6
-link "dentro:///profile/settings"
-shot 11-settings 6
-# Feedback button (top right of every screen, issue #19): screenshot + text sheet. Not sent from CI.
-link "dentro:///market/listing/$LISTING"
-sleep 6
-tap_text "Send feedback"
-shot 14-feedback 4
+shot en-4-escrow 3
+tap_text Back
+shot en-5-back-button 3
 adb shell input keyevent KEYCODE_BACK
+shot en-6-android-back 3
+adb shell input keyevent KEYCODE_BACK
+shot en-7-android-back-again 3
+# Spanish: fresh install state, Español picked on the first step.
+adb shell pm clear "$PKG"
+launch
+sleep 20
+tap_text EUR
+adb shell input swipe 540 1300 540 700 300
 sleep 1
-link "dentro:///"
-sleep 3
-tap_text Wallet
-shot 12-wallet 6
-# No wallet app on the emulator: Connect wallet must explain it and offer to install one.
-tap_text "Connect wallet"
-shot 13-no-wallet 4
-tap_text OK
-sleep 1
-# Spanish (issue #16): switch the language in Profile › Settings, then a few screens.
-link "dentro:///profile/settings"
-sleep 5
 tap_text "Español"
-shot 15-es-settings 3
-link "dentro:///market"
-shot 16-es-market 6
-link "dentro:///market/listing/$LISTING"
-shot 17-es-listing 6
-link "dentro:///profile"
-shot 18-es-profile 4
-link "dentro:///profile/settings"
-sleep 4
-tap_text_scroll "Ver la introducción otra vez"
-sleep 3
-tap_text "Continuar"
-tap_text "Siguiente"
-shot 19-es-intro-coingecko 3
-tap_text "Siguiente"
-shot 20-es-intro-escrow 3
+shot es-1-prefs 2
+tap_text Continuar
+shot es-2-dentro 3
+tap_text Siguiente
+shot es-3-coingecko 3
+tap_text Siguiente
+shot es-4-escrow 3
+tap_text "Atrás"
+shot es-5-back-button 3
+adb shell input keyevent KEYCODE_BACK
+shot es-6-android-back 3
 adb logcat -d -s ReactNativeJS:V > "$OUT/logcat-reactnativejs.txt" 2>&1 || true
 ls -la "$OUT"
-# The onboarding taps gate every later shot: if any was missed the shots are not the screens they claim to be.
 echo "missed taps: ${MISSED:-none} · ANR dialogs: $ANRS" | tee "$OUT/result.txt"
-for k in USD English Next "Get started"; do
+for k in USD English Continue Next EUR "Español" Continuar Siguiente; do
   if [[ "$MISSED|" == *"|$k|"* ]]; then
-    echo "::error title=screenshots::onboarding tap '$k' missed: these shots are not valid"
+    echo "::error title=screenshots::onboarding tap '$k' missed"
     exit 1
   fi
 done
