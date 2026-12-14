@@ -184,22 +184,16 @@ function ProfileLinkedAccounts() {
   return (
     <DentroUiCard style={{ gap: 14, padding: 16 }}>
       <Text className="font-sans text-lg font-bold text-neutral-900 dark:text-white">{t('Linked accounts')}</Text>
+      {/* Feedback e47c7681: one field for now. It must be the email of your Luma account, so nobody links someone
+          else's email; it is saved as both the contact email and the Luma account. Direct Luma sign-in comes later. */}
       <LinkedField
-        field="email"
-        hint={t('For receipts and to reach you about an order.')}
-        icon="mail-outline"
-        label={t('Email')}
-        link={link}
-        value={linked.email}
-      />
-      <LinkedField
-        field="luma_email"
-        hint={t('The email of your Luma account. Luma tickets you buy on Dentro are transferred there.')}
+        hint={t(
+          'Use the email of your Luma account. Luma tickets you buy on Dentro are transferred there, and we use it for receipts.',
+        )}
         icon="calendar-outline"
-        label={t('Luma account')}
+        label={t('Luma email')}
         link={link}
-        suggestion={linked.email}
-        value={linked.luma_email}
+        value={linked.luma_email ?? linked.email}
       />
       {!linked.synced && (linked.email || linked.luma_email) ? (
         <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
@@ -211,20 +205,16 @@ function ProfileLinkedAccounts() {
 }
 
 function LinkedField({
-  field,
   hint,
   icon,
   label,
   link,
-  suggestion,
   value,
 }: {
-  field: keyof Linked
   hint: string
   icon: IconName
   label: string
   link: (patch: Partial<Linked>) => Promise<{ synced: boolean }>
-  suggestion?: string | null
   value: string | null
 }) {
   const t = useT()
@@ -238,7 +228,7 @@ function LinkedField({
     setBusy(true)
     setError(null)
     try {
-      await link({ [field]: v })
+      await link({ email: v, luma_email: v })
       setEditing(false)
     } catch (e) {
       setError(errorText(e))
@@ -296,11 +286,6 @@ function LinkedField({
             submitBehavior="blurAndSubmit"
             value={text}
           />
-          {suggestion && !value && suggestion !== text ? (
-            <Text className="font-sans text-xs text-brand underline" onPress={() => setText(suggestion)}>
-              {t('Use {email}', { email: suggestion })}
-            </Text>
-          ) : null}
           <View className="flex-row flex-wrap gap-2">
             <Button isDisabled={busy || !valid} size="sm" onPress={() => void save(text.trim().toLowerCase())}>
               {busy ? t('Saving…') : t('Save')}

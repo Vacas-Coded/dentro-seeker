@@ -8,7 +8,6 @@ export default function MarketLayout() {
         { name: 'index', title: tk('Market'), icon: 'bag-handle-outline', logo: true },
         { name: '[event]', title: tk('Event'), icon: 'calendar-outline' },
         { name: 'listing/[id]', title: tk('Listing'), icon: 'ticket-outline' },
-        { name: 'scan', title: tk('Check a QR'), icon: 'qr-code-outline' },
         { name: 'sell', title: tk('Sell a ticket'), icon: 'pricetag-outline' },
       ]}
     />

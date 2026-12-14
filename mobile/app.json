@@ -101,7 +101,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Dentro uses the camera to scan a ticket QR and check it before you buy or sell.",
+          "cameraPermission": "Dentro uses the camera to scan the ticket QR you put on sale.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

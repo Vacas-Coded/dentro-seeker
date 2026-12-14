@@ -8,20 +8,9 @@ import { DentroUiAvatar, DentroUiCard } from '@/features/dentro/dentro-ui-kit'
 import { colors } from '@/features/shell/theme'
 import { useT } from '@/i18n/i18n'
 
-const DAYS = 14
-
 /** USDC amount in the viewer's currency (CoinGecko rates), USDC when there is no rate yet. */
 function money(amount: number, cur: Currency, rates?: UsdcRates) {
   return localPrice({ price_usdc: amount, price_fiat: null, currency: cur }, cur, rates) ?? usdc(amount)
-}
-
-/** Last 14 UTC days, zero where nothing sold (the server only sends days with sales). */
-export function lastDays(byDay: MarketStatsBlock['by_day'], now = Date.now()) {
-  const m = new Map(byDay.map((d) => [d.day, d.volume_usdc]))
-  return Array.from({ length: DAYS }, (_, i) => {
-    const day = new Date(now - (DAYS - 1 - i) * 86_400_000).toISOString().slice(0, 10)
-    return { day, volume_usdc: m.get(day) ?? 0 }
-  })
 }
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: React.ReactNode }) {
@@ -57,7 +46,8 @@ function Change({ pct, label }: { pct: number | null; label: string }) {
 
 /**
  * OpenSea-style stats (dentro-seeker#34): volume, sales, floor, average and 24 h / 7 d change.
- * `full` adds the volume-per-day chart (last 14 days) and the top sellers; the Market header uses the short one.
+ * `full` adds the top sellers; the Market header uses the short one. Feedback 41c40de9: no per-day bars on the event,
+ * only the totals.
  */
 export function MarketUiStats({
   stats,
@@ -71,8 +61,6 @@ export function MarketUiStats({
   full?: boolean
 }) {
   const t = useT()
-  const days = full ? lastDays(stats.by_day) : []
-  const max = Math.max(1, ...days.map((d) => d.volume_usdc))
 
   return (
     <DentroUiCard style={{ gap: 14, padding: 16 }}>
@@ -103,34 +91,6 @@ export function MarketUiStats({
           value={String(stats.sales)}
         />
       </View>
-      {full ? (
-        <View className="gap-2">
-          <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-            {t('Volume per day · last 14 days')}
-          </Text>
-          <View
-            accessibilityLabel={t('Volume per day · last 14 days')}
-            className="flex-row items-end"
-            style={{ gap: 3, height: 64 }}
-          >
-            {days.map((d) => (
-              <View
-                key={d.day}
-                style={{
-                  backgroundColor: d.volume_usdc ? colors.acc : colors.bd2,
-                  borderRadius: 3,
-                  flex: 1,
-                  height: d.volume_usdc ? Math.max(4, (d.volume_usdc / max) * 64) : 2,
-                }}
-              />
-            ))}
-          </View>
-          <View className="flex-row justify-between">
-            <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">{days[0]?.day.slice(5)}</Text>
-            <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">{t('today')}</Text>
-          </View>
-        </View>
-      ) : null}
       {full && stats.top_sellers.length ? (
         <View className="gap-2">
           <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">{t('Top sellers')}</Text>

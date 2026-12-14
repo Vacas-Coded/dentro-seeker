@@ -6,6 +6,7 @@ export const shell: Record<string, string> = {
   Listing: 'Anuncio',
   'Check a QR': 'Comprobar un QR',
   'Sell a ticket': 'Vender una entrada',
+  Sell: 'Vender',
   // Theme switcher
   Dark: 'Oscuro',
   Light: 'Claro',

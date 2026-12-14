@@ -14,6 +14,9 @@ export const profile: Record<string, string> = {
   'The email of your Luma account. Luma tickets you buy on Dentro are transferred there.':
     'El email de tu cuenta de Luma. Las entradas de Luma que compres en Dentro se transfieren ahí.',
   'Luma account': 'Cuenta de Luma',
+  'Luma email': 'Email de Luma',
+  'Use the email of your Luma account. Luma tickets you buy on Dentro are transferred there, and we use it for receipts.':
+    'Usa el email de tu cuenta de Luma. Las entradas de Luma que compres en Dentro se transfieren ahí, y lo usamos para los recibos.',
   'Saved on this phone. It will sync to your Dentro account when the server supports it.':
     'Guardado en este móvil. Se sincronizará con tu cuenta de Dentro cuando el servidor lo admita.',
   'Not linked': 'Sin enlazar',

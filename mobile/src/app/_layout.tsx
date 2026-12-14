@@ -2,6 +2,7 @@ import '../global.css'
 
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { ComponentProps } from 'react'
+import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Tabs } from 'expo-router/js-tabs'
 import { useAlertsWatcher } from '@/features/alerts/use-alerts-watcher'
@@ -30,6 +31,26 @@ export default function Layout() {
 function TabIcon({ color, focused, name }: { color: string; focused: boolean; name: IconName }) {
   const { tintColor } = useTheme()
   return <Ionicons color={focused ? tintColor : color} name={name} size={23} />
+}
+
+/** Middle tab (feedback e1c332b5): a filled violet button so selling is one tap from anywhere. */
+function SellTabIcon({ focused }: { focused: boolean }) {
+  const { tintColor } = useTheme()
+  return (
+    <View
+      style={{
+        alignItems: 'center',
+        backgroundColor: tintColor,
+        borderRadius: 999,
+        height: 30,
+        justifyContent: 'center',
+        opacity: focused ? 1 : 0.9,
+        width: 42,
+      }}
+    >
+      <Ionicons color="#ffffff" name="add" size={22} />
+    </View>
+  )
 }
 
 function AppTabs() {
@@ -72,6 +93,14 @@ function AppTabs() {
             <TabIcon color={color as string} focused={focused} name={focused ? 'ticket' : 'ticket-outline'} />
           ),
           title: t('Tickets'),
+        }}
+      />
+      <Tabs.Screen
+        name="sell"
+        options={{
+          tabBarAccessibilityLabel: t('Sell'),
+          tabBarIcon: ({ focused }) => <SellTabIcon focused={focused} />,
+          title: t('Sell'),
         }}
       />
       <Tabs.Screen

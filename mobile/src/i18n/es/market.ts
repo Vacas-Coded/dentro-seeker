@@ -174,4 +174,5 @@ export const market: Record<string, string> = {
     'Si el vendedor acepta, es una venta; si no, o pasadas 24 h, te vuelve todo.',
   'Make offer · {amount}': 'Hacer oferta · {amount}',
   'Make offer': 'Hacer oferta',
+  '{n} side events': '{n} side events',
 }

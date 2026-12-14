@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import * as ImagePicker from 'expo-image-picker'
-import { router } from 'expo-router'
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Input } from 'heroui-native/input'
@@ -11,12 +12,13 @@ import { Image, Pressable, Text, View } from 'react-native'
 
 import { api } from '@/api/client'
 import { API_NETWORK } from '@/api/config'
-import { EVENT_IDS, EVENTS } from '@/features/catalog/catalog'
+import { EVENT_IDS, EVENTS, eventDates } from '@/features/catalog/catalog'
 import { fiat, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
-import { useT } from '@/i18n/i18n'
+import { colors } from '@/features/shell/theme'
+import { locale, useT } from '@/i18n/i18n'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 
@@ -37,52 +39,81 @@ async function toDataUrl(uri: string) {
   return `data:image/jpeg;base64,${img.base64}`
 }
 
-function Chips({
+/** One tappable row per choice (feedback e03766c1: the chips were hard to tell apart; rows show where and when). */
+function Rows({
   items,
   selected,
   onSelect,
 }: {
-  items: [string, string][]
+  items: { id: string; title: string; sub: string }[]
   selected: string
   onSelect: (id: string) => void
 }) {
   return (
-    <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
-      {items.map(([id, label]) => (
-        <Pressable
-          key={id}
-          accessibilityRole="radio"
-          accessibilityState={{ selected: id === selected }}
-          onPress={() => onSelect(id)}
-          className={
-            id === selected
-              ? 'min-h-9 justify-center rounded-full border border-[#5b4ca0] bg-brand/15 px-3.5 py-1.5'
-              : 'min-h-9 justify-center rounded-full border border-neutral-300 px-3.5 py-1.5 dark:border-neutral-700'
-          }
-        >
-          <Text
+    <View className="gap-2" accessibilityRole="radiogroup">
+      {items.map((it) => {
+        const on = it.id === selected
+        return (
+          <Pressable
+            key={it.id}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on }}
+            onPress={() => onSelect(it.id)}
             className={
-              id === selected
-                ? 'font-sans text-xs font-semibold text-[#5b3fd0] dark:text-[#ede9fe]'
-                : 'font-sans text-xs text-neutral-700 dark:text-neutral-300'
+              on
+                ? 'min-h-12 flex-row items-center gap-3 rounded-2xl border border-[#5b4ca0] bg-brand/15 px-3.5 py-2'
+                : 'min-h-12 flex-row items-center gap-3 rounded-2xl border border-neutral-300 px-3.5 py-2 dark:border-neutral-700'
             }
           >
-            {label}
-          </Text>
-        </Pressable>
-      ))}
+            <View className="flex-1">
+              <Text
+                className={
+                  on
+                    ? 'font-sans text-sm font-semibold text-[#5b3fd0] dark:text-[#ede9fe]'
+                    : 'font-sans text-sm text-neutral-900 dark:text-white'
+                }
+                numberOfLines={1}
+              >
+                {it.title}
+              </Text>
+              <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
+                {it.sub}
+              </Text>
+            </View>
+            <Ionicons
+              color={on ? colors.accSoft : colors.mut}
+              name={on ? 'radio-button-on' : 'radio-button-off'}
+              size={18}
+            />
+          </Pressable>
+        )
+      })}
     </View>
   )
 }
 
-function SellForm() {
+const dayLabel = (day: string | null | undefined) =>
+  day
+    ? new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })
+    : ''
+
+/** Side events of an event, by day. */
+function sidesOf(eventId: string) {
+  const e = EVENTS[eventId]
+  return Object.entries(e.sides)
+    .map(([id, name]) => ({ id, title: name, day: e.sideDays[id] ?? null }))
+    .sort((a, b) => (a.day ?? '').localeCompare(b.day ?? ''))
+}
+
+function SellForm({ initialEvent }: { initialEvent?: string }) {
   const t = useT()
   const qc = useQueryClient()
   const cur = useCurrency()
   const rates = useRates()
   const [permission, requestPermission] = useCameraPermissions()
-  const [eventId, setEventId] = useState(WITH_SIDES[0])
-  const [sideId, setSideId] = useState(Object.keys(EVENTS[WITH_SIDES[0]].sides)[0])
+  const first = initialEvent && WITH_SIDES.includes(initialEvent) ? initialEvent : WITH_SIDES[0]
+  const [eventId, setEventId] = useState(first)
+  const [sideId, setSideId] = useState(sidesOf(first)[0]?.id ?? '')
   const [qr, setQr] = useState<Qr | null>(null)
   const [scanning, setScanning] = useState(false)
   const [price, setPrice] = useState('')
@@ -191,8 +222,6 @@ function SellForm() {
     }
   }
 
-  const sides = EVENTS[eventId].sides
-
   return (
     <>
       <Text className="font-sans text-base text-neutral-600 dark:text-neutral-300">
@@ -204,17 +233,22 @@ function SellForm() {
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
           <Card.Title className="font-sans text-base font-bold">{t('1 · Which side event?')}</Card.Title>
-          <Chips
-            items={WITH_SIDES.map((id) => [id, EVENTS[id].name])}
+          <Rows
+            items={WITH_SIDES.map((id) => ({
+              id,
+              title: EVENTS[id].name,
+              sub: `${EVENTS[id].city} · ${eventDates(EVENTS[id])} · ${t('{n} side events', { n: Object.keys(EVENTS[id].sides).length })}`,
+            }))}
             selected={eventId}
             onSelect={(id) => {
               setEventId(id)
-              setSideId(Object.keys(EVENTS[id].sides)[0])
+              setSideId(sidesOf(id)[0]?.id ?? '')
               resetQr()
             }}
           />
-          <Chips
-            items={Object.entries(sides)}
+          <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('Side event')}</Text>
+          <Rows
+            items={sidesOf(eventId).map((x) => ({ id: x.id, title: x.title, sub: dayLabel(x.day) }))}
             selected={sideId}
             onSelect={(id) => {
               setSideId(id)
@@ -330,10 +364,12 @@ function SellForm() {
 
 export function MarketFeatureSell() {
   const t = useT()
+  // ?event=<id> from an event page preselects it (feedback e03766c1).
+  const { event } = useLocalSearchParams<{ event?: string }>()
   return (
     <ShellUiPage>
       <SessionUiGate why={t('Sign in with your wallet to sell: it is your Dentro account and where you get paid.')}>
-        <SellForm />
+        <SellForm initialEvent={typeof event === 'string' ? event : undefined} />
       </SessionUiGate>
     </ShellUiPage>
   )
