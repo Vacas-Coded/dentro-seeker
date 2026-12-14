@@ -17,12 +17,11 @@ import { createMMKV } from 'react-native-mmkv'
 const prefs = createMMKV({ id: 'dentro-prefs' })
 const KEY = 'wallet.compat.v1'
 
-export const $walletCompat = atom<boolean>(prefs.getBoolean(KEY) ?? false)
+// 15-Dec (feedback 475437b8): the toggle left Settings, dentro.cloud makes the standard identity work. A flag saved by an
+// older build is cleared so nobody stays stuck in compatibility mode with no way to turn it off.
+prefs.remove(KEY)
 
-export function setWalletCompat(on: boolean) {
-  prefs.set(KEY, on)
-  $walletCompat.set(on)
-}
+export const $walletCompat = atom<boolean>(false)
 
 export function useWalletCompat() {
   return useStore($walletCompat)
