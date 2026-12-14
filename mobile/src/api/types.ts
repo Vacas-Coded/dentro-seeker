@@ -42,6 +42,10 @@ export type Listing = {
   qr_verdict?: string | null
   custody_flow?: string | null
   custody_platform?: string | null
+  /** Mine only: ticket-first draft (not public, no price yet), its Dentro address and why custody is in review. */
+  draft?: boolean
+  custody_email?: string | null
+  custody_reason?: string | null
   seller: PublicSeller
   luma?: { evt: string; name: string; url: string; transfer: boolean } | false
   collateral?: unknown
