@@ -6,9 +6,9 @@ escrow, the seller is paid after the event, and every price is shown in your own
 
 **Bounty track:** Long Tail — *Seeker Mobile Apps with CoinGecko Data* (Solana Mobile × CoinGecko × Superteam). One project, one track.
 
-**Download the APK:** newest build **v0.5.10-rc.1** ([release page](https://github.com/Vacas-Coded/dentro-seeker/releases/tag/v0.5.10-rc.1),
-marked *pre-release*; the asset is `dentro-seeker-0.5.10-<commit>.apk`). The release marked *Latest* (v0.3.1) is older and has fewer
-features. All releases: [GitHub Releases](https://github.com/Vacas-Coded/dentro-seeker/releases). Runs on **Solana devnet** with free
+**Download the APK:** current release **v0.6.0**, marked *Latest* ([release page](https://github.com/Vacas-Coded/dentro-seeker/releases/tag/v0.6.0);
+the asset is `dentro-seeker-0.6.0-<commit>.apk`, signed with the release key). This is the build we submit. Older builds and release
+candidates: [GitHub Releases](https://github.com/Vacas-Coded/dentro-seeker/releases). Runs on **Solana devnet** with free
 test USDC: no real money moves.
 
 ## Try it in 2 minutes (judges)
