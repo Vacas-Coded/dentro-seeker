@@ -67,7 +67,7 @@ release:
     icon: "icon-512.png" # 512x512, no transparency
     banner: "banner-1200x600.png" # 1200x600
     feature_graphic: "feature-graphic-1200x1200.png" # optional (SPEC example); upload if the Portal asks for it
-    screenshots: # 4 to 8, same size: 1080x1920 portrait (9:16), PNG under 3 MB; taken by CI from the v0.4.0 build (web styling, PR #14); point apk/version above to v0.4.0 once its final tag exists, so the listing matches the APK
+    screenshots: # 4 to 8, same size: 1080x1920 portrait (9:16), PNG under 3 MB; taken by CI from the v0.6.1 build (UI copy diet, #56)
       - "screenshots/01-market-in-your-currency.png"
       - "screenshots/02-listing-escrow.png"
       - "screenshots/03-what-can-pay.png"
