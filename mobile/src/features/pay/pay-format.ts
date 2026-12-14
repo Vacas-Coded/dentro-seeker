@@ -34,9 +34,12 @@ export function compactUsd(usd: number | null | undefined) {
   return `$${Math.round(usd)}`
 }
 
+/** 8.35T, 9.00M (9,00M in Spanish), 12,345, 0.4471. */
 export function compactAmount(n: number) {
-  if (n >= 1e9) return `${(n / 1e9).toFixed(2)}B`
-  if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`
+  const two = (x: number) => x.toLocaleString(locale(), { maximumFractionDigits: 2, minimumFractionDigits: 2 })
+  if (n >= 1e12) return `${two(n / 1e12)}T`
+  if (n >= 1e9) return `${two(n / 1e9)}B`
+  if (n >= 1e6) return `${two(n / 1e6)}M`
   if (n >= 1e3) return n.toLocaleString(locale(), { maximumFractionDigits: 0 })
   return n.toLocaleString(locale(), { maximumFractionDigits: n >= 1 ? 2 : 6 })
 }

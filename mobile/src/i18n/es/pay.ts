@@ -32,7 +32,7 @@ export const pay: Record<string, string> = {
   '{need} USDC: {tokens}': '{need} USDC: {tokens}',
   'None can pay': 'Ninguno puede pagar',
   'on paper': 'sobre el papel',
-  '{value} on paper': '{value} sobre el papel',
+  '{value} blocked': '{value} bloqueado',
   '{n} blocked ▾': '{n} bloqueados ▾',
   '{n} blocked ▴': '{n} bloqueados ▴',
   '+{n} more': '+{n} más',

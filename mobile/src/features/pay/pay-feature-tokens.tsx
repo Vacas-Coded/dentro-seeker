@@ -289,7 +289,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
               </Text>
               {paper > 0 ? (
                 <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                  {t('{value} on paper', {
+                  {t('{value} blocked', {
                     value: toLocal(paper, cur, rates.data) ?? '—',
                   })}
                 </Text>
