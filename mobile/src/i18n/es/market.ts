@@ -175,4 +175,34 @@ export const market: Record<string, string> = {
   'Make offer · {amount}': 'Hacer oferta · {amount}',
   'Make offer': 'Hacer oferta',
   '{n} side events': '{n} side events',
+  'Putting your ticket on sale...': 'Poniendo tu entrada a la venta...',
+  'Sending a sample Luma transfer...': 'Enviando una transferencia de Luma de prueba...',
+  'No sample transfer': 'Sin transferencia de prueba',
+  'Last step · transfer it on Luma': 'Último paso · transfiérela en Luma',
+  'Open your ticket on Luma, tap Transfer and send it to this Dentro address. It goes on sale by itself when it arrives.':
+    'Abre tu entrada en Luma, toca Transferir y envíala a esta dirección de Dentro. Se pone a la venta sola cuando llega.',
+  'Open your listing to see how to hand the ticket over to Dentro.':
+    'Abre tu anuncio para ver cómo entregar la entrada a Dentro.',
+  'Dentro address for the transfer': 'Dirección de Dentro para la transferencia',
+  'If you cancel the listing, Dentro sends the ticket back to {email}.':
+    'Si cancelas el anuncio, Dentro te devuelve la entrada a {email}.',
+  'Open the event on Luma': 'Abrir el evento en Luma',
+  'No ticket? Send a sample Luma transfer (test app)':
+    '¿Sin entrada? Envía una transferencia de Luma de prueba (app de prueba)',
+  'See your listing': 'Ver tu anuncio',
+  'Sell another one': 'Vender otra',
+  "Sell a ticket or a side event's Luma QR you can't use. Dentro checks it, the buyer pays into an escrow and you are paid after the event.":
+    'Vende una entrada o el QR de Luma de un side event que no vas a usar. Dentro lo revisa, el comprador paga a un escrow y cobras después del evento.',
+  '1 · Which event?': '1 · ¿Qué evento?',
+  'Event ticket': 'Entrada del evento',
+  'Ticket · {event}': 'Entrada · {event}',
+  '2 · Your ticket': '2 · Tu entrada',
+  'Tickets for this event are handed over as a file. Sell this one on the Dentro web app for now.':
+    'Las entradas de este evento se entregan como archivo. De momento, véndela desde la web de Dentro.',
+  "Your ticket is on Luma. After you publish, you transfer it on Luma to a Dentro address we show you. Dentro keeps it until it's sold.":
+    'Tu entrada está en Luma. Al publicar, la transfieres en Luma a una dirección de Dentro que te mostramos. Dentro la guarda hasta que se venda.',
+  'Email of your Luma account': 'Email de tu cuenta de Luma',
+  'If you cancel, the ticket comes back to this email.': 'Si cancelas, la entrada vuelve a este email.',
+  'After you publish, Dentro shows you where to send the ticket.':
+    'Al publicar, Dentro te dice dónde enviar la entrada.',
 }

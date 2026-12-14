@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import * as ImagePicker from 'expo-image-picker'
@@ -8,7 +8,7 @@ import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Input } from 'heroui-native/input'
 import { useRef, useState } from 'react'
-import { Image, Pressable, Text, View } from 'react-native'
+import { Image, Linking, Pressable, Text, View } from 'react-native'
 
 import { api } from '@/api/client'
 import { API_NETWORK } from '@/api/config'
@@ -16,16 +16,30 @@ import { EVENT_IDS, EVENTS, eventDates } from '@/features/catalog/catalog'
 import { fiat, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
+import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { colors } from '@/features/shell/theme'
 import { locale, useT } from '@/i18n/i18n'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 
-// Events that have side events whose Luma QR can be sold (same as the web Sell form for kind "qr").
-const WITH_SIDES = EVENT_IDS.filter(
-  (id) => Object.keys(EVENTS[id].sides).length > 0 && Date.parse(EVENTS[id].end) > Date.now(),
+// Upcoming events with something to sell: a ticket (kind "transfer", one of its tiers; not on side-only events) or the
+// Luma QR of one of its side events (kind "qr"). Same rules as api/listings.js POST (R #12, 14-dic).
+const SELLABLE = EVENT_IDS.filter(
+  (id) =>
+    Date.parse(EVENTS[id].end) > Date.now() &&
+    ((!EVENTS[id].sideOnly && EVENTS[id].tiers.length > 0) || Object.keys(EVENTS[id].sides).length > 0),
 )
+
+type Item = { kind: 'qr' | 'transfer'; id: string }
+const itemKey = (i: Item) => `${i.kind}:${i.id}`
+/** Ticket tiers first (the event's own ticket), then its side events by day. */
+function firstItem(eventId: string): Item {
+  const e = EVENTS[eventId]
+  if (!e.sideOnly && e.tiers[0]) return { kind: 'transfer', id: e.tiers[0] }
+  return { kind: 'qr', id: sidesOf(eventId)[0]?.id ?? '' }
+}
+type Handover = { id: string; email: string | null; url: string | null }
 
 type Qr = { image: string; text?: string; source: 'camera' | 'photo' | 'sample' }
 type Status = { status: 'success' | 'danger'; title: string; description: string } | null
@@ -111,9 +125,12 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
   const cur = useCurrency()
   const rates = useRates()
   const [permission, requestPermission] = useCameraPermissions()
-  const first = initialEvent && WITH_SIDES.includes(initialEvent) ? initialEvent : WITH_SIDES[0]
+  const { linked } = useProfile()
+  const first = initialEvent && SELLABLE.includes(initialEvent) ? initialEvent : SELLABLE[0]
   const [eventId, setEventId] = useState(first)
-  const [sideId, setSideId] = useState(sidesOf(first)[0]?.id ?? '')
+  const [item, setItem] = useState<Item>(() => firstItem(first))
+  const [lumaEmail, setLumaEmail] = useState<string | null>(null)
+  const [handover, setHandover] = useState<Handover | null>(null)
   const [qr, setQr] = useState<Qr | null>(null)
   const [scanning, setScanning] = useState(false)
   const [price, setPrice] = useState('')
@@ -129,6 +146,33 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
   const usdcValue = rate && amount > 0 ? Math.round((amount / rate) * 100) / 100 : null
   const priceOk = usdcValue != null && usdcValue >= 1 && usdcValue <= 10_000
   const busy = !!step
+  const isTicket = item.kind === 'transfer'
+  const sideId = isTicket ? '' : item.id
+  // How a ticket is handed over (flow "platform" = transfer it on Luma to Dentro's address). Public call, per event.
+  const info = useQuery({
+    queryKey: ['dentro', 'luma-info', eventId],
+    queryFn: () => api.lumaInfo(eventId),
+    enabled: isTicket,
+    staleTime: 10 * 60_000,
+  })
+  const platform = info.data?.luma_only === true && info.data.flow === 'platform'
+  const noAppFlow = info.data?.luma_only === true && info.data.flow !== 'platform'
+  // The Luma email of Profile (Papito batch, one field) unless the seller typed another one here.
+  const email = (lumaEmail ?? linked?.luma_email ?? '').trim()
+  const emailOk = EMAIL_RE.test(email)
+  const ticketReady = isTicket && !!info.data && !noAppFlow && (!platform || emailOk)
+  const ready = isTicket ? ticketReady : !!qr
+  const events = SELLABLE.map((id) => {
+    const e = EVENTS[id]
+    const n = Object.keys(e.sides).length
+    const what = [!e.sideOnly && e.tiers.length ? t('Tickets') : null, n ? t('{n} side events', { n }) : null].filter(
+      Boolean,
+    )
+    return { id, title: e.name, sub: `${e.city} · ${eventDates(e)} · ${what.join(' · ')}` }
+  })
+  const ev = EVENTS[eventId]
+  const tiers = ev.sideOnly ? [] : ev.tiers
+  const sides = sidesOf(eventId)
 
   function resetQr() {
     setQr(null)
@@ -180,7 +224,50 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
     }
   }
 
+  async function publishTicket() {
+    if (!ticketReady || !priceOk) return
+    setResult(null)
+    setStep(t('Putting your ticket on sale...'))
+    try {
+      const r = await api.createListing({
+        client_id: clientId,
+        event_id: eventId,
+        kind: 'transfer',
+        tier: item.id,
+        ...(platform ? { flow: 'platform' as const, platform: 'luma' as const, return_email: email } : {}),
+        price: Math.round(amount * 100) / 100,
+        currency: cur,
+        note: note.trim() || undefined,
+      })
+      void qc.invalidateQueries({ queryKey: ['dentro', 'listings'] })
+      setHandover({ id: r.listing.id, email: r.listing.custody_email ?? null, url: info.data?.luma?.url ?? null })
+      setPrice('')
+      setNote('')
+      setClientId(newClientId())
+    } catch (e) {
+      setResult({ status: 'danger', title: t('Not listed'), description: errorText(e) })
+    } finally {
+      setStep(null)
+    }
+  }
+
+  async function simulateTransfer(id: string) {
+    setResult(null)
+    setStep(t('Sending a sample Luma transfer...'))
+    try {
+      await api.custodySim(id)
+      void qc.invalidateQueries({ queryKey: ['dentro', 'listings'] })
+      setHandover(null)
+      router.push({ pathname: '/market/listing/[id]', params: { id } })
+    } catch (e) {
+      setResult({ status: 'danger', title: t('No sample transfer'), description: errorText(e) })
+    } finally {
+      setStep(null)
+    }
+  }
+
   async function publish() {
+    if (isTicket) return publishTicket()
     if (!qr || !priceOk) return
     setResult(null)
     setStep(t('Checking the QR and putting it on sale...'))
@@ -222,96 +309,212 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
     }
   }
 
+  if (handover) {
+    return (
+      <>
+        <Card className="gap-3 p-4">
+          <Card.Body className="gap-3">
+            <Card.Title className="font-sans text-base font-bold">{t('Last step · transfer it on Luma')}</Card.Title>
+            <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
+              {handover.email
+                ? t(
+                    'Open your ticket on Luma, tap Transfer and send it to this Dentro address. It goes on sale by itself when it arrives.',
+                  )
+                : t('Open your listing to see how to hand the ticket over to Dentro.')}
+            </Text>
+            {handover.email ? (
+              <Text
+                selectable
+                accessibilityLabel={t('Dentro address for the transfer')}
+                className="rounded-xl border border-neutral-300 px-3 py-2 font-mono text-sm text-neutral-900 dark:border-neutral-700 dark:text-white"
+              >
+                {handover.email}
+              </Text>
+            ) : null}
+            <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+              {t('If you cancel the listing, Dentro sends the ticket back to {email}.', { email })}
+            </Text>
+            {handover.url ? (
+              <Button isDisabled={busy} variant="outline" onPress={() => void Linking.openURL(handover.url!)}>
+                {t('Open the event on Luma')}
+              </Button>
+            ) : null}
+            {API_NETWORK === 'devnet' && handover.email ? (
+              <Button isDisabled={busy} variant="ghost" onPress={() => void simulateTransfer(handover.id)}>
+                {t('No ticket? Send a sample Luma transfer (test app)')}
+              </Button>
+            ) : null}
+            <Button
+              isDisabled={busy}
+              onPress={() => router.push({ pathname: '/market/listing/[id]', params: { id: handover.id } })}
+            >
+              {t('See your listing')}
+            </Button>
+            <Button isDisabled={busy} variant="ghost" onPress={() => setHandover(null)}>
+              {t('Sell another one')}
+            </Button>
+          </Card.Body>
+        </Card>
+        {result ? <ToolsUiStatusAlert {...result} /> : null}
+        {step ? (
+          <Text className="font-sans text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text>
+        ) : null}
+      </>
+    )
+  }
+
   return (
     <>
       <Text className="font-sans text-base text-neutral-600 dark:text-neutral-300">
         {t(
-          "Sell the Luma check-in QR of a side event you can't go to. Dentro checks the QR, the buyer pays into an escrow and you are paid after the event.",
+          "Sell a ticket or a side event's Luma QR you can't use. Dentro checks it, the buyer pays into an escrow and you are paid after the event.",
         )}
       </Text>
 
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
-          <Card.Title className="font-sans text-base font-bold">{t('1 · Which side event?')}</Card.Title>
+          <Card.Title className="font-sans text-base font-bold">{t('1 · Which event?')}</Card.Title>
           <Rows
-            items={WITH_SIDES.map((id) => ({
-              id,
-              title: EVENTS[id].name,
-              sub: `${EVENTS[id].city} · ${eventDates(EVENTS[id])} · ${t('{n} side events', { n: Object.keys(EVENTS[id].sides).length })}`,
-            }))}
+            items={events}
             selected={eventId}
             onSelect={(id) => {
               setEventId(id)
-              setSideId(sidesOf(id)[0]?.id ?? '')
+              setItem(firstItem(id))
               resetQr()
             }}
           />
-          <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('Side event')}</Text>
-          <Rows
-            items={sidesOf(eventId).map((x) => ({ id: x.id, title: x.title, sub: dayLabel(x.day) }))}
-            selected={sideId}
-            onSelect={(id) => {
-              setSideId(id)
-              resetQr()
-            }}
-          />
+          {tiers.length ? (
+            <>
+              <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('Event ticket')}</Text>
+              <Rows
+                items={tiers.map((x) => ({
+                  id: `transfer:${x}`,
+                  title: x,
+                  sub: t('Ticket · {event}', { event: ev.name }),
+                }))}
+                selected={itemKey(item)}
+                onSelect={(k) => {
+                  setItem({ kind: 'transfer', id: k.slice('transfer:'.length) })
+                  resetQr()
+                }}
+              />
+            </>
+          ) : null}
+          {sides.length ? (
+            <>
+              <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('Side event')}</Text>
+              <Rows
+                items={sides.map((x) => ({ id: `qr:${x.id}`, title: x.title, sub: dayLabel(x.day) }))}
+                selected={itemKey(item)}
+                onSelect={(k) => {
+                  setItem({ kind: 'qr', id: k.slice('qr:'.length) })
+                  resetQr()
+                }}
+              />
+            </>
+          ) : null}
         </Card.Body>
       </Card>
 
-      <Card className="gap-3 p-4">
-        <Card.Body className="gap-3">
-          <Card.Title className="font-sans text-base font-bold">{t('2 · Your ticket QR')}</Card.Title>
-          {qr ? (
-            <View className="items-center gap-2">
-              <Image
-                accessibilityLabel={t('Ticket QR to sell')}
-                resizeMode="contain"
-                source={{ uri: qr.image }}
-                style={{ height: 180, width: 180 }}
-              />
-              <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                {qr.source === 'sample' ? t('Sample QR (test app)') : t('QR ready · checked when you publish')}
+      {isTicket ? (
+        <Card className="gap-3 p-4">
+          <Card.Body className="gap-3">
+            <Card.Title className="font-sans text-base font-bold">{t('2 · Your ticket')}</Card.Title>
+            {info.isLoading ? (
+              <Text className="font-sans text-sm text-neutral-500">{t('Loading...')}</Text>
+            ) : info.isError ? (
+              <Text className="font-sans text-sm text-red-600">{errorText(info.error)}</Text>
+            ) : noAppFlow ? (
+              <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
+                {t('Tickets for this event are handed over as a file. Sell this one on the Dentro web app for now.')}
               </Text>
-              <Button isDisabled={busy} variant="ghost" onPress={resetQr}>
-                {t('Use another QR')}
-              </Button>
-            </View>
-          ) : scanning ? (
-            <View className="overflow-hidden rounded-xl">
-              <CameraView
-                ref={camera}
-                barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-                facing="back"
-                onBarcodeScanned={busy ? undefined : ({ data }) => void onScanned(data)}
-                style={{ height: 320, width: '100%' }}
-              />
-              <Button variant="ghost" onPress={() => setScanning(false)}>
-                {t('Stop the camera')}
-              </Button>
-            </View>
-          ) : (
-            <View className="gap-2">
-              {permission?.granted ? (
-                <Button isDisabled={busy} variant="outline" onPress={() => setScanning(true)}>
-                  {t('Scan it with the camera')}
+            ) : platform ? (
+              <>
+                <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
+                  {t(
+                    "Your ticket is on Luma. After you publish, you transfer it on Luma to a Dentro address we show you. Dentro keeps it until it's sold.",
+                  )}
+                </Text>
+                <Input
+                  accessibilityLabel={t('Email of your Luma account')}
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  keyboardType="email-address"
+                  onChangeText={setLumaEmail}
+                  placeholder={t('Email of your Luma account')}
+                  value={lumaEmail ?? linked?.luma_email ?? ''}
+                />
+                {email && !emailOk ? (
+                  <Text className="font-sans text-xs text-red-600">{t("That email doesn't look right")}</Text>
+                ) : (
+                  <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+                    {t('If you cancel, the ticket comes back to this email.')}
+                  </Text>
+                )}
+              </>
+            ) : (
+              <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
+                {t('After you publish, Dentro shows you where to send the ticket.')}
+              </Text>
+            )}
+          </Card.Body>
+        </Card>
+      ) : (
+        <Card className="gap-3 p-4">
+          <Card.Body className="gap-3">
+            <Card.Title className="font-sans text-base font-bold">{t('2 · Your ticket QR')}</Card.Title>
+            {qr ? (
+              <View className="items-center gap-2">
+                <Image
+                  accessibilityLabel={t('Ticket QR to sell')}
+                  resizeMode="contain"
+                  source={{ uri: qr.image }}
+                  style={{ height: 180, width: 180 }}
+                />
+                <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+                  {qr.source === 'sample' ? t('Sample QR (test app)') : t('QR ready · checked when you publish')}
+                </Text>
+                <Button isDisabled={busy} variant="ghost" onPress={resetQr}>
+                  {t('Use another QR')}
                 </Button>
-              ) : (
-                <Button isDisabled={busy} variant="outline" onPress={() => void requestPermission()}>
-                  {t('Allow the camera to scan it')}
+              </View>
+            ) : scanning ? (
+              <View className="overflow-hidden rounded-xl">
+                <CameraView
+                  ref={camera}
+                  barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+                  facing="back"
+                  onBarcodeScanned={busy ? undefined : ({ data }) => void onScanned(data)}
+                  style={{ height: 320, width: '100%' }}
+                />
+                <Button variant="ghost" onPress={() => setScanning(false)}>
+                  {t('Stop the camera')}
                 </Button>
-              )}
-              <Button isDisabled={busy} variant="outline" onPress={() => void pickPhoto()}>
-                {t('Pick a screenshot')}
-              </Button>
-              {API_NETWORK === 'devnet' ? (
-                <Button isDisabled={busy} variant="ghost" onPress={() => void sample()}>
-                  {t('No ticket? Use a sample QR (test app)')}
+              </View>
+            ) : (
+              <View className="gap-2">
+                {permission?.granted ? (
+                  <Button isDisabled={busy} variant="outline" onPress={() => setScanning(true)}>
+                    {t('Scan it with the camera')}
+                  </Button>
+                ) : (
+                  <Button isDisabled={busy} variant="outline" onPress={() => void requestPermission()}>
+                    {t('Allow the camera to scan it')}
+                  </Button>
+                )}
+                <Button isDisabled={busy} variant="outline" onPress={() => void pickPhoto()}>
+                  {t('Pick a screenshot')}
                 </Button>
-              ) : null}
-            </View>
-          )}
-        </Card.Body>
-      </Card>
+                {API_NETWORK === 'devnet' ? (
+                  <Button isDisabled={busy} variant="ghost" onPress={() => void sample()}>
+                    {t('No ticket? Use a sample QR (test app)')}
+                  </Button>
+                ) : null}
+              </View>
+            )}
+          </Card.Body>
+        </Card>
+      )}
 
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
@@ -355,7 +558,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
       {step ? (
         <Text className="font-sans text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text>
       ) : null}
-      <Button isDisabled={busy || !qr || !priceOk} onPress={() => void publish()}>
+      <Button isDisabled={busy || !ready || !priceOk} onPress={() => void publish()}>
         {usdcValue != null ? t('Put it on sale for {price}', { price: fiat(amount, cur) }) : t('Put it on sale')}
       </Button>
     </>

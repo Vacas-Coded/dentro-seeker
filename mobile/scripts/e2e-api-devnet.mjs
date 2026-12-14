@@ -286,6 +286,38 @@ async function main() {
     return `check ${chk.verdict} · listed ${created.listing.status}${created.review ? ' (review)' : ''} · in mine ${seen} · removed`
   })
 
+  // 6b. Sell a ticket of a main event (R #12, 14-dic): same calls as the Sell form for an "Event ticket" row. luma_info →
+  // listing kind "transfer" with the Luma return email → sample Luma transfer (test app) → remove (cleanup).
+  await step('sell a main-event ticket (+ sample transfer, remove)', async () => {
+    const eventId = 'dasnyc27'
+    const info = await call(`/listings?luma_info=1&event=${eventId}&kind=transfer`)
+    const platform = info.luma_only === true && info.flow === 'platform'
+    const created = await call('/listings', {
+      method: 'POST',
+      auth: true,
+      body: {
+        client_id: `e2e-t-${Date.now()}`,
+        event_id: eventId,
+        kind: 'transfer',
+        tier: 'General Admission',
+        ...(platform ? { flow: 'platform', platform: 'luma', return_email: 'test-e2e-luma@example.com' } : {}),
+        price: 5,
+        currency: 'USD',
+        note: `${TAG}: automatic test listing, removed right away`,
+      },
+    })
+    const id = created.listing.id
+    let sim = 'no custody address'
+    if (created.listing.custody_email) {
+      const r = await call('/listings?custody_sim=1', { method: 'POST', auth: true, body: { id, scenario: 'valid' } })
+      sim = `sample transfer ${r.verdict || r.custody || 'sent'}`
+    }
+    const { listings: my } = await call('/listings?mine=1', { auth: true })
+    const mine = my.find((x) => x.id === id)
+    await call(`/listings?id=${encodeURIComponent(id)}`, { method: 'DELETE', auth: true })
+    return `flow ${info.flow || 'none'} · listed ${created.listing.status}/${created.listing.custody} · ${sim} · custody now ${mine?.custody} · removed`
+  })
+
   // 7. Profile › link email + Luma (sides-app#585; older API answers without `linked` and the app keeps it on the phone).
   await step('profile link email + Luma', async () => {
     const r = await call('/me', {
