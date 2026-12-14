@@ -50,7 +50,7 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
     const body = text.trim()
     if (!body || send.isPending) return
     if (!signedIn) {
-      toast.show({ id: 'event-chat', label: t('Sign in with your wallet first'), placement: 'bottom' })
+      toast.show({ id: 'event-chat', label: t('Sign in first'), placement: 'bottom' })
       return
     }
     send.mutate(body, {
@@ -59,7 +59,7 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
         toast.show({
           description: errorText(e),
           id: 'event-chat',
-          label: t("Couldn't send your message"),
+          label: t('Not sent'),
           placement: 'bottom',
           variant: 'danger',
         }),
@@ -70,11 +70,11 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
   function askDm(m: ChatMessage) {
     if (m.mine || m.kind === 'sides' || !m.author) return
     if (!signedIn) {
-      toast.show({ id: 'event-chat', label: t('Sign in with your wallet first'), placement: 'bottom' })
+      toast.show({ id: 'event-chat', label: t('Sign in first'), placement: 'bottom' })
       return
     }
     const author = m.author
-    Alert.alert(t('Message {name}?', { name: author.name }), t('Only the two of you can read a private chat.'), [
+    Alert.alert(t('Message {name}?', { name: author.name }), t('Private chat'), [
       { text: t('Cancel'), style: 'cancel' },
       { text: t('Write'), onPress: () => openDm(author) },
     ])
@@ -83,7 +83,7 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
   function askReport(m: ChatMessage) {
     if (m.mine) return
     if (!signedIn) {
-      toast.show({ id: 'event-chat', label: t('Sign in with your wallet first'), placement: 'bottom' })
+      toast.show({ id: 'event-chat', label: t('Sign in first'), placement: 'bottom' })
       return
     }
     const go = (reason: string) =>
@@ -92,19 +92,19 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
         {
           onSuccess: () => {
             setHidden((h) => [...h, m.id])
-            toast.show({ id: 'event-chat', label: t('Reported · Dentro will review it'), placement: 'bottom' })
+            toast.show({ id: 'event-chat', label: t('Reported'), placement: 'bottom' })
           },
           onError: (e) =>
             toast.show({
               description: errorText(e),
               id: 'event-chat',
-              label: t("Couldn't report it"),
+              label: t('Not reported'),
               placement: 'bottom',
               variant: 'danger',
             }),
         },
       )
-    Alert.alert(t('Report this message?'), t('Dentro moderation will review it. It disappears from your chat now.'), [
+    Alert.alert(t('Report this message?'), t('Hidden · under review'), [
       { text: t('Cancel'), style: 'cancel' },
       { text: t('Spam or scam'), onPress: () => go('Spam or scam') },
       { text: t('Abusive'), onPress: () => go('Abusive'), style: 'destructive' },
@@ -153,14 +153,12 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
         ) : chat.isError ? (
           <Text className="font-sans text-sm text-neutral-500">{errorText(chat.error)}</Text>
         ) : !messages.length ? (
-          <Text className="font-sans text-sm text-neutral-500">
-            {t('No messages yet · say hi to the people going')}
-          </Text>
+          <Text className="font-sans text-sm text-neutral-500">{t('No messages')}</Text>
         ) : (
           messages.map((m) => (
             <Pressable
               key={m.id}
-              accessibilityHint={m.mine ? undefined : t('Tap to write privately, long-press to report')}
+              accessibilityHint={m.mine ? undefined : t('Tap: DM · hold: report')}
               className="flex-row gap-2"
               delayLongPress={400}
               onLongPress={() => askReport(m)}
@@ -182,7 +180,7 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
               maxLength={MAX}
               onChangeText={setText}
               onSubmitEditing={submit}
-              placeholder={signedIn ? t('Write to the people going') : t('Sign in to write')}
+              placeholder={signedIn ? t('Write') : t('Sign in to write')}
               returnKeyType="send"
               value={text}
             />
@@ -192,7 +190,7 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
           </Button>
         </View>
         <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-          {t('Public: anyone on Dentro can read it. Never share seed phrases or pay outside Dentro.')}
+          {t('Public · never share seeds')}
         </Text>
       </DentroUiCard>
     </>

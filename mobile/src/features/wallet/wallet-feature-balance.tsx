@@ -56,7 +56,7 @@ export function WalletFeatureBalance({ account }: { account: Account }) {
           </View>
           {isStale ? (
             <Text className="font-sans text-right text-sm text-neutral-500 dark:text-neutral-400">
-              {t('Last known value; refresh failed')}
+              {t('Stale · refresh failed')}
             </Text>
           ) : null}
         </View>

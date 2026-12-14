@@ -205,7 +205,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
     try {
       setQr({ image: await toDataUrl(r.assets[0].uri), source: 'photo' })
     } catch (e) {
-      setResult({ status: 'danger', title: t('Could not use that picture'), description: errorText(e) })
+      setResult({ status: 'danger', title: t('Bad picture'), description: errorText(e) })
     } finally {
       setStep(null)
     }
@@ -227,7 +227,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
   async function publishTicket() {
     if (!ticketReady || !priceOk) return
     setResult(null)
-    setStep(t('Putting your ticket on sale...'))
+    setStep(t('Listing...'))
     try {
       const r = await api.createListing({
         client_id: clientId,
@@ -253,7 +253,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
 
   async function simulateTransfer(id: string) {
     setResult(null)
-    setStep(t('Sending a sample Luma transfer...'))
+    setStep(t('Sending sample...'))
     try {
       await api.custodySim(id)
       void qc.invalidateQueries({ queryKey: ['dentro', 'listings'] })
@@ -270,7 +270,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
     if (isTicket) return publishTicket()
     if (!qr || !priceOk) return
     setResult(null)
-    setStep(t('Checking the QR and putting it on sale...'))
+    setStep(t('Checking & listing...'))
     try {
       const r = await api.createListing({
         client_id: clientId,
@@ -288,14 +288,14 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
         setResult({
           status: 'success',
           title: t('Sent for review'),
-          description: t('It looks like a Luma QR, so the Dentro team checks it by hand before it goes on sale.'),
+          description: t('Manual review'),
         })
       } else {
         router.push({ pathname: '/market/listing/[id]', params: { id: r.listing.id } })
         setResult({
           status: 'success',
           title: t('On sale'),
-          description: t('Your QR passed the check and is now listed.'),
+          description: t('Checked · listed'),
         })
       }
       setQr(null)
@@ -314,25 +314,21 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
       <>
         <Card className="gap-3 p-4">
           <Card.Body className="gap-3">
-            <Card.Title className="font-sans text-base font-bold">{t('Last step · transfer it on Luma')}</Card.Title>
+            <Card.Title className="font-sans text-base font-bold">{t('Transfer on Luma')}</Card.Title>
             <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
-              {handover.email
-                ? t(
-                    'Open your ticket on Luma, tap Transfer and send it to this Dentro address. It goes on sale by itself when it arrives.',
-                  )
-                : t('Open your listing to see how to hand the ticket over to Dentro.')}
+              {handover.email ? t('Luma › Transfer › this address') : t('Open listing to hand over')}
             </Text>
             {handover.email ? (
               <Text
                 selectable
-                accessibilityLabel={t('Dentro address for the transfer')}
+                accessibilityLabel={t('Transfer address')}
                 className="rounded-xl border border-neutral-300 px-3 py-2 font-mono text-sm text-neutral-900 dark:border-neutral-700 dark:text-white"
               >
                 {handover.email}
               </Text>
             ) : null}
             <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-              {t('If you cancel the listing, Dentro sends the ticket back to {email}.', { email })}
+              {t('Cancel = back to {email}', { email })}
             </Text>
             {handover.url ? (
               <Button isDisabled={busy} variant="outline" onPress={() => void Linking.openURL(handover.url!)}>
@@ -341,7 +337,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
             ) : null}
             {API_NETWORK === 'devnet' && handover.email ? (
               <Button isDisabled={busy} variant="ghost" onPress={() => void simulateTransfer(handover.id)}>
-                {t('No ticket? Send a sample Luma transfer (test app)')}
+                {t('Sample transfer (test app)')}
               </Button>
             ) : null}
             <Button
@@ -365,12 +361,6 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
 
   return (
     <>
-      <Text className="font-sans text-base text-neutral-600 dark:text-neutral-300">
-        {t(
-          "Sell a ticket or a side event's Luma QR you can't use. Dentro checks it, the buyer pays into an escrow and you are paid after the event.",
-        )}
-      </Text>
-
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
           <Card.Title className="font-sans text-base font-bold">{t('1 · Which event?')}</Card.Title>
@@ -426,35 +416,33 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
               <Text className="font-sans text-sm text-red-600">{errorText(info.error)}</Text>
             ) : noAppFlow ? (
               <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
-                {t('Tickets for this event are handed over as a file. Sell this one on the Dentro web app for now.')}
+                {t('File ticket · sell on web')}
               </Text>
             ) : platform ? (
               <>
                 <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
-                  {t(
-                    "Your ticket is on Luma. After you publish, you transfer it on Luma to a Dentro address we show you. Dentro keeps it until it's sold.",
-                  )}
+                  {t('Luma › transfer to Dentro after publishing')}
                 </Text>
                 <Input
-                  accessibilityLabel={t('Email of your Luma account')}
+                  accessibilityLabel={t('Luma email')}
                   autoCapitalize="none"
                   autoComplete="email"
                   keyboardType="email-address"
                   onChangeText={setLumaEmail}
-                  placeholder={t('Email of your Luma account')}
+                  placeholder={t('Luma email')}
                   value={lumaEmail ?? linked?.luma_email ?? ''}
                 />
                 {email && !emailOk ? (
-                  <Text className="font-sans text-xs text-red-600">{t("That email doesn't look right")}</Text>
+                  <Text className="font-sans text-xs text-red-600">{t('Invalid email')}</Text>
                 ) : (
                   <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                    {t('If you cancel, the ticket comes back to this email.')}
+                    {t('Returns here if cancelled')}
                   </Text>
                 )}
               </>
             ) : (
               <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
-                {t('After you publish, Dentro shows you where to send the ticket.')}
+                {t('Handover address after publishing')}
               </Text>
             )}
           </Card.Body>
@@ -472,7 +460,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
                   style={{ height: 180, width: 180 }}
                 />
                 <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                  {qr.source === 'sample' ? t('Sample QR (test app)') : t('QR ready · checked when you publish')}
+                  {qr.source === 'sample' ? t('Sample QR (test app)') : t('QR ready')}
                 </Text>
                 <Button isDisabled={busy} variant="ghost" onPress={resetQr}>
                   {t('Use another QR')}
@@ -499,7 +487,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
                   </Button>
                 ) : (
                   <Button isDisabled={busy} variant="outline" onPress={() => void requestPermission()}>
-                    {t('Allow the camera to scan it')}
+                    {t('Allow camera')}
                   </Button>
                 )}
                 <Button isDisabled={busy} variant="outline" onPress={() => void pickPhoto()}>
@@ -507,7 +495,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
                 </Button>
                 {API_NETWORK === 'devnet' ? (
                   <Button isDisabled={busy} variant="ghost" onPress={() => void sample()}>
-                    {t('No ticket? Use a sample QR (test app)')}
+                    {t('Sample QR (test app)')}
                   </Button>
                 ) : null}
               </View>
@@ -521,7 +509,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
           <Card.Title className="font-sans text-base font-bold">{t('3 · Your price')}</Card.Title>
           {/* Currency: the one chosen in the onboarding (feedback 7df3d396), changed in Settings. */}
           <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-            {t('Your currency is {cur}.', { cur })}{' '}
+            {t('Currency: {cur}', { cur })}{' '}
             <Text className="text-brand underline" onPress={() => router.push('/profile/settings')}>
               {t('Change it in Settings')}
             </Text>
@@ -535,22 +523,22 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
           />
           <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
             {usdcValue != null
-              ? t("{fiat} ≈ {usdc} at today's rate", { fiat: fiat(amount, cur), usdc: usdc(usdcValue) })
+              ? t('{fiat} ≈ {usdc}', { fiat: fiat(amount, cur), usdc: usdc(usdcValue) })
               : rates.isLoading
                 ? t('Loading the USDC rate...')
-                : t('Buyers pay in USDC, converted from {cur} with the live rate', { cur })}
+                : t('Paid in USDC · live {cur} rate', { cur })}
           </Text>
           {usdcValue != null && !priceOk ? (
-            <Text className="font-sans text-xs text-red-600">{t('Price must be between 1 and 10,000 USDC.')}</Text>
+            <Text className="font-sans text-xs text-red-600">{t('1–10,000 USDC')}</Text>
           ) : null}
           <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-            {t(
-              'Buyers see your {cur} price; the USDC amount is recalculated with the live rate when they pay. You are paid in {coin} to your wallet.',
-              { cur, coin: API_NETWORK === 'devnet' ? t('test USDC (Solana devnet)') : t('USDC on Solana') },
-            )}
+            {t('Paid in {coin} · {cur} at live rate', {
+              cur,
+              coin: API_NETWORK === 'devnet' ? t('test USDC (devnet)') : t('USDC on Solana'),
+            })}
           </Text>
           <DentroUiAttribution extra={t('USDC rate')} />
-          <Input maxLength={280} onChangeText={setNote} placeholder={t('Note for buyers (optional)')} value={note} />
+          <Input maxLength={280} onChangeText={setNote} placeholder={t('Note (optional)')} value={note} />
         </Card.Body>
       </Card>
 
@@ -559,7 +547,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
         <Text className="font-sans text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text>
       ) : null}
       <Button isDisabled={busy || !ready || !priceOk} onPress={() => void publish()}>
-        {usdcValue != null ? t('Put it on sale for {price}', { price: fiat(amount, cur) }) : t('Put it on sale')}
+        {usdcValue != null ? t('Sell for {price}', { price: fiat(amount, cur) }) : t('Put it on sale')}
       </Button>
     </>
   )
@@ -571,7 +559,7 @@ export function MarketFeatureSell() {
   const { event } = useLocalSearchParams<{ event?: string }>()
   return (
     <ShellUiPage>
-      <SessionUiGate why={t('Sign in with your wallet to sell: it is your Dentro account and where you get paid.')}>
+      <SessionUiGate why={t('Sign in to sell')}>
         <SellForm initialEvent={typeof event === 'string' ? event : undefined} />
       </SessionUiGate>
     </ShellUiPage>

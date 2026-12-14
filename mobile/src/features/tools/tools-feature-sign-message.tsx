@@ -19,13 +19,13 @@ export function ToolsFeatureSignMessage({
     <ToolsUiActionCard
       actionLabel={t('Sign Message')}
       defaultText="Hello Solana!"
-      description={t('Sign a message payload with the connected account.')}
+      description={t('Sign a message')}
       isLoading={isPending}
       onSubmit={async (text) => {
         const signedPayload = await mutateAsync(text)
 
         return {
-          description: t('Signed payload: {payload}', { payload: signedPayload }),
+          description: t('Signed: {payload}', { payload: signedPayload }),
           status: 'success',
           title: t('Message signed'),
         }

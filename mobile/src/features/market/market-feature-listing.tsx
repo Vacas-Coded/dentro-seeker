@@ -57,7 +57,7 @@ export function MarketFeatureListing({ id }: { id: string }) {
           error={error}
           onRetry={() => void refetch()}
           retrying={isFetching}
-          title={t("Couldn't load this listing")}
+          title={t('Listing unavailable')}
         />
       </ShellUiPage>
     )
@@ -66,7 +66,7 @@ export function MarketFeatureListing({ id }: { id: string }) {
     return (
       <ShellUiPage>
         <Text className="font-sans text-base text-neutral-700 dark:text-neutral-300">
-          {isLoading ? t('Loading...') : t("This listing isn't on sale any more.")}
+          {isLoading ? t('Loading...') : t('No longer on sale')}
         </Text>
       </ShellUiPage>
     )
@@ -108,7 +108,7 @@ export function MarketFeatureListing({ id }: { id: string }) {
         </View>
         {listing.currency && listing.price_fiat != null ? (
           <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-            {t("Seller's price: {price} {currency}. The USDC amount is recalculated with the live rate when you pay.", {
+            {t('Seller: {price} {currency} · live rate', {
               price: listing.price_fiat,
               currency: listing.currency,
             })}
@@ -145,17 +145,15 @@ export function MarketFeatureListing({ id }: { id: string }) {
         >
           <Ionicons color={colors.warnSoft} name="shield-checkmark-outline" size={16} style={{ marginTop: 1 }} />
           <Text className="flex-1 font-sans text-xs leading-5" style={{ color: colors.warnSoft }}>
-            {t(
-              'Your payment waits in an on-chain escrow until the event is over. Test app: Solana devnet with test USDC, no real money moves.',
-            )}
+            {t('Escrow until the event · devnet')}
           </Text>
         </View>
       </DentroUiCard>
-      <SessionUiGate why={t('Buying needs your wallet: you approve the payment in it, in one step.')}>
+      <SessionUiGate why={t('Wallet needed')}>
         <MarketFeatureBuyOrOwn listing={listing} total={cost.tot} />
       </SessionUiGate>
       <MarketFeatureMessageSeller listing={listing} />
-      <DentroUiOpenOnWeb label={t('Open this listing on the Dentro web app')} path={`/?l=${listing.id}`} />
+      <DentroUiOpenOnWeb label={t('Open on web')} path={`/?l=${listing.id}`} />
     </ShellUiPage>
   )
 }
@@ -170,10 +168,10 @@ function MarketFeatureMessageSeller({ listing }: { listing: Listing }) {
   if (!seller?.id || (profile && seller.id === profile.id)) return null
   return (
     <Button
-      accessibilityHint={t('Only the two of you can read a private chat.')}
+      accessibilityHint={t('Private chat')}
       onPress={() => {
         if (!signedIn) {
-          toast.show({ id: 'message-seller', label: t('Sign in with your wallet first'), placement: 'bottom' })
+          toast.show({ id: 'message-seller', label: t('Sign in first'), placement: 'bottom' })
           return
         }
         openDm({ id: seller.id, name: seller.name || t('Dentro user') })
@@ -235,9 +233,6 @@ function MarketFeatureBuyOrOwn({ listing, total }: { listing: Listing; total: nu
               {t('This is your listing')}
             </Text>
           </View>
-          <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
-            {t("You can't buy or make an offer on your own ticket. Buyers see it in the market.")}
-          </Text>
         </Card.Body>
       </Card>
     )
@@ -269,12 +264,12 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
   const enough = have + 1e-9 >= total
 
   async function faucet() {
-    setStep(t('Minting 100 test USDC to your wallet...'))
+    setStep(t('Minting 100 test USDC...'))
     setResult(null)
     try {
       await api.faucet()
       await balance.refetch()
-      setResult({ status: 'success', title: t('+100 test USDC'), description: t('Free test money, nothing real.') })
+      setResult({ status: 'success', title: t('+100 test USDC'), description: t('Test money') })
     } catch (e) {
       setResult({ status: 'danger', title: t('Could not get test USDC'), description: errorText(e) })
     } finally {
@@ -291,7 +286,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
       setStep(t('Reserving the listing...'))
       const created = await api.createOrder(listing.id, needsEmail ? ticketEmail : undefined)
       orderId = created.order.id
-      setStep(t('Approve the payment in your wallet...'))
+      setStep(t('Approve in wallet...'))
       let signed: string
       try {
         signed = await signServerTransaction({
@@ -304,7 +299,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
         await api.cancelOrder(orderId).catch(() => undefined)
         throw e
       }
-      setStep(t('Locking the test USDC in the escrow (Solana devnet)...'))
+      setStep(t('Locking in escrow...'))
       let state = (await api.submitOrder(orderId, signed)).state
       for (let i = 0; state === 'confirming' && i < 24; i++) {
         await sleep(2500)
@@ -315,8 +310,8 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
       void qc.invalidateQueries({ queryKey: ['dentro'] })
       setResult({
         status: 'success',
-        title: state === 'confirming' ? t('Payment sent · confirming on devnet') : t('Paid · QR unlocked'),
-        description: t('Find it in My tickets.'),
+        title: state === 'confirming' ? t('Sent · confirming') : t('Paid · QR unlocked'),
+        description: t('In My tickets'),
       })
       if (state !== 'confirming') router.push({ pathname: '/tickets/[id]', params: { id: orderId } })
     } catch (e) {
@@ -326,9 +321,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
       setResult({
         status: 'danger',
         title: cancelled ? t('Payment cancelled') : t('Payment not completed'),
-        description: cancelled
-          ? t('You closed the wallet without approving. The listing was released and nothing was paid.')
-          : errorText(e),
+        description: cancelled ? t('Not approved · nothing paid') : errorText(e),
       })
       void balance.refetch()
     } finally {
@@ -361,9 +354,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
           >
             <Ionicons color={colors.ok} name="calendar-outline" size={18} />
             <View className="flex-1">
-              <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">
-                {t('Sent to your Luma account')}
-              </Text>
+              <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('To your Luma')}</Text>
               <Text className="font-mono text-xs text-neutral-600 dark:text-neutral-300" numberOfLines={1}>
                 {lumaEmail}
               </Text>
@@ -378,11 +369,11 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
               autoCapitalize="none"
               keyboardType="email-address"
               onChangeText={setEmail}
-              placeholder={t('Email for the ticket transfer')}
+              placeholder={t('Transfer email')}
               value={email}
             />
             <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-              {t('Tip: link your Luma account in Profile and skip this next time.')}
+              {t('Link Luma in Profile')}
             </Text>
           </View>
         ) : null}
@@ -395,17 +386,17 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
           </Button>
         ) : (
           <Button isDisabled={!!step || balance.isLoading} onPress={() => void faucet()}>
-            {t('Get 100 test USDC to pay {amount}', { amount: usdc(total) })}
+            {t('Get test USDC · {amount}', { amount: usdc(total) })}
           </Button>
         )}
         <Link asChild href={{ pathname: '/pay', params: { need: String(total) } }}>
-          <Button variant="ghost">{t('See which of your tokens could pay')}</Button>
+          <Button variant="ghost">{t('What can pay')}</Button>
         </Link>
         <Text
           className="font-sans text-xs text-neutral-500 underline dark:text-neutral-400"
           onPress={() => void Linking.openURL('https://explorer.solana.com/?cluster=devnet')}
         >
-          {t('Payments run on Solana devnet')}
+          {t('Solana devnet')}
         </Text>
       </Card.Body>
     </Card>

@@ -46,22 +46,14 @@ export function MarketFeatureEvents() {
       }}
       refreshing={listings.isRefetching}
     >
-      <View className="gap-3 pt-2">
-        <DentroUiTitle>{t('Tickets for crypto weeks, from real people')}</DentroUiTitle>
-        <Text className="font-sans text-base leading-6 text-neutral-600 dark:text-neutral-300">
-          {t(
-            "Tickets and side-event QRs from people who can't go. You pay into an escrow and the seller is paid after the event.",
-          )}
-        </Text>
-        {/* Currency: chosen in the onboarding, changed in Profile › Settings (feedback 7df3d396). Selling lives in the
+      {/* Currency: chosen in the onboarding, changed in Profile › Settings (feedback 7df3d396). Selling lives in the
             tab bar (feedback e1c332b5) and the QR check runs when you publish (feedback d9272418: no Scan screen). */}
-      </View>
       {listings.isError ? (
         <DentroUiErrorState
           error={listings.error}
           onRetry={() => void listings.refetch()}
           retrying={listings.isFetching}
-          title={t("Couldn't load the market")}
+          title={t('Market unavailable')}
         />
       ) : null}
       {stats.data?.global ? (
@@ -137,7 +129,7 @@ export function MarketFeatureEvents() {
                               ? t('1 on sale')
                               : n
                                 ? t('{n} on sale', { n })
-                                : t('Nothing on sale yet')
+                                : t('Nothing on sale')
                       }
                       tone={n ? 'brand' : 'neutral'}
                     />
@@ -149,7 +141,7 @@ export function MarketFeatureEvents() {
           </View>
         )
       })}
-      <DentroUiAttribution extra={t('local-currency prices converted with live rates')} />
+      <DentroUiAttribution extra={t('live rates')} />
     </ShellUiPage>
   )
 }

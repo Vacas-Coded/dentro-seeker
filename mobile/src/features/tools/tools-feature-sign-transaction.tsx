@@ -24,7 +24,7 @@ export function ToolsFeatureSignTransaction({
     <ToolsUiActionCard
       actionLabel={t('Sign Transaction')}
       defaultText="Hello Solana!"
-      description={t('Create a memo transaction and request a wallet signature.')}
+      description={t('Memo tx · sign only')}
       isLoading={isPending}
       onSubmit={async (text) => {
         const signature = await mutateAsync(text)

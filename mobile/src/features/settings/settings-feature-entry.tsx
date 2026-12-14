@@ -78,7 +78,7 @@ export function SettingsFeatureEntry() {
     <ShellUiPage>
       <Card className="gap-3 p-5">
         <Card.Title className="font-sans text-xl font-bold">{t('Currency and language')}</Card.Title>
-        <Card.Description>{t('Prices show in this currency, converted with live CoinGecko rates.')}</Card.Description>
+        <Card.Description>{t('Live CoinGecko rates')}</Card.Description>
         <PrefsPicker
           cur={cur}
           lang={lang}
@@ -97,40 +97,27 @@ export function SettingsFeatureEntry() {
           <DentroUiNetworkBadge />
         </View>
         <Card.Description className="leading-relaxed">
-          {t(
-            'This app runs on Solana {network}: payments use free test USDC and the escrow program on {network}. No real money moves. "What can pay" only reads your mainnet balances.',
-            { network: NETWORK_LABEL },
-          )}
+          {t('Solana {network} · test USDC · no real money', { network: NETWORK_LABEL })}
         </Card.Description>
         <Text
           className="font-sans text-xs text-neutral-500 underline dark:text-neutral-400"
           onPress={open(`https://explorer.solana.com/address/${ESCROW_PROGRAM}?cluster=devnet`)}
         >
-          {t('Escrow program on Solana Explorer')}
+          {t('Escrow program ↗')}
         </Text>
       </Card>
       <Card className="gap-2 p-5">
-        <Card.Title className="font-sans text-xl font-bold">{t('Wallet compatibility mode')}</Card.Title>
+        <Card.Title className="font-sans text-xl font-bold">{t('Compatibility mode')}</Card.Title>
         <Card.Description className="leading-relaxed">
           {/* Redox feedback ae768e98: Seed Vault still blocks with it on, so no promise that it fixes that. 14-Dec: on the
               own domain (api/host.ts) the standard identity is the one to use; compatibility is only for a wallet that refuses. */}
           {host.own
             ? compat
-              ? t(
-                  'On: your wallet sees Dentro without the web address. Turn it off to use the normal identity ({domain}); some wallets may warn that the app is not verified.',
-                  { domain: host.domain },
-                )
-              : t(
-                  'Off. Your wallet sees Dentro with its own web address ({domain}). Turn it on only if a wallet refuses to connect.',
-                  { domain: host.domain },
-                )
+              ? t('On · no web address · off = {domain}', { domain: host.domain })
+              : t('Off · {domain} · on if a wallet refuses', { domain: host.domain })
             : compat
-              ? t(
-                  'On: your wallet sees Dentro without the web address. It may help with some wallets; Seed Vault Wallet still blocks payments from the test address. Some wallets may warn that the app is not verified.',
-                )
-              : t(
-                  'Off. Sends your wallet the app name without the web address. It may help with some wallets; it does not stop Seed Vault Wallet\'s "Scam site detected" block.',
-                )}
+              ? t('On · no web address · Seed Vault may block')
+              : t('Off · helps some wallets · not Seed Vault')}
         </Card.Description>
         <Button size="sm" variant="outline" onPress={() => setWalletCompat(!compat)}>
           {compat ? t('Turn off') : t('Turn on')}

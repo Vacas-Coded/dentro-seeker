@@ -29,21 +29,21 @@ const SLIDES: Slide[] = [
   {
     key: 'dentro',
     art: <DentroUiIconTile icon="ticket-outline" size={112} solid />,
-    title: tk('Tickets from people who can’t go'),
-    points: [tk('Buy or sell side-event QRs and tickets.'), tk('Your QR opens offline at the door.')],
+    title: tk('Resale tickets'),
+    points: [tk('Buy · sell QRs and tickets'), tk('Offline QR at the door')],
   },
   {
     key: 'coingecko',
     art: <OnboardingUiGecko size={112} />,
     title: tk('Pay with any token'),
-    points: [tk('Live prices by CoinGecko, in your currency.'), tk('See which of your tokens can pay.')],
+    points: [tk('Live CoinGecko prices'), tk('What can pay')],
     coingecko: true,
   },
   {
     key: 'escrow',
     art: <DentroUiIconTile icon="shield-checkmark-outline" size={112} solid />,
     title: tk('Your money is protected'),
-    points: [tk('Your payment waits in an escrow until after the event.'), tk('A problem? Report it and it freezes.')],
+    points: [tk('Escrow until after the event'), tk('Problem? Report = freeze')],
   },
 ]
 
@@ -157,10 +157,7 @@ function OnboardingFlow({ intro, needPrefs }: { intro: boolean; needPrefs: boole
           }}
           style={{ flex: 1 }}
         >
-          <Title>{t('Your currency and language')}</Title>
-          <Text className="font-sans text-center text-base leading-6 text-neutral-600 dark:text-neutral-300">
-            {t('Choose both to continue. You can change them later in Profile › Settings.')}
-          </Text>
+          <Title>{t('Currency and language')}</Title>
           <PrefsPicker cur={cur} lang={lang} onCur={setCur} onLang={pickLang} />
         </ScrollView>
       )}
@@ -183,9 +180,7 @@ function OnboardingFlow({ intro, needPrefs }: { intro: boolean; needPrefs: boole
           {last ? t('Get started') : onPrefs ? t('Continue') : t('Next')}
         </Button>
         <Text className="text-center font-sans text-sm text-neutral-500 dark:text-neutral-400">
-          {onPrefs && !canGo
-            ? t('Pick a currency and a language')
-            : t('Step {n} of {total}', { n: i + 1, total: steps })}
+          {onPrefs && !canGo ? t('Pick both') : t('Step {n} of {total}', { n: i + 1, total: steps })}
         </Text>
       </View>
     </View>

@@ -45,7 +45,7 @@ export function ProfileMessagesFeature() {
   const t = useT()
   return (
     <ShellUiPage>
-      <SessionUiGate why={t('Sign in with your wallet to chat with other people on Dentro.')}>
+      <SessionUiGate why={t('Sign in to chat')}>
         <ProfileMessagesList />
       </SessionUiGate>
     </ShellUiPage>
@@ -64,9 +64,7 @@ function ProfileMessagesList() {
       ) : rooms.isError ? (
         <Text className="font-sans text-sm text-neutral-500">{errorText(rooms.error)}</Text>
       ) : !list.length ? (
-        <Text className="font-sans text-sm text-neutral-500">
-          {t('No messages yet. Tap a name in an event chat to write to that person.')}
-        </Text>
+        <Text className="font-sans text-sm text-neutral-500">{t('No messages')}</Text>
       ) : (
         list.map((r) => (
           <Pressable
@@ -88,7 +86,7 @@ function ProfileMessagesList() {
         ))
       )}
       <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-        {t('Private: only the two of you can read it. Never share seed phrases or pay outside Dentro.')}
+        {t('Private · never share seeds')}
       </Text>
     </DentroUiCard>
   )
@@ -99,7 +97,7 @@ export function ProfileDmFeature({ peer, name }: { peer: string; name?: string }
   const t = useT()
   return (
     <ShellUiPage>
-      <SessionUiGate why={t('Sign in with your wallet to chat with other people on Dentro.')}>
+      <SessionUiGate why={t('Sign in to chat')}>
         <ProfileDmChat name={name} peer={peer} />
       </SessionUiGate>
     </ShellUiPage>
@@ -129,7 +127,7 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
         toast.show({
           description: errorText(e),
           id: 'dm-chat',
-          label: t("Couldn't send your message"),
+          label: t('Not sent'),
           placement: 'bottom',
           variant: 'danger',
         }),
@@ -144,19 +142,19 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
         {
           onSuccess: () => {
             setHidden((h) => [...h, m.id])
-            toast.show({ id: 'dm-chat', label: t('Reported · Dentro will review it'), placement: 'bottom' })
+            toast.show({ id: 'dm-chat', label: t('Reported'), placement: 'bottom' })
           },
           onError: (e) =>
             toast.show({
               description: errorText(e),
               id: 'dm-chat',
-              label: t("Couldn't report it"),
+              label: t('Not reported'),
               placement: 'bottom',
               variant: 'danger',
             }),
         },
       )
-    Alert.alert(t('Report this message?'), t('Dentro moderation will review it. It disappears from your chat now.'), [
+    Alert.alert(t('Report this message?'), t('Hidden · under review'), [
       { text: t('Cancel'), style: 'cancel' },
       { text: t('Spam or scam'), onPress: () => go('Spam or scam') },
       { text: t('Abusive'), onPress: () => go('Abusive'), style: 'destructive' },
@@ -167,7 +165,7 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
     return (
       <DentroUiCard style={{ padding: 14 }}>
         <Text className="font-sans text-sm text-neutral-500">
-          {notYet(dm.error) ? t('Chats with friends are not on this server yet.') : errorText(dm.error)}
+          {notYet(dm.error) ? t('Friend chats unavailable') : errorText(dm.error)}
         </Text>
       </DentroUiCard>
     )
@@ -185,10 +183,10 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
         <Text className="font-sans text-sm text-neutral-500">{t('Loading the chat...')}</Text>
       ) : chat.isError ? (
         <Text className="font-sans text-sm text-neutral-500">
-          {notYet(chat.error) ? t('Chats with friends are not on this server yet.') : errorText(chat.error)}
+          {notYet(chat.error) ? t('Friend chats unavailable') : errorText(chat.error)}
         </Text>
       ) : !messages.length ? (
-        <Text className="font-sans text-sm text-neutral-500">{t('No messages yet · say hi')}</Text>
+        <Text className="font-sans text-sm text-neutral-500">{t('No messages')}</Text>
       ) : (
         messages.map((m) => (
           <Pressable
@@ -224,7 +222,7 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
         </Button>
       </View>
       <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-        {t('Private: only the two of you can read it. Never share seed phrases or pay outside Dentro.')}
+        {t('Private · never share seeds')}
       </Text>
     </DentroUiCard>
   )

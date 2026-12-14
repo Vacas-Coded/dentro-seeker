@@ -25,7 +25,7 @@ export function DentroFeatureRates() {
           </View>
         ) : (
           <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400">
-            {rates.isError ? t('Rates unavailable right now.') : t('Loading rates...')}
+            {rates.isError ? t('Rates unavailable') : t('Loading rates...')}
           </Text>
         )}
         <DentroUiAttribution />

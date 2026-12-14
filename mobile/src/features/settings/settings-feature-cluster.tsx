@@ -30,7 +30,7 @@ export function SettingsFeatureCluster() {
             <Ionicons color={tintColor} name="server-outline" size={22} />
             <Card.Title className="font-sans text-xl font-bold">{t('Cluster')}</Card.Title>
           </View>
-          <Card.Description className="leading-relaxed">{t('RPC and wallet authorization target.')}</Card.Description>
+          <Card.Description className="leading-relaxed">{t('RPC & wallet network')}</Card.Description>
         </Card.Body>
         <AppClusterSwitcher
           onSelectCluster={(clusterId) => {
@@ -49,9 +49,7 @@ export function SettingsFeatureCluster() {
                 {t('{cluster} URL', { cluster: selectedCluster.label })}
               </Card.Title>
             </View>
-            <Card.Description className="leading-relaxed">
-              {t('Leave the URL empty to keep this cluster visible but disabled.')}
-            </Card.Description>
+            <Card.Description className="leading-relaxed">{t('Empty URL = disabled')}</Card.Description>
           </Card.Body>
           <Input
             autoCapitalize="none"
@@ -80,7 +78,7 @@ export function SettingsFeatureCluster() {
                   })
                   setStatus(t('{cluster} URL updated.', { cluster: selectedCluster.label }))
                 } catch (error) {
-                  setStatus(error instanceof Error ? error.message : t('Unable to update cluster URL.'))
+                  setStatus(error instanceof Error ? error.message : t('URL not updated'))
                 }
               }}
             >
@@ -91,7 +89,7 @@ export function SettingsFeatureCluster() {
               onPress={() => {
                 resetClusters()
                 setDraftUrls({})
-                setStatus(t('Cluster settings reset to default.'))
+                setStatus(t('Cluster reset'))
               }}
             >
               {t('Reset to Default')}

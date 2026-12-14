@@ -15,7 +15,7 @@ export function WalletUiBlockedHelp() {
   const host = useAppHost()
   return (
     <View
-      accessibilityLabel={t('Did your wallet block this payment?')}
+      accessibilityLabel={t('Wallet blocked it?')}
       style={{
         backgroundColor: 'rgba(251,191,36,0.08)',
         borderColor: 'rgba(251,191,36,0.3)',
@@ -25,35 +25,23 @@ export function WalletUiBlockedHelp() {
         padding: 12,
       }}
     >
-      <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">
-        {t('Did your wallet block this payment?')}
-      </Text>
+      <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('Wallet blocked it?')}</Text>
       {host.own ? (
         <Text className="font-sans text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
-          {t(
-            'If it said "Scam site detected", nothing was paid. Dentro now uses its own web address ({domain}), so this should not happen any more; if it does, tell us with the feedback button.',
-            { domain: host.domain },
-          )}
+          {t('"Scam site" · not paid · now {domain} · tell us', { domain: host.domain })}
         </Text>
       ) : (
         <>
           <Text className="font-sans text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
-            {t(
-              'If it said "Scam site detected", it is a false alarm about the test web address ({domain}), not about the payment. Nothing was paid.',
-              { domain: host.domain },
-            )}
+            {t('"Scam site" = false alarm ({domain}) · not paid', { domain: host.domain })}
           </Text>
           <Text className="font-sans text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
-            {t(
-              'Seed Vault Wallet keeps blocking it, even in compatibility mode. Dentro is moving to its own web address to fix this.',
-            )}
+            {t('Seed Vault still blocks · fix coming')}
           </Text>
         </>
       )}
       <Text className="font-sans text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
-        {t(
-          'To pay now, use Phantom: in Phantom, Settings › Developer settings › Testnet mode › Solana Devnet. Then, in the Wallet tab, sign out of Dentro and sign in again choosing Phantom.',
-        )}
+        {t('Phantom › Settings › Developer › Testnet › Devnet, then sign in again')}
       </Text>
     </View>
   )

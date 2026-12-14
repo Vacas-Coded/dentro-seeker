@@ -129,18 +129,11 @@ function FeedbackForm({ draft }: { draft: FeedbackDraft }) {
           </View>
           {sent ? (
             <>
-              <ToolsUiStatusAlert
-                description={t('It reached the Dentro team with your screenshot. Thank you!')}
-                status="success"
-                title={t('Feedback sent')}
-              />
+              <ToolsUiStatusAlert description={t('Thanks!')} status="success" title={t('Feedback sent')} />
               <Button onPress={close}>{t('Done')}</Button>
             </>
           ) : (
             <>
-              <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
-                {t('Tell us what went wrong or what could be better. The Dentro team reads every message.')}
-              </Text>
               <View className="flex-row gap-2">
                 {(['bug', 'idea'] as const).map((k) => (
                   <Pressable
@@ -212,18 +205,16 @@ function FeedbackForm({ draft }: { draft: FeedbackDraft }) {
                     size={22}
                   />
                   <Text className="font-sans flex-1 text-sm text-neutral-700 dark:text-neutral-300">
-                    {t('Include a screenshot of this screen')}
+                    {t('Add screenshot')}
                   </Text>
                 </Pressable>
               ) : (
                 <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                  {t('No screenshot could be taken of this screen: your text still goes.')}
+                  {t('No screenshot · text only')}
                 </Text>
               )}
               <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                {session
-                  ? t('Sent as your Dentro account, with the app version and the screen you were on.')
-                  : t('Sent without an account, with the app version and the screen you were on.')}
+                {session ? t('+ account, version, screen') : t('+ version, screen')}
               </Text>
               {error ? <ToolsUiStatusAlert description={error} status="danger" title={t('Not sent')} /> : null}
               <Button isDisabled={busy || text.trim().length < 2} onPress={() => void send()}>

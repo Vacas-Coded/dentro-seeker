@@ -48,9 +48,7 @@ export function isNetworkError(error: unknown) {
   return error instanceof TypeError && /network request failed|failed to fetch|network/i.test(error.message)
 }
 
-export const WALLET_NOT_FOUND_TEXT = tk(
-  'No Solana wallet app found on this phone. Install one that supports Mobile Wallet Adapter (Seed Vault on Seeker, Phantom or Solflare), set it to devnet, then try again.',
-)
+export const WALLET_NOT_FOUND_TEXT = tk('No Solana wallet · install Seed Vault, Phantom or Solflare (devnet)')
 
 /** Wallets that speak Mobile Wallet Adapter on Android (Seeker ships Seed Vault Wallet). */
 export const WALLET_INSTALL_LINKS = [

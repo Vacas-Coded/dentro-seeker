@@ -57,20 +57,20 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
     try {
       setStep(t('Preparing your offer...'))
       const made = await api.makeOffer(listing.id, value, needsEmail ? ticketEmail : undefined)
-      setStep(t('Approve locking the offer in your wallet...'))
+      setStep(t('Approve in wallet...'))
       const signed = await signServerTransaction({
         base64Tx: made.tx,
         signWith: made.sign_with,
         account: address,
         signTransactions: wallet.signTransactions,
       })
-      setStep(t('Locking the test USDC in the escrow (Solana devnet)...'))
+      setStep(t('Locking in escrow...'))
       const r = await api.submitOrder(made.order.id, signed)
       setAmount('')
       setResult({
         status: 'success',
-        title: r.state === 'confirming' ? t('Offer sent · confirming on devnet') : t('Offer sent'),
-        description: t("{total} locked. The seller has 24 h; if they don't accept, it all comes back.", {
+        title: r.state === 'confirming' ? t('Sent · confirming') : t('Offer sent'),
+        description: t('{total} locked · 24 h', {
           total: usdc(made.offer.total),
         }),
       })
@@ -80,9 +80,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
       setResult({
         status: 'danger',
         title: t('Offer not sent'),
-        description: isWalletCancelled(e)
-          ? t('You closed the wallet without approving. Nothing was locked.')
-          : errorText(e),
+        description: isWalletCancelled(e) ? t('Not approved · nothing locked') : errorText(e),
       })
     } finally {
       setStep(null)
@@ -91,13 +89,13 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
 
   async function withdraw(id: string) {
     setResult(null)
-    setStep(t('Withdrawing · your money comes back...'))
+    setStep(t('Withdrawing...'))
     try {
       await api.withdrawOffer(id)
       setResult({
         status: 'success',
         title: t('Offer withdrawn'),
-        description: t('Everything is back in your wallet.'),
+        description: t('Refunded'),
       })
       void qc.invalidateQueries({ queryKey: ['dentro'] })
     } catch (e) {
@@ -115,7 +113,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
           <View className="gap-2">
             <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
               {mine.locked
-                ? t('Your offer: {amount} · {locked} locked in the escrow.', {
+                ? t('Your offer: {amount} · {locked} locked', {
                     amount: usdc(mine.amount),
                     locked: usdc(mine.locked),
                   })
@@ -131,7 +129,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
               accessibilityLabel={t('Your offer in USDC')}
               keyboardType="decimal-pad"
               onChangeText={setAmount}
-              placeholder={t('From {min} to under {price}', { min: usdc(min), price: usdc(price) })}
+              placeholder={t('{min} to <{price}', { min: usdc(min), price: usdc(price) })}
               value={amount}
             />
             {needsEmail && !linked?.luma_email ? (
@@ -139,16 +137,16 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
                 autoCapitalize="none"
                 keyboardType="email-address"
                 onChangeText={setEmail}
-                placeholder={t('Email for the ticket transfer')}
+                placeholder={t('Transfer email')}
                 value={email}
               />
             ) : null}
             <Text className="font-sans text-xs leading-5 text-neutral-500 dark:text-neutral-400">
               {lockTotal != null
-                ? t('{total} is locked in the escrow now (offer + 2.5% fee + network).', { total: usdc(lockTotal) })
-                : t('Your offer + 2.5% fee + network are locked in the escrow.')}{' '}
+                ? t('{total} locked (offer + 2.5% + network)', { total: usdc(lockTotal) })
+                : t('Offer + 2.5% + network locked')}{' '}
               {rate && valid && cur !== 'USD' ? `≈ ${fiat(value * rate, cur)}. ` : ''}
-              {t("If the seller accepts, it's a sale; if not, or after 24 h, everything comes back.")}
+              {t('24 h · no answer = refund')}
             </Text>
             <Button
               isDisabled={!!step || !valid || (needsEmail && !EMAIL_RE.test(ticketEmail))}

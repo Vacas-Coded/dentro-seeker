@@ -89,11 +89,7 @@ function TicketsList() {
   return (
     <>
       {q.data?.offline ? (
-        <DentroUiChip
-          icon="cloud-offline-outline"
-          label={t('Offline · showing the tickets saved on this phone')}
-          tone="warn"
-        />
+        <DentroUiChip icon="cloud-offline-outline" label={t('Offline · saved tickets')} tone="warn" />
       ) : null}
       {q.isLoading ? <Text className="font-sans text-sm text-neutral-500">{t('Loading your tickets...')}</Text> : null}
       {q.isError ? (
@@ -101,17 +97,11 @@ function TicketsList() {
           error={q.error}
           onRetry={() => void q.refetch()}
           retrying={q.isFetching}
-          title={t("Couldn't load your tickets")}
+          title={t('Tickets unavailable')}
         />
       ) : null}
       {!q.isLoading && !q.isError && !mine.length ? (
-        <DentroUiEmptyState
-          icon="ticket-outline"
-          text={t(
-            'Buy one in Market: its QR shows up here and is saved on your phone, so it opens at the door without internet.',
-          )}
-          title={t('No tickets yet')}
-        >
+        <DentroUiEmptyState icon="ticket-outline" title={t('No tickets yet')}>
           <Link asChild href="/market">
             <Button size="sm" variant="outline">
               {t('Browse the market')}
@@ -153,10 +143,7 @@ export function TicketsFeatureList() {
   const savedFor = address ?? expired
   return (
     <ShellUiPage>
-      <SessionUiGate
-        fallback={savedFor ? <SavedTickets address={savedFor} /> : null}
-        why={t('Sign in with your wallet to see the tickets you bought. Their QR stays on this phone for offline use.')}
-      >
+      <SessionUiGate fallback={savedFor ? <SavedTickets address={savedFor} /> : null} why={t('Sign in to see tickets')}>
         <TicketsList />
       </SessionUiGate>
     </ShellUiPage>

@@ -13,7 +13,7 @@ export function ToolsFeatureSignAndSendTransaction(props: UseWalletSignAndSendTr
     <ToolsUiActionCard
       actionLabel={t('Sign and Send Transaction')}
       defaultText="Hello Solana!"
-      description={t('Create a memo transaction and submit it through the wallet.')}
+      description={t('Memo tx via wallet')}
       isLoading={isPending}
       onSubmit={async (text) => {
         const signature = await mutateAsync(text)

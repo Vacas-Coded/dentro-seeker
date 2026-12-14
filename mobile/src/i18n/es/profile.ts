@@ -1,12 +1,9 @@
 // Spanish UI strings (profile + settings). Keys are the exact English strings passed to t().
 export const profile: Record<string, string> = {
-  Profile: 'Perfil',
-  Settings: 'Ajustes',
   Guest: 'Invitado',
   'Signed in with wallet': 'Sesión iniciada con wallet',
   'Not signed in': 'Sin sesión',
-  'Your wallet is your Dentro account. Sign in to link your email and Luma account.':
-    'Tu wallet es tu cuenta de Dentro. Inicia sesión para enlazar tu email y tu cuenta de Luma.',
+  'Wallet = account · sign in': 'Wallet = cuenta · entra',
   'My tickets': 'Mis entradas',
   'Linked accounts': 'Cuentas enlazadas',
   'For receipts and to reach you about an order.': 'Para recibos y para contactarte sobre un pedido.',
@@ -15,10 +12,8 @@ export const profile: Record<string, string> = {
     'El email de tu cuenta de Luma. Las entradas de Luma que compres en Dentro se transfieren ahí.',
   'Luma account': 'Cuenta de Luma',
   'Luma email': 'Email de Luma',
-  'Use the email of your Luma account. Luma tickets you buy on Dentro are transferred there, and we use it for receipts.':
-    'Usa el email de tu cuenta de Luma. Las entradas de Luma que compres en Dentro se transfieren ahí, y lo usamos para los recibos.',
-  'Saved on this phone. It will sync to your Dentro account when the server supports it.':
-    'Guardado en este móvil. Se sincronizará con tu cuenta de Dentro cuando el servidor lo admita.',
+  'Luma email · tickets & receipts': 'Email de Luma · entradas y recibos',
+  'Saved on this phone': 'Guardadas en este móvil',
   'Not linked': 'Sin enlazar',
   Link: 'Enlazar',
   'Use {email}': 'Usar {email}',
@@ -27,12 +22,9 @@ export const profile: Record<string, string> = {
   Unlink: 'Desenlazar',
   Cancel: 'Cancelar',
   'Could not save': 'No se pudo guardar',
-  'Currency and language': 'Moneda e idioma',
-  'Prices show in this currency, converted with live CoinGecko rates.':
-    'Los precios se muestran en esta moneda, convertidos con los cambios en vivo de CoinGecko.',
-  'This app runs on Solana {network}: payments use free test USDC and the escrow program on {network}. No real money moves. "What can pay" only reads your mainnet balances.':
-    'Esta app funciona en Solana {network}: los pagos usan USDC de prueba gratis y el programa de escrow de {network}. No se mueve dinero real. «Qué puede pagar» solo lee tus saldos de mainnet.',
-  'Escrow program on Solana Explorer': 'Programa de escrow en Solana Explorer',
+  'Live CoinGecko rates': 'Cambio en vivo de CoinGecko',
+  'Solana {network} · test USDC · no real money': 'Solana {network} · USDC de prueba · sin dinero real',
+  'Escrow program ↗': 'Programa escrow ↗',
   'Show the intro again': 'Ver la introducción otra vez',
   'Privacy policy': 'Política de privacidad',
   'Terms of service': 'Condiciones del servicio',
@@ -47,16 +39,15 @@ export const profile: Record<string, string> = {
   '{app} for Seeker v{version}': '{app} para Seeker v{version}',
   'Your name': 'Tu nombre',
   'No name yet': 'Aún sin nombre',
-  'Buyers and sellers see this name next to your listings and orders.':
-    'Compradores y vendedores ven este nombre junto a tus anuncios y pedidos.',
-  'Use 2 to 32 characters, without < > " \' ` &': 'Usa de 2 a 32 caracteres, sin < > " \' ` &',
+  'Public name': 'Nombre público',
+  '2–32 chars, no < > " \' ` &': '2–32 caracteres, sin < > " \' ` &',
   // points (#32)
   Points: 'Puntos',
   '{n} points': '{n} puntos',
   'Claimed today': 'Reclamado hoy',
-  'Come back after {time} for {n} more.': 'Vuelve después de las {time} para {n} más.',
+  '+{n} after {time}': '+{n} después de {time}',
   'Claiming…': 'Reclamando…',
-  'Claim {n} daily points': 'Reclamar {n} puntos del día',
+  'Claim +{n}': 'Reclamar +{n}',
   "Couldn't claim": 'No se pudo reclamar',
   'Earn points when an order you bought or sold is released (1 per USDC), plus a daily claim.':
     'Ganas puntos cuando se libera un pedido que compraste o vendiste (1 por USDC), más el reclamo diario.',
@@ -71,21 +62,17 @@ export const profile: Record<string, string> = {
   Other: 'Otro',
   'Show less': 'Ver menos',
   'Show all': 'Ver todo',
-  'No points yet.': 'Aún no tienes puntos.',
+  'No points': 'Sin puntos',
   'Points have no cash value.': 'Los puntos no tienen valor en dinero.',
   Messages: 'Mensajes',
-  'Sign in with your wallet to chat with other people on Dentro.':
-    'Entra con tu wallet para chatear con otras personas de Dentro.',
+  'Sign in to chat': 'Entra para chatear',
   'Loading your messages...': 'Cargando tus mensajes...',
-  'No messages yet. Tap a name in an event chat to write to that person.':
-    'Aún no tienes mensajes. Toca un nombre en el chat de un evento para escribir a esa persona.',
-  'Private: only the two of you can read it. Never share seed phrases or pay outside Dentro.':
-    'Privado: solo lo leéis vosotros dos. Nunca compartas tu frase semilla ni pagues fuera de Dentro.',
-  'Chats with friends are not on this server yet.': 'El chat con amigos aún no está en este servidor.',
-  'No messages yet · say hi': 'Aún no hay mensajes · saluda',
+  'No messages': 'Sin mensajes',
+  'Private · never share seeds': 'Privado · nunca compartas semillas',
+  'Friend chats unavailable': 'Chat con amigos no disponible',
   'Write to {name}': 'Escribe a {name}',
   'Message {name}?': '¿Escribir a {name}?',
-  'Only the two of you can read a private chat.': 'Un chat privado solo lo leéis vosotros dos.',
+  'Private chat': 'Chat privado',
   Write: 'Escribir',
-  'Tap to write privately, long-press to report': 'Toca para escribir en privado, mantén pulsado para reportar',
+  'Tap: DM · hold: report': 'Toca: privado · mantén: reportar',
 }

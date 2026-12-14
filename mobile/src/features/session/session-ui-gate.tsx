@@ -33,18 +33,14 @@ export function SessionUiGate({ children, why, fallback }: { children: ReactNode
       await signIn()
     } catch (e) {
       if (isWalletNotFound(e)) showWalletMissing()
-      setError(e instanceof WalletAuthUnavailable ? t('Wallet sign-in is not available yet.') : errorText(e))
+      setError(e instanceof WalletAuthUnavailable ? t('Wallet sign-in soon') : errorText(e))
     } finally {
       setBusy(false)
     }
   }
 
   const title = expired ? t('Session expired') : address ? t('Sign in to Dentro') : t('Connect your wallet')
-  const description = expired
-    ? t('For your security, sign in again with your wallet: one tap, nothing is paid.')
-    : address
-      ? `${why} ${t('Signing in is free: your wallet signs a message, no transaction.')}`
-      : why
+  const description = expired ? t('Sign in again · free') : address ? `${why} ${t('Free · signs a message')}` : why
 
   return (
     <>

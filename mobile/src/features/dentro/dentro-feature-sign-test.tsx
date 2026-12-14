@@ -39,7 +39,7 @@ export function DentroFeatureSignTest({
       setResult({
         status: 'success',
         title: t('Message signed'),
-        description: t('Signed payload: {payload}', { payload: ellipsify(signed, 12) }),
+        description: t('Signed: {payload}', { payload: ellipsify(signed, 12) }),
       })
     } catch (error) {
       setResult({ status: 'danger', title: t('Signing failed'), description: formatError(error) })
@@ -50,9 +50,7 @@ export function DentroFeatureSignTest({
     <Card className="w-full gap-3 p-4">
       <Card.Body className="gap-3">
         <Card.Title className="font-sans text-lg font-bold">{t('Sign a test message')}</Card.Title>
-        <Card.Description>
-          {t('Your wallet signs a short text. Nothing is sent and it costs nothing.')}
-        </Card.Description>
+        <Card.Description>{t('Free · nothing sent')}</Card.Description>
         {result ? <ToolsUiStatusAlert {...result} /> : null}
         <Button isDisabled={isPending} onPress={() => void handlePress()}>
           {isPending ? t('Waiting for wallet...') : t('Sign a test message')}
