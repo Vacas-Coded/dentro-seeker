@@ -157,7 +157,9 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -skin 1080x1920
-          script: bash mobile/scripts/store-screenshots.sh "$(ls apk/*.apk | head -1)" store-shots
+          # emulator-runner runs each script line on its own, so the retry stays on one line. On v0.5.8-rc.1 the first
+          # pass missed every tap (24 ANR) and a plain re-run was green: retry once on the same emulator, try 1 kept in try1/.
+          script: bash mobile/scripts/store-screenshots.sh "$(ls apk/*.apk | head -1)" store-shots || { echo "::warning title=screenshots::first pass failed, retrying once"; mv store-shots store-shots-try1; adb uninstall fun.dentro.seeker; sleep 30; bash mobile/scripts/store-screenshots.sh "$(ls apk/*.apk | head -1)" store-shots; r=$?; mkdir -p store-shots; mv store-shots-try1 store-shots/try1; exit $r; }
       - uses: actions/upload-artifact@v4
         with:
           name: store-screenshots
