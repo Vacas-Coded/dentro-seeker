@@ -1,7 +1,6 @@
 import Constants from 'expo-constants'
 import { router } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import type { ComponentProps } from 'react'
 import { Linking, Pressable, Text, View } from 'react-native'
@@ -18,7 +17,6 @@ import { useTheme } from '@/features/shell/data-access/use-theme'
 import { colors } from '@/features/shell/theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
-import { setWalletCompat, useWalletCompat } from '@/features/wallet/data-access/wallet-identity'
 import { setLang, useLang, useT } from '@/i18n/i18n'
 
 const ESCROW_PROGRAM = '3cUVpJ7ArvAA6EuaLeT3mbeZcbrxecopTNFwykHZXrZH'
@@ -68,7 +66,6 @@ export function SettingsFeatureEntry() {
   const lang = useLang()
   const cur = useCurrency()
   const { address } = useSession()
-  const compat = useWalletCompat()
   const host = useAppHost()
   const appName = Constants.expoConfig?.name ?? 'Dentro'
   const appVersion = Constants.expoConfig?.version ?? ''
@@ -105,23 +102,6 @@ export function SettingsFeatureEntry() {
         >
           {t('Escrow program ↗')}
         </Text>
-      </Card>
-      <Card className="gap-2 p-5">
-        <Card.Title className="font-sans text-xl font-bold">{t('Compatibility mode')}</Card.Title>
-        <Card.Description className="leading-relaxed">
-          {/* Redox feedback ae768e98: Seed Vault still blocks with it on, so no promise that it fixes that. 14-Dec: on the
-              own domain (api/host.ts) the standard identity is the one to use; compatibility is only for a wallet that refuses. */}
-          {host.own
-            ? compat
-              ? t('On · no web address · off = {domain}', { domain: host.domain })
-              : t('Off · {domain} · on if a wallet refuses', { domain: host.domain })
-            : compat
-              ? t('On · no web address · Seed Vault may block')
-              : t('Off · helps some wallets · not Seed Vault')}
-        </Card.Description>
-        <Button size="sm" variant="outline" onPress={() => setWalletCompat(!compat)}>
-          {compat ? t('Turn off') : t('Turn on')}
-        </Button>
       </Card>
       <Card className="px-5 py-2">
         <Row icon="sparkles-outline" label={t('Show the intro again')} onPress={reopenIntro} />
