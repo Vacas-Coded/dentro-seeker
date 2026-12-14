@@ -254,8 +254,9 @@ async function main() {
 
   // 6. Sell: sample QR (test app) → dry-run check → publish → remove (cleanup).
   await step('sell with sample QR (+ remove)', async () => {
-    const ev = listings.find((l) => l.kind === 'qr' && l.side_id) || listings.find((l) => l.side_id)
-    if (!ev) throw new Error('no side event to sell on')
+    // a side event on the market, else one of the catalogue (the run may have just bought the only QR on sale)
+    const ev = listings.find((l) => l.kind === 'qr' && l.side_id) ||
+      listings.find((l) => l.side_id) || { event_id: 'token27', side_id: 't1' }
     const s = await call('/listings?sample_qr=1', {
       method: 'POST',
       auth: true,
