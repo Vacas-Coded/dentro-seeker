@@ -21,6 +21,7 @@ import {
   toLocal,
   unitPrice,
 } from '@/features/pay/pay-format'
+import { EXAMPLE_ADDRESS } from '@/features/pay/pay-estimate'
 import { PayFeatureSimulate } from '@/features/pay/pay-feature-simulate'
 import { useSession } from '@/features/session/use-session'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -28,8 +29,6 @@ import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-bu
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 import { useT } from '@/i18n/i18n'
 
-// A public exchange hot wallet on Solana mainnet: lots of tokens, some that can pay and some that can't. Read-only.
-const EXAMPLE_ADDRESS = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM'
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
 
 function Metric({ label, value, cls }: { label: string; value: string; cls?: string }) {

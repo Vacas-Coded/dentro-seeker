@@ -53,7 +53,7 @@ export function change24h(tok: WalletToken) {
   }
 }
 
-export const CAN_PAY = new Set(['usdc', 'ok'])
+export { CAN_PAY } from '@/features/pay/pay-estimate'
 
 export function chip(tok: WalletToken) {
   if (tok.status === 'usdc')
