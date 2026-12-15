@@ -73,6 +73,22 @@ export function chip(tok: WalletToken) {
   return { text: t("Can't check"), cls: 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300' }
 }
 
+/**
+ * The number behind the chip, or nothing (text diet #56). Built here so it's translated: the server's `reason` is an
+ * English sentence. The amount includes the swap margin, as on the server.
+ */
+export function detail(tok: WalletToken) {
+  const sym = tok.symbol || '?'
+  if (tok.status === 'ok' && tok.estimate_in != null) return `≈ ${compactAmount(tok.estimate_in)} ${sym}`
+  if (tok.status === 'not_enough' && tok.estimate_in != null)
+    return t('Needs ≈ {amount} {symbol}', { amount: compactAmount(tok.estimate_in), symbol: sym })
+  if (tok.status === 'unreliable' && tok.onchain_price_usd && tok.aggregated_price_usd)
+    return t('DEX vs CoinGecko: {pct}%', {
+      pct: Math.round((Math.abs(tok.onchain_price_usd - tok.aggregated_price_usd) / tok.aggregated_price_usd) * 100),
+    })
+  return null
+}
+
 export function sourceLabel(tok: WalletToken) {
   if (tok.price_source === 'stable') return t('Stablecoin')
   if (tok.price_source === 'coingecko') return t('CoinGecko price')

@@ -69,7 +69,7 @@ export function PayFeatureSimulate({
           <Row label={t('Price impact')} value={pct(r.price_impact)} />
           {r.ok ? null : (
             <Text className="font-sans text-xs text-red-700 dark:text-red-300">
-              {t('Why not: {reason}', { reason: r.reason })}
+              {t('Too costly · try another token')}
             </Text>
           )}
         </View>
