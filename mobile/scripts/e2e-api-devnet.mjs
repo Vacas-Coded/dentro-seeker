@@ -348,15 +348,13 @@ async function main() {
 
   // 7c. Daily points claim signed by the wallet (Redox 15-dic, sides-app#690), same calls as use-signed-claim.ts:
   // claim_challenge → wallet signs the text (MWA signMessages: base64 of message + signature) → claim_points.
-  // Until #690 is live, claim_challenge falls through to a plain /me: the new checks are skipped (the app does too).
-  let api690 = false
+  // #690 is live on sides-preview (15-dic): a plain /me answer here is a regression, not an old API.
   await step('points claim signed (claim_challenge → sign → claim_points)', async () => {
     const claim = (extra = {}) =>
       call('/me', { method: 'POST', auth: true, body: { action: 'claim_points', ...extra } })
     const challenge = () => call('/me', { method: 'POST', auth: true, body: { action: 'claim_challenge' } })
     const ch = await challenge()
-    if (typeof ch.message !== 'string') return 'API #690 not deployed (claim_challenge answers a plain /me) · skipped'
-    api690 = true
+    if (typeof ch.message !== 'string') throw new Error('claim_challenge without message (sides-app#690 missing)')
     if (!ch.message.includes(address)) throw new Error('challenge text without the wallet address')
     const signPayload = async (text) => {
       const bytes = new TextEncoder().encode(text)
@@ -388,11 +386,7 @@ async function main() {
   await step('chat paging (limit=50 + before page)', async () => {
     const room = 'ev%3Abreakpoint27'
     const r = await call(`/chat?room=${room}&limit=50`)
-    if (typeof r.more !== 'boolean') {
-      if (api690) throw new Error('no `more` field with #690 live')
-      return `API #690 not deployed (${r.messages.length} messages, no \`more\`) · skipped`
-    }
-    api690 = true
+    if (typeof r.more !== 'boolean') throw new Error('no `more` field (sides-app#690 missing)')
     if (r.messages.length > 50) throw new Error(`${r.messages.length} messages for limit=50`)
     const two = await call(`/chat?room=${room}&limit=2`)
     if (two.messages.length > 2) throw new Error(`${two.messages.length} messages for limit=2`)
@@ -404,9 +398,8 @@ async function main() {
     return `latest ${r.messages.length} (more ${r.more}) · before ${oldest}: ${p.messages.length} older (more ${p.more})`
   })
 
-  // 7e. The server blocks links (sides-app#690). Only with #690 live: an older API would post it into a public room.
+  // 7e. The server blocks links (sides-app#690); nothing is written to the public room.
   await step('chat link refused (400 chat_link)', async () => {
-    if (!api690) return 'API #690 not deployed · skipped (would post into a public room)'
     try {
       await call('/chat', {
         method: 'POST',
