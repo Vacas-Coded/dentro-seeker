@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from 'heroui-native/button'
@@ -10,10 +11,11 @@ import { eventOf, itemName } from '@/features/catalog/catalog'
 import { usdc } from '@/features/catalog/money'
 import { DentroUiErrorState } from '@/features/dentro/dentro-ui-error-state'
 import { DentroUiCard, DentroUiChip } from '@/features/dentro/dentro-ui-kit'
-import { DentroUiOpenOnWeb } from '@/features/dentro/dentro-ui-open-on-web'
+import { openDm } from '@/features/profile/profile-messages'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { $expired } from '@/features/session/session-store'
 import { useSession } from '@/features/session/use-session'
+import { colors } from '@/features/shell/theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useTicket } from '@/features/tickets/tickets-data-access'
 import { TicketsFeatureRefund } from '@/features/tickets/tickets-feature-refund'
@@ -61,6 +63,30 @@ function OpenOnLuma({ listing }: { listing: Order['listing'] }) {
   return (
     <Button size="sm" variant="outline" onPress={() => void Linking.openURL(url)}>
       {t('Open on Luma ↗')}
+    </Button>
+  )
+}
+
+/**
+ * Redox feedback (v0.6.6): the buyer talks to the seller inside the app (1:1 chat, chats/dm/[peer]) instead of the web.
+ * GET /orders?id= returns the other side of the order as `other` ({ id, name }): for the buyer, that is the seller.
+ */
+function ChatWithSeller({ order }: { order: Order }) {
+  const t = useT()
+  const seller = order.other as { id?: string; name?: string | null } | null | undefined
+  if (order.role !== 'buyer' || !seller?.id) return null
+  const id = seller.id
+  return (
+    <Button
+      accessibilityHint={t('Private chat')}
+      onPress={() => openDm({ id, name: seller.name || t('Dentro user') })}
+      testID="ticket-chat-seller"
+      variant="outline"
+    >
+      <View className="flex-row items-center justify-center gap-2">
+        <Ionicons color={colors.acc} name="chatbubbles-outline" size={18} />
+        <Button.Label>{t('Message the seller')}</Button.Label>
+      </View>
     </Button>
   )
 }
@@ -113,6 +139,7 @@ function Ticket({ id }: { id: string }) {
         </Text>
       ) : null}
       {offline ? null : <OpenOnLuma listing={o.listing} />}
+      {offline ? null : <ChatWithSeller order={o} />}
       <Card className="gap-1 p-4">
         <Card.Body className="gap-1">
           <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
@@ -135,8 +162,8 @@ function Ticket({ id }: { id: string }) {
         </Card.Body>
       </Card>
       {offline ? null : <TicketsFeatureRefund order={o} />}
+      {/* last on the screen, in red (Redox feedback v0.6.6) */}
       {offline ? null : <TicketsFeatureReport order={o} />}
-      <DentroUiOpenOnWeb label={t('Chat or evidence on web')} path={`/#chats/${o.id}`} />
     </>
   )
 }

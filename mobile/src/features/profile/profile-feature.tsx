@@ -64,7 +64,6 @@ export function ProfileFeature() {
 
       <DentroUiCard style={{ paddingHorizontal: 16, paddingVertical: 4 }}>
         <ProfileRow icon="wallet-outline" label={t('Wallet')} onPress={() => router.push('/profile/wallet')} />
-        <ProfileRow icon="ticket-outline" label={t('My tickets')} onPress={() => router.navigate('/tickets')} />
         <ProfileRow icon="settings-outline" label={t('Settings')} onPress={() => router.push('/profile/settings')} />
       </DentroUiCard>
     </ShellUiPage>
