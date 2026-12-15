@@ -33,6 +33,7 @@ export const STATE_LABEL: Record<string, string> = {
   released: tk('Completed'),
   refunded: tk('Refunded'),
   pending: tk('Payment not finished'),
+  refund_due: tk('Refund due'),
 }
 
 const STATE_TONE: Record<string, ChipTone> = {
@@ -42,6 +43,7 @@ const STATE_TONE: Record<string, ChipTone> = {
   released: 'neutral',
   refunded: 'neutral',
   pending: 'neg',
+  refund_due: 'warn',
 }
 
 /** Ticket-like row (web My tickets .tkcard): date stub, title, event, state chip and price. */

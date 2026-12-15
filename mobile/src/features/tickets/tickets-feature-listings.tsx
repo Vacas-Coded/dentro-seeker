@@ -28,6 +28,17 @@ const LISTING_LABEL: Record<string, string> = {
 }
 
 const LISTING_TONE: Record<string, ChipTone> = { active: 'ok', review: 'warn', draft: 'neutral' }
+
+// sides-app#665 «no custody, no listing»: the API says where each listing is; not public until Dentro holds the ticket.
+const CUSTODY_LABEL: Record<string, string> = {
+  pending_custody: tk('Pending custody'),
+  review: tk('In review'),
+  ready: tk('Ready · set price'),
+  live: tk('On sale'),
+  sold: tk('Sold'),
+  removed: tk('Returned'),
+}
+const CUSTODY_TONE: Record<string, ChipTone> = { pending_custody: 'warn', review: 'warn', ready: 'ok', live: 'ok' }
 const DONE = new Set(['sold', 'removed'])
 const WAITING = tk('Waiting for ticket')
 
@@ -83,6 +94,7 @@ function MyListingRow({ l }: { l: Listing }) {
   const t = useT()
   const e = eventOf(l.event_id)
   const done = DONE.has(l.status)
+  const cs = l.custody_state
   const card = (
     <DentroUiCard style={{ flexDirection: 'row', gap: 12, opacity: done ? 0.82 : 1, padding: 12 }}>
       <DentroUiDateStub day={listingDay(l)} style={{ alignSelf: 'stretch' }} tone={l.kind === 'qr' ? 'brand' : 'ok'} />
@@ -95,8 +107,22 @@ function MyListingRow({ l }: { l: Listing }) {
         </Text>
         <View className="flex-row items-center justify-between gap-2">
           <DentroUiChip
-            label={l.draft ? t(WAITING) : LISTING_LABEL[l.status] ? t(LISTING_LABEL[l.status]) : l.status}
-            tone={l.draft ? 'warn' : (LISTING_TONE[l.status] ?? 'neutral')}
+            label={
+              cs && CUSTODY_LABEL[cs]
+                ? t(CUSTODY_LABEL[cs])
+                : l.draft
+                  ? t(WAITING)
+                  : LISTING_LABEL[l.status]
+                    ? t(LISTING_LABEL[l.status])
+                    : l.status
+            }
+            tone={
+              cs && CUSTODY_LABEL[cs]
+                ? (CUSTODY_TONE[cs] ?? 'neutral')
+                : l.draft
+                  ? 'warn'
+                  : (LISTING_TONE[l.status] ?? 'neutral')
+            }
           />
           {l.draft ? null : (
             <Text className="font-mono text-sm text-neutral-600 dark:text-neutral-400">{usdc(l.price_usdc)}</Text>
@@ -105,8 +131,8 @@ function MyListingRow({ l }: { l: Listing }) {
       </View>
     </DentroUiCard>
   )
-  // A listing taken down is gone from the market: nothing to open.
-  if (l.status === 'removed') return card
+  // A listing taken down is gone from the market: nothing to open. Same while Dentro waits for the ticket (not public).
+  if (l.status === 'removed' || (cs === 'pending_custody' && !l.draft)) return card
   // A ticket-first draft (#66) is not public and its price is a placeholder: Sell resumes it.
   if (l.draft)
     return (

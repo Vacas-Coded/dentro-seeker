@@ -126,4 +126,6 @@ export const dentro: Record<string, string> = {
   'Add your Luma email': 'Añade tu email de Luma',
   'Not transferable · sell the QR': 'No transferible · vende el QR',
   'Handover not open yet': 'Entrega aún no abierta',
+  'Sold to someone else · not charged': 'Vendida a otra persona · no se te ha cobrado',
+  'Someone is paying · wait': 'Alguien está pagando · espera',
 }

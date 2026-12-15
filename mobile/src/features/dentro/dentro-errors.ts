@@ -13,6 +13,8 @@ import {
 const ERR: Record<string, string> = {
   insufficient_funds: tk('Not enough USDC · top up in Profile › Wallet'),
   listing_unavailable: tk('Being bought · try another'),
+  listing_sold: tk('Sold to someone else · not charged'),
+  someone_paying: tk('Someone is paying · wait'),
   own_listing: tk("That's your own listing"),
   bad_amount: tk('Check the amount'),
   no_route: tk('No route · try another token'),

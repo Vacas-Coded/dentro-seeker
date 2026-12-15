@@ -16,6 +16,7 @@ import { $expired } from '@/features/session/session-store'
 import { useSession } from '@/features/session/use-session'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { useTicket } from '@/features/tickets/tickets-data-access'
+import { TicketsFeatureRefund } from '@/features/tickets/tickets-feature-refund'
 import { TicketsFeatureReport } from '@/features/tickets/tickets-feature-report'
 import { loadOrders, loadQr } from '@/features/tickets/tickets-store'
 import { STATE_LABEL } from '@/features/tickets/tickets-feature-list'
@@ -133,6 +134,7 @@ function Ticket({ id }: { id: string }) {
           ))}
         </Card.Body>
       </Card>
+      {offline ? null : <TicketsFeatureRefund order={o} />}
       {offline ? null : <TicketsFeatureReport order={o} />}
       <DentroUiOpenOnWeb label={t('Chat or evidence on web')} path={`/#chats/${o.id}`} />
     </>
