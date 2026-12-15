@@ -27,6 +27,8 @@ import {
 import { DentroUiOpenOnWeb } from '@/features/dentro/dentro-ui-open-on-web'
 import { useListing } from '@/features/market/market-data-access'
 import { MarketFeatureOffer } from '@/features/market/market-feature-offer'
+import { EXAMPLE_ADDRESS } from '@/features/pay/pay-estimate'
+import { PayFeaturePreview } from '@/features/pay/pay-feature-preview'
 import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
 import { openDm } from '@/features/profile/profile-messages'
 import { listingDay } from '@/features/market/market-ui-listing-row'
@@ -44,7 +46,7 @@ import { useT } from '@/i18n/i18n'
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-export function MarketFeatureListing({ id }: { id: string }) {
+export function MarketFeatureListing({ id, example = false }: { id: string; example?: boolean }) {
   const { listing, isLoading, isError, error, refetch, isFetching } = useListing(id)
   const t = useT()
   const rates = useRates()
@@ -149,6 +151,13 @@ export function MarketFeatureListing({ id }: { id: string }) {
           </Text>
         </View>
       </DentroUiCard>
+      {example ? (
+        <Card className="gap-3 p-4">
+          <Card.Body>
+            <PayFeaturePreview address={EXAMPLE_ADDRESS} example need={cost.tot} />
+          </Card.Body>
+        </Card>
+      ) : null}
       <SessionUiGate why={t('Wallet needed')}>
         <MarketFeatureBuyOrOwn listing={listing} total={cost.tot} />
       </SessionUiGate>
@@ -389,6 +398,12 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
             <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
               {t('Link Luma in Profile')}
             </Text>
+          </View>
+        ) : null}
+        {/* Feedback Redox 15-dic (8): pick a mainnet token and see the estimate; the payment itself stays USDC on devnet. */}
+        {address ? (
+          <View className="border-neutral-200 dark:border-neutral-800" style={{ borderTopWidth: 1, paddingTop: 12 }}>
+            <PayFeaturePreview address={address} need={total} />
           </View>
         ) : null}
         {result ? <ToolsUiStatusAlert {...result} /> : null}

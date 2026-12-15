@@ -58,4 +58,10 @@ export const pay: Record<string, string> = {
   'You get': 'Recibes',
   Slippage: 'Slippage',
   'Price impact': 'Impacto en precio',
+  // Pay-with preview in the listing and Wallet (feedback Redox 15-dic, points 5 and 8).
+  'Pay with': 'Pagar con',
+  Preview: 'Vista previa',
+  'Mainnet balance': 'Saldo mainnet',
+  '{s}s ago': 'hace {s} s',
+  'Pays USDC · devnet': 'Pagas USDC · devnet',
 }

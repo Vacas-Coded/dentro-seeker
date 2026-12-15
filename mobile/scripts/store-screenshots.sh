@@ -104,6 +104,11 @@ link "dentro:///market/$EVENT"
 shot 05-event 8
 link "dentro:///market/listing/$LISTING"
 shot 06-listing 8
+# Pay-with preview (feedback Redox 15-dic, 8): no wallet on the emulator, so ?example=1 shows it for the example wallet.
+link "dentro:///market/listing/$LISTING?example=1"
+sleep 15
+adb shell input swipe 540 1600 540 300 400
+shot 06b-listing-pay-preview 3
 # Profile first, so What can pay opens on top of it (back → Profile) and 11-profile below pops back to it with no arrow.
 link "dentro:///profile"
 sleep 3
@@ -141,6 +146,11 @@ tap_text "Connect wallet"
 shot 13-no-wallet 4
 tap_text OK
 sleep 1
+# Valid tokens card (feedback Redox 15-dic, 5) for the example wallet, below the Connect button.
+link "dentro:///profile/wallet?example=1"
+sleep 15
+adb shell input swipe 540 1600 540 500 400
+shot 13b-wallet-tokens 3
 # Spanish (issue #16): switch the language in Profile › Settings, then a few screens.
 link "dentro:///profile/settings"
 sleep 5
