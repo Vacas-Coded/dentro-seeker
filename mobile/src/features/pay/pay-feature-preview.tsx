@@ -66,7 +66,8 @@ export function PayFeaturePreview({
       <View className="flex-row flex-wrap items-center gap-2">
         <Text className="mr-auto font-sans text-base font-bold text-neutral-900 dark:text-white">{t('Pay with')}</Text>
         <DentroUiChip icon="eye-outline" label={t('Preview')} tone="brand" />
-        <DentroUiChip icon="globe-outline" label={example ? t('Example wallet') : t('Mainnet balance')} tone="warn" />
+        <DentroUiChip icon="globe-outline" label={t('Mainnet balance')} tone="warn" />
+        {example ? <DentroUiChip icon="flask-outline" label={t('Example wallet')} /> : null}
       </View>
       {q.isLoading ? (
         <Text className="font-sans text-sm text-neutral-500">
@@ -91,6 +92,30 @@ export function PayFeaturePreview({
         </View>
       ) : (
         <>
+          <View
+            className="gap-1 rounded-xl px-3 py-3"
+            style={{ backgroundColor: 'rgba(167,139,250,0.07)', borderColor: colors.bd2, borderWidth: 1 }}
+          >
+            <Text
+              adjustsFontSizeToFit
+              className="font-mono text-xl font-bold text-neutral-900 dark:text-white"
+              numberOfLines={1}
+              testID="pay-preview-estimate"
+            >
+              {est != null ? `≈ ${compactAmount(est)} ${tok.symbol || ''}`.trim() : '—'}
+            </Text>
+            <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
+              <View className="flex-row items-center gap-1">
+                <Ionicons color={q.isFetching ? colors.acc : colors.mut} name="time-outline" size={12} />
+                <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+                  {t('{s}s ago', { s: ago })}
+                </Text>
+              </View>
+              <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+                {t('Pays USDC · devnet')}
+              </Text>
+            </View>
+          </View>
           <View className="gap-1">
             {list.map((x) => {
               const on = x.mint === tok.mint
@@ -133,30 +158,6 @@ export function PayFeaturePreview({
                 </Pressable>
               )
             })}
-          </View>
-          <View
-            className="gap-1 rounded-xl px-3 py-3"
-            style={{ backgroundColor: 'rgba(167,139,250,0.07)', borderColor: colors.bd2, borderWidth: 1 }}
-          >
-            <Text
-              adjustsFontSizeToFit
-              className="font-mono text-xl font-bold text-neutral-900 dark:text-white"
-              numberOfLines={1}
-              testID="pay-preview-estimate"
-            >
-              {est != null ? `≈ ${compactAmount(est)} ${tok.symbol || ''}`.trim() : '—'}
-            </Text>
-            <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
-              <View className="flex-row items-center gap-1">
-                <Ionicons color={q.isFetching ? colors.acc : colors.mut} name="time-outline" size={12} />
-                <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                  {t('{s}s ago', { s: ago })}
-                </Text>
-              </View>
-              <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                {t('Pays USDC · devnet')}
-              </Text>
-            </View>
           </View>
         </>
       )}

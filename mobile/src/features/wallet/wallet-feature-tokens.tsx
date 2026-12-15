@@ -48,7 +48,10 @@ export function WalletFeatureTokens({ address, example = false }: { address: str
             </Button>
           </Link>
         </View>
-        <DentroUiChip icon="globe-outline" label={example ? t('Example wallet') : t('Mainnet balance')} tone="warn" />
+        <View className="flex-row flex-wrap gap-2">
+          <DentroUiChip icon="globe-outline" label={t('Mainnet balance')} tone="warn" />
+          {example ? <DentroUiChip icon="flask-outline" label={t('Example wallet')} /> : null}
+        </View>
         {q.isLoading ? (
           <Text className="font-sans text-sm text-neutral-500">
             {t('Reading {address}...', { address: ellipsify(address) })}
