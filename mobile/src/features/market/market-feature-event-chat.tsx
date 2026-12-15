@@ -9,7 +9,9 @@ import type { ChatMessage } from '@/api/client'
 import type { CatalogEvent } from '@/features/catalog/catalog'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAvatar, DentroUiCard, DentroUiChip, DentroUiSectionTitle } from '@/features/dentro/dentro-ui-kit'
+import { maskLinks } from '@/features/market/chat-filter'
 import { chatRoom, useEventChat, useReportMessage, useSendChat } from '@/features/market/market-data-access'
+import { ChatUiList, useChatGuard } from '@/features/market/market-ui-chat-list'
 import { openDm } from '@/features/profile/profile-messages'
 import { useSession } from '@/features/session/use-session'
 import { colors } from '@/features/shell/theme'
@@ -43,6 +45,7 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
   const chat = useEventChat(room, focused)
   const send = useSendChat(room)
   const report = useReportMessage()
+  const guard = useChatGuard('event-chat')
   const sides = Object.entries(event.sides)
   const messages = (chat.data?.messages ?? []).filter((m) => !m.deleted && !hidden.includes(m.id))
 
@@ -53,8 +56,12 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
       toast.show({ id: 'event-chat', label: t('Sign in first'), placement: 'bottom' })
       return
     }
+    if (!guard.allow(body)) return
     send.mutate(body, {
-      onSuccess: () => setText(''),
+      onSuccess: () => {
+        guard.record(body)
+        setText('')
+      },
       onError: (e) =>
         toast.show({
           description: errorText(e),
@@ -155,24 +162,28 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
         ) : !messages.length ? (
           <Text className="font-sans text-sm text-neutral-500">{t('No messages')}</Text>
         ) : (
-          messages.map((m) => (
-            <Pressable
-              key={m.id}
-              accessibilityHint={m.mine ? undefined : t('Tap: DM · hold: report')}
-              className="flex-row gap-2"
-              delayLongPress={400}
-              onLongPress={() => askReport(m)}
-              onPress={() => askDm(m)}
-            >
-              <DentroUiAvatar seller={m.author} size={26} />
-              <View className="flex-1 gap-0.5">
-                <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
-                  {`${m.kind === 'sides' ? 'Dentro' : m.mine ? t('You') : m.author?.name || 'Dentro user'} · ${when(m.at)}`}
-                </Text>
-                <Text className="font-sans text-sm text-neutral-900 dark:text-neutral-100">{m.body}</Text>
-              </View>
-            </Pressable>
-          ))
+          <ChatUiList
+            key={room}
+            messages={messages}
+            renderItem={(m) => (
+              <Pressable
+                key={m.id}
+                accessibilityHint={m.mine ? undefined : t('Tap: DM · hold: report')}
+                className="flex-row gap-2"
+                delayLongPress={400}
+                onLongPress={() => askReport(m)}
+                onPress={() => askDm(m)}
+              >
+                <DentroUiAvatar seller={m.author} size={26} />
+                <View className="flex-1 gap-0.5">
+                  <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
+                    {`${m.kind === 'sides' ? 'Dentro' : m.mine ? t('You') : m.author?.name || 'Dentro user'} · ${when(m.at)}`}
+                  </Text>
+                  <Text className="font-sans text-sm text-neutral-900 dark:text-neutral-100">{maskLinks(m.body)}</Text>
+                </View>
+              </Pressable>
+            )}
+          />
         )}
         <View className="flex-row items-center gap-2">
           <View className="flex-1">
