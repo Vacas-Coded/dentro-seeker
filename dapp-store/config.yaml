@@ -67,7 +67,7 @@ release:
     icon: "icon-512.png" # 512x512, no transparency
     banner: "banner-1200x600.png" # 1200x600
     feature_graphic: "feature-graphic-1200x1200.png" # optional (SPEC example); upload if the Portal asks for it
-    screenshots: # 4 to 8, same size: 1080x1920 portrait (9:16), PNG under 3 MB; taken by CI from the v0.6.1 build (UI copy diet, #56); v0.6.2 moves Wallet under Profile and puts Chats in the tab bar, refresh them from the v0.6.3 screenshots job.
+    screenshots: # 4 to 8, same size: 1080x1920 portrait (9:16), PNG under 3 MB; taken by CI from the v0.6.3 build (tab bar Market · Tickets · Sell · Chats · Profile; Wallet lives under Profile).
       - "screenshots/01-market-in-your-currency.png"
       - "screenshots/02-listing-escrow.png"
       - "screenshots/03-what-can-pay.png"
@@ -79,8 +79,8 @@ release:
   reviewer_notes: |
     Dentro runs on Solana DEVNET with test USDC; no real money moves.
     1. Install a Mobile Wallet Adapter wallet set to devnet (Seed Vault on Seeker, Phantom or Solflare in devnet/testnet mode).
-    2. Wallet tab > Connect wallet > Sign in with wallet (signs a message, no transaction).
-    3. Wallet tab > Get 100 test USDC (the server mints it; you need no SOL).
+    2. Profile > Wallet > Connect wallet > Sign in with wallet (signs a message, no transaction).
+    3. Profile > Wallet > Test USDC card: get 100 test USDC (the server mints it; you need no SOL).
     4. Market > pick an event > pick a listing > Pay > approve in the wallet. The QR appears in Tickets and opens offline.
-    5. Wallet > What can pay > Example wallet: tokens valued by CoinGecko and why each can or can't pay.
+    5. Profile > Wallet > What can pay > Example wallet: tokens valued by CoinGecko and why each can or can't pay.
     Without a wallet you can still browse the Market, listings, prices in 4 currencies and What can pay (example wallet).

@@ -14,7 +14,7 @@ Fuente: documentación oficial, revisada el 12-dic-2026 (https://docs.solanamobi
 | Icono 512x512 sin transparencias | `dapp-store/icon-512.png` |
 | Banner 1200x600 | `dapp-store/banner-1200x600.png` |
 | Imagen destacada 1200x1200 (por si la piden) | `dapp-store/feature-graphic-1200x1200.png` |
-| Capturas del móvil (1080x1920) | `dapp-store/screenshots/` (hechas por CI con v0.6.1; ver el aviso en `config.yaml`) |
+| Capturas del móvil (1080x1920) | `dapp-store/screenshots/` (hechas por CI con v0.6.3) |
 | Nombre, descripción corta y larga, categoría, enlaces | `dapp-store/config.yaml` (copiar y pegar) |
 | Novedades de esta versión ("What's New") | `dapp-store/release-notes.txt` |
 | Instrucciones para el revisor | `reviewer_notes` en `config.yaml` |

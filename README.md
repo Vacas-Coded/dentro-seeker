@@ -38,7 +38,7 @@ how to get a Mobile Wallet Adapter wallet when you tap Connect.
 
 ## Screenshots
 
-_Taken by CI from the v0.6.1 APK on an Android emulator (1080x1920), see `dapp-store/screenshots/`; before/after of every screen for the UI copy diet in [`docs/screenshots/ui-conciso/`](docs/screenshots/ui-conciso/); real-phone shots from the team will be added._
+_Taken by CI from the v0.6.3 APK on an Android emulator (1080x1920), see `dapp-store/screenshots/`; before/after of every screen for the UI copy diet in [`docs/screenshots/ui-conciso/`](docs/screenshots/ui-conciso/); real-phone shots from the team will be added._
 
 | Market in your currency | Listing → pay into escrow with MWA | What can pay (CoinGecko) | Price, 24 h change, liquidity, why not |
 |---|---|---|---|
