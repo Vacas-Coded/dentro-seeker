@@ -18,7 +18,8 @@ import { EVENT_IDS, EVENTS, eventDates } from '@/features/catalog/catalog'
 import { fiat, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
-import { parsePrice, searchEvents, sellBlocker } from '@/features/market/market-sell-rules'
+import { parsePrice, sellBlocker } from '@/features/market/market-sell-rules'
+import { MarketUiEventSearch } from '@/features/market/market-ui-event-search'
 import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { colors } from '@/features/shell/theme'
@@ -135,7 +136,6 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
   const { linked } = useProfile()
   const first = initialEvent && SELLABLE.includes(initialEvent) ? initialEvent : SELLABLE[0]
   const [eventId, setEventId] = useState(first)
-  const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<Item>(() => firstItem(first))
   const [lumaEmail, setLumaEmail] = useState<string | null>(null)
   // The draft being handed over: its id once created here, otherwise the latest one of the event (unless "Sell another").
@@ -211,8 +211,6 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
     )
     return { id, title: e.name, city: e.city, sub: `${e.city} · ${eventDates(e)} · ${what.join(' · ')}` }
   })
-  // Idea aea5f96c: a search box with suggestions instead of the whole list of events.
-  const found = searchEvents(events, query)
 
   function resetQr() {
     setQr(null)
@@ -223,7 +221,6 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
   function pickEvent(id: string) {
     setEventId(id)
     setPicked(firstItem(id))
-    setQuery('')
     setDraftId(null)
     setFresh(false)
     resetQr()
@@ -361,22 +358,9 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
       <Card className="gap-3 p-4">
         <Card.Body className="gap-3">
           <Card.Title className="font-sans text-base font-bold">{t('1 · Which event?')}</Card.Title>
-          <Input
-            accessibilityLabel={t('Search event')}
-            autoCorrect={false}
-            onChangeText={setQuery}
-            placeholder={t('Search event')}
-            value={query}
-          />
-          {query.trim() ? (
-            found.length ? (
-              <Rows items={found} selected={eventId} onSelect={pickEvent} />
-            ) : (
-              <Text className="font-sans text-sm text-neutral-500 dark:text-neutral-400">{t('No events found')}</Text>
-            )
-          ) : selected ? (
-            <Rows items={[selected]} selected={eventId} onSelect={pickEvent} />
-          ) : null}
+          <MarketUiEventSearch items={events} onSelect={pickEvent}>
+            {selected ? <Rows items={[selected]} selected={eventId} onSelect={pickEvent} /> : null}
+          </MarketUiEventSearch>
           {draft ? null : tiers.length ? (
             <>
               <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('Event ticket')}</Text>

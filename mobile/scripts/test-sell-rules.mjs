@@ -1,6 +1,6 @@
 // Offline test of the Sell form rules (src/features/market/market-sell-rules.ts): price parsing, what blocks "Sell"
 // (feedback 132eca80 / 92cf4ade) and the event search (idea aea5f96c). `npm test` runs it.
-import { parsePrice, searchEvents, sellBlocker } from '../src/features/market/market-sell-rules.ts'
+import { eventDropdown, parsePrice, searchEvents, sellBlocker } from '../src/features/market/market-sell-rules.ts'
 
 let pass = 0
 let fail = 0
@@ -65,6 +65,21 @@ ok(
 )
 ok(searchEvents(evs, 'den')[0]?.id === 'a', 'search: name start first')
 ok(searchEvents(evs, '20', 2).length === 2, 'search: max')
+const az = (q) => eventDropdown(evs, q).map((e) => e.title)
+ok(az('').length === evs.length, 'dropdown: all when empty')
+ok(
+  az('')
+    .map((x) =>
+      x
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase(),
+    )
+    .every((x, i, a) => !i || a[i - 1].localeCompare(x) <= 0),
+  'dropdown: A-Z',
+)
+ok(eventDropdown(evs, 'merida')[0]?.id === 'e' && eventDropdown(evs, 'merida').length === 1, 'dropdown: filters')
+ok(eventDropdown(evs, 'zzz').length === 0, 'dropdown: none')
 
 console.log(`sell rules: ${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)
