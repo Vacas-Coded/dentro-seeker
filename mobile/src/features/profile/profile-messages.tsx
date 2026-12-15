@@ -8,7 +8,7 @@ import { Alert, Pressable, Text, View } from 'react-native'
 import { ApiError, type ChatMessage } from '@/api/client'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAvatar, DentroUiCard } from '@/features/dentro/dentro-ui-kit'
-import { maskLinks } from '@/features/market/chat-filter'
+import { MAX_LEN, maskLinks } from '@/features/market/chat-filter'
 import {
   useDmRoom,
   useDmRooms,
@@ -20,8 +20,6 @@ import { ChatUiList, useChatGuard } from '@/features/market/market-ui-chat-list'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { locale, useT } from '@/i18n/i18n'
-
-const MAX = 1000
 
 /** «14:05» today, «Dec 7, 14:05» on other days. */
 function when(at: string) {
@@ -129,14 +127,7 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
         guard.record(body)
         setText('')
       },
-      onError: (e) =>
-        toast.show({
-          description: errorText(e),
-          id: 'dm-chat',
-          label: t('Not sent'),
-          placement: 'bottom',
-          variant: 'danger',
-        }),
+      onError: guard.refused,
     })
   }
 
@@ -195,7 +186,10 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
         <Text className="font-sans text-sm text-neutral-500">{t('No messages')}</Text>
       ) : (
         <ChatUiList
+          loadingOlder={chat.loadingOlder}
           messages={messages}
+          more={chat.more}
+          onOlder={() => void chat.loadOlder()}
           renderItem={(m) => (
             <Pressable
               key={m.id}
@@ -218,7 +212,7 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
       <View className="flex-row items-center gap-2">
         <View className="flex-1">
           <Input
-            maxLength={MAX}
+            maxLength={MAX_LEN}
             onChangeText={setText}
             onSubmitEditing={submit}
             placeholder={t('Write to {name}', { name: who })}

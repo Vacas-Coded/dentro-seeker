@@ -36,6 +36,11 @@ export const dentro: Record<string, string> = {
   'Luma: ticket not valid': 'Luma: entrada no válida',
   'Pick a side event': 'Elige un side event',
   'Sign-in expired · retry': 'Acceso caducado · reintenta',
+  'Update Dentro': 'Actualiza Dentro',
+  'Claim failed · retry': 'Fallo al reclamar · reintenta',
+  'New day · retry': 'Nuevo día · reintenta',
+  'Other wallet · switch back': 'Otra wallet · vuelve a la tuya',
+  'Expired · retry': 'Caducado · reintenta',
   'Signature mismatch · retry': 'Firma no coincide · reintenta',
   'Wrong network · use devnet': 'Red equivocada · usa devnet',
   "Other app's signature · update Dentro": 'Firma de otra app · actualiza Dentro',
@@ -83,12 +88,9 @@ export const dentro: Record<string, string> = {
   'Wallet = account · free': 'Wallet = cuenta · gratis',
   'Sign-in failed': 'No se pudo entrar',
   'Sign out of Dentro': 'Salir de Dentro',
-  // Sign test
+  // Tools › sign message
   'Message signed': 'Mensaje firmado',
   'Signed: {payload}': 'Firmado: {payload}',
-  'Signing failed': 'No se pudo firmar',
-  'Sign a test message': 'Firmar un mensaje de prueba',
-  'Free · nothing sent': 'Gratis · no se envía nada',
   // Error / empty states
   "You're offline": 'Estás sin conexión',
   Unavailable: 'No disponible',

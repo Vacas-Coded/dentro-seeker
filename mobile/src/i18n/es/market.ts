@@ -53,14 +53,15 @@ export const market: Record<string, string> = {
   Abusive: 'Ofensivo',
   Reported: 'Reportado',
   'Not reported': 'No reportado',
-  // chat box + safety filter (Papito, 15-dic)
+  // chat box + safety filter (Papito / Redox, 15-dic)
   Older: 'Anteriores',
   'No links': 'Sin enlaces',
   'Looks like a scam': 'Parece estafa',
   'Already sent': 'Ya enviado',
-  'Too fast': 'Muy rápido',
+  'Too long': 'Muy largo',
+  'Too fast · wait': 'Muy rápido · espera',
   'Edit it': 'Edítalo',
-  'Wait 30 s': 'Espera 30 s',
+  'Max 500': 'Máx. 500',
   // event
   'Event not found': 'Evento no encontrado',
   Listings: 'Anuncios',

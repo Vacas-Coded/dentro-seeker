@@ -55,6 +55,8 @@ export function setOnUnauthorized(fn: (() => void) | null) {
   onUnauthorized = fn
 }
 
+const NOT_SESSION_401 = new Set(['bad_signature', 'challenge_expired'])
+
 export async function apiFetch<T>(
   path: string,
   { method = 'GET', body, auth = false }: { method?: Method; body?: unknown; auth?: boolean | 'optional' } = {},
@@ -89,7 +91,8 @@ export async function apiFetch<T>(
   const data = json as ({ ok?: boolean } & Record<string, unknown>) | null
   if (!res.ok || !data || data.ok === false) {
     const err = (data ?? { ok: false, error: `http_${res.status}` }) as ApiErrorBody
-    if (auth === true && res.status === 401) onUnauthorized?.()
+    // A rejected claim signature (bad_signature / challenge_expired) is not a dead session: stay signed in.
+    if (auth === true && res.status === 401 && !NOT_SESSION_401.has(String(err.error))) onUnauthorized?.()
     const retry = Number(res.headers.get('retry-after'))
     const action =
       body && typeof body === 'object' && 'action' in body ? String((body as { action: unknown }).action) : undefined
@@ -167,6 +170,16 @@ export type PointsClaim = {
   points: number
   balance: number
   note: string
+}
+
+/** Text the wallet signs for the daily claim (15-dic, sides-app#690). Older servers answer a plain /me (no `message`). */
+export type PointsChallenge = {
+  ok: boolean
+  message?: string
+  day?: string
+  nonce?: string
+  expires_at?: string
+  claimed_today?: boolean
 }
 
 export type ChatMessage = {
@@ -322,14 +335,21 @@ export const api = {
   // Older servers answer a plain /me (no `points`).
   points: (before?: string | null) =>
     apiFetch<PointsSummary>(`/me?${qs({ points: '1', before: before ?? undefined })}`, { auth: true }),
-  claimPoints: () => apiFetch<PointsClaim>('/me', { method: 'POST', auth: true, body: { action: 'claim_points' } }),
+  claimChallenge: () =>
+    apiFetch<PointsChallenge>('/me', { method: 'POST', auth: true, body: { action: 'claim_challenge' } }),
+  // `signed`: the claim_challenge text and the wallet's ed25519 signature of it (base64). Older servers: no signature.
+  claimPoints: (signed?: { message: string; signature: string }) =>
+    apiFetch<PointsClaim>('/me', { method: 'POST', auth: true, body: { action: 'claim_points', ...signed } }),
 
   // Volume, sales, floor and trend per event and overall (#34). Public, no sign-in.
   stats: () => apiFetch<MarketStats>('/stats'),
 
   // Event chat (dentro-seeker#30): public rooms `ev:<event>` / `side:<event>:<side>` on sides-app /api/chat.
-  chat: (room: string, after?: number) =>
-    apiFetch<{ room: string; messages: ChatMessage[] }>(`/chat?${qs({ room, after })}`, { auth: 'optional' }),
+  // `before`: the page of older messages (id < before). `more` = older ones exist; older servers leave it out.
+  chat: (room: string, page: { before?: number; limit?: number } = {}) =>
+    apiFetch<{ room: string; messages: ChatMessage[]; more?: boolean }>(`/chat?${qs({ room, ...page })}`, {
+      auth: 'optional',
+    }),
   chatRooms: () => apiFetch<{ rooms: ChatRoom[] }>('/chat?rooms=1', { auth: true }),
   dmRoom: (peer: string) =>
     apiFetch<{ room: string; peer: { id: string; name: string } }>(`/chat?${qs({ dm: peer })}`, { auth: true }),

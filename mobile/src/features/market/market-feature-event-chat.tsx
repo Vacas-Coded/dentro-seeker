@@ -9,15 +9,13 @@ import type { ChatMessage } from '@/api/client'
 import type { CatalogEvent } from '@/features/catalog/catalog'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAvatar, DentroUiCard, DentroUiChip, DentroUiSectionTitle } from '@/features/dentro/dentro-ui-kit'
-import { maskLinks } from '@/features/market/chat-filter'
+import { MAX_LEN, maskLinks } from '@/features/market/chat-filter'
 import { chatRoom, useEventChat, useReportMessage, useSendChat } from '@/features/market/market-data-access'
 import { ChatUiList, useChatGuard } from '@/features/market/market-ui-chat-list'
 import { openDm } from '@/features/profile/profile-messages'
 import { useSession } from '@/features/session/use-session'
 import { colors } from '@/features/shell/theme'
 import { locale, useT } from '@/i18n/i18n'
-
-const MAX = 1000
 
 /** «14:05» today, «Dec 7, 14:05» on other days. */
 function when(at: string) {
@@ -62,14 +60,7 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
         guard.record(body)
         setText('')
       },
-      onError: (e) =>
-        toast.show({
-          description: errorText(e),
-          id: 'event-chat',
-          label: t('Not sent'),
-          placement: 'bottom',
-          variant: 'danger',
-        }),
+      onError: guard.refused,
     })
   }
 
@@ -164,7 +155,10 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
         ) : (
           <ChatUiList
             key={room}
+            loadingOlder={chat.loadingOlder}
             messages={messages}
+            more={chat.more}
+            onOlder={() => void chat.loadOlder()}
             renderItem={(m) => (
               <Pressable
                 key={m.id}
@@ -188,7 +182,7 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
         <View className="flex-row items-center gap-2">
           <View className="flex-1">
             <Input
-              maxLength={MAX}
+              maxLength={MAX_LEN}
               onChangeText={setText}
               onSubmitEditing={submit}
               placeholder={signedIn ? t('Write') : t('Sign in to write')}

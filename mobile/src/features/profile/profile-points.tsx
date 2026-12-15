@@ -7,6 +7,7 @@ import { Text, View } from 'react-native'
 import { api, type PointsSummary } from '@/api/client'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiCard } from '@/features/dentro/dentro-ui-kit'
+import { useSignedClaim } from '@/features/profile/use-signed-claim'
 import { useSession } from '@/features/session/use-session'
 import { colors, fonts } from '@/features/shell/theme'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
@@ -16,6 +17,7 @@ import { locale, type T, useT } from '@/i18n/i18n'
 export function usePoints() {
   const { session, address } = useSession()
   const qc = useQueryClient()
+  const signedClaim = useSignedClaim()
   const key = ['dentro', 'points', address]
   const query = useQuery({
     enabled: !!session && !!address,
@@ -25,7 +27,7 @@ export function usePoints() {
     retry: 1,
   })
   const claim = useMutation({
-    mutationFn: api.claimPoints,
+    mutationFn: signedClaim,
     onSuccess: (res) => {
       qc.setQueryData<PointsSummary>(key, (old) => (old ? { ...old, points: res.balance, claimed_today: true } : old))
     },

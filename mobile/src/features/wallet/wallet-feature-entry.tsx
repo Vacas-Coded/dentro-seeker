@@ -5,7 +5,6 @@ import { Text } from 'react-native'
 import { DentroFeatureFaucet } from '@/features/dentro/dentro-feature-faucet'
 import { DentroFeatureRates } from '@/features/dentro/dentro-feature-rates'
 import { DentroFeatureSignIn } from '@/features/dentro/dentro-feature-sign-in'
-import { DentroFeatureSignTest } from '@/features/dentro/dentro-feature-sign-test'
 import { DentroUiHero } from '@/features/dentro/dentro-ui-hero'
 import { useSession } from '@/features/session/use-session'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -31,7 +30,6 @@ export function WalletFeatureEntry() {
           <Link asChild href={{ pathname: '/profile/pay', params: { need: '25' } }}>
             <Button variant="outline">{t('What can pay')}</Button>
           </Link>
-          <DentroFeatureSignTest address={account.address} signMessages={wallet.signMessages} />
           <WalletFeatureConnected account={account} wallet={wallet} />
         </>
       ) : (
