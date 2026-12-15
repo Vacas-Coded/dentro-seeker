@@ -1,5 +1,6 @@
-First release on the Solana dApp Store (v0.6.3, Solana devnet test money).
+First release on the Solana dApp Store (v0.6.6, Solana devnet test money).
 • A short intro on first launch: what Dentro is, CoinGecko prices, escrow safety.
 • What can pay: each token's CoinGecko price, 24 h change and liquidity, and why it can or can't pay. Try the example wallet.
 • "Network: Devnet" always visible; clear messages when you're offline, have no wallet app, cancel in the wallet or your session expires.
 • Tickets stay on your phone and open offline, even if your session expires.
+• If someone else pays first you're not charged; a late payment comes back with one tap.
