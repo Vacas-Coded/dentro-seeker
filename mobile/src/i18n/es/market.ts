@@ -24,7 +24,6 @@ export const market: Record<string, string> = {
   'Not for you': 'No es para ti',
   'Want to go?': '¿Quieres ir?',
   // market stats (#34)
-  'Market stats': 'Estadísticas del mercado',
   Stats: 'Estadísticas',
   'Total volume': 'Volumen total',
   'Last 24 h': 'Últimas 24 h',

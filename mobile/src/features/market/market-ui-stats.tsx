@@ -31,7 +31,7 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: React
 
 /**
  * OpenSea-style stats (dentro-seeker#34): volume, sales, floor, average. Feedback (Papito, 14-Dec): no green/red change lines.
- * `full` adds the top sellers; the Market header uses the short one. Feedback 41c40de9: no per-day bars on the event,
+ * `full` adds the top sellers. Shown per event only (Papito, 15-Dec: not on the events list). Feedback 41c40de9: no per-day bars on the event,
  * only the totals.
  */
 export function MarketUiStats({
