@@ -126,10 +126,10 @@ cd mobile && npm ci && npx expo run:android     # needs Android SDK + a device/e
 - **Price alerts** are checked every minute while the app is running (local notification); no server push yet.
 - **"What can pay"** values mainnet tokens (CoinGecko prices real assets); paying with a non-USDC token is a web-only beta on mainnet.
 - **Seed Vault on a real Seeker** blocked payments from the old `*.vercel.app` address as "Scam site detected". Since v0.5.7 the app
-  signs in and pays under Dentro's own domain `dentro.cloud`, which should fix it, but that is still not confirmed on a physical Seeker
-  (v0.7.2 included); Phantom or Solflare on devnet work today.
+  signs in and pays under Dentro's own domain `dentro.cloud`; Redox tested v0.7.2 on a physical Seeker and sign-in and payments with
+  Seed Vault worked. Phantom or Solflare on devnet work too.
 - Tested by CI (typecheck, lint, secret scan, signed APK build, screenshots of the release APK on an emulator in EN and ES, signed-in
-  API E2E on devnet) and offline unit checks; manual tests on a physical Seeker are pending.
+  API E2E on devnet) and offline unit checks, plus a manual test of v0.7.2 on a physical Seeker by Redox (everything worked).
 
 ---
 
