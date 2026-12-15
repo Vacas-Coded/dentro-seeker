@@ -46,7 +46,10 @@ export const market: Record<string, string> = {
   You: 'Tú',
   'Sign in to write': 'Entra para escribir',
   'Sending...': 'Enviando...',
-  'Public · never share seeds': 'Público · nunca compartas semillas',
+  Public: 'Público',
+  Private: 'Privado',
+  'Never share your private info (personal data, seed phrase)':
+    'Nunca compartas tu información privada (datos personales, frase semilla)',
   'Report this message?': '¿Reportar este mensaje?',
   'Hidden · under review': 'Oculto · en revisión',
   'Spam or scam': 'Spam o estafa',

@@ -16,7 +16,7 @@ import {
   useReportMessage,
   useSendChat,
 } from '@/features/market/market-data-access'
-import { ChatUiList, useChatGuard } from '@/features/market/market-ui-chat-list'
+import { ChatUiList, ChatUiPrivacyNote, useChatGuard } from '@/features/market/market-ui-chat-list'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { locale, useT } from '@/i18n/i18n'
@@ -59,6 +59,7 @@ function ProfileMessagesList() {
   const list = rooms.data ?? []
   return (
     <DentroUiCard style={{ gap: 12, padding: 14 }}>
+      <ChatUiPrivacyNote scope="private" />
       {rooms.isLoading ? (
         <Text className="font-sans text-sm text-neutral-500">{t('Loading your messages...')}</Text>
       ) : rooms.isError ? (
@@ -85,9 +86,6 @@ function ProfileMessagesList() {
           </Pressable>
         ))
       )}
-      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-        {t('Private · never share seeds')}
-      </Text>
     </DentroUiCard>
   )
 }
@@ -176,6 +174,7 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
           {who}
         </Text>
       </View>
+      <ChatUiPrivacyNote scope="private" />
       {dm.isLoading || chat.isLoading ? (
         <Text className="font-sans text-sm text-neutral-500">{t('Loading the chat...')}</Text>
       ) : chat.isError ? (
@@ -224,9 +223,6 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
           {send.isPending ? t('Sending...') : t('Send')}
         </Button>
       </View>
-      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-        {t('Private · never share seeds')}
-      </Text>
     </DentroUiCard>
   )
 }

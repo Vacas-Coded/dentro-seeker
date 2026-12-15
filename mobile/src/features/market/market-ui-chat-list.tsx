@@ -1,7 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { Button } from 'heroui-native/button'
 import { useToast } from 'heroui-native/toast'
 import { type ReactElement, useMemo, useRef } from 'react'
-import { ActivityIndicator, FlatList, View } from 'react-native'
+import { ActivityIndicator, FlatList, Text, View } from 'react-native'
 
 import { ApiError, type ChatMessage } from '@/api/client'
 import { errorText } from '@/features/dentro/dentro-errors'
@@ -13,9 +14,23 @@ import {
   RATE_WINDOW_MS,
   REPEAT_MS,
 } from '@/features/market/chat-filter'
+import { colors } from '@/features/shell/theme'
 import { useT } from '@/i18n/i18n'
 
 const HEIGHT = 360
+
+/** Safety line at the top of every chat (Redox feedback 15-dic, 17:04 UTC): public, 1:1 and with the seller. */
+export function ChatUiPrivacyNote({ scope }: { scope: 'public' | 'private' }) {
+  const t = useT()
+  return (
+    <View className="flex-row items-center gap-1.5">
+      <Ionicons color={colors.warnSoft} name="shield-outline" size={14} />
+      <Text className="flex-1 font-sans text-xs leading-5" style={{ color: colors.warnSoft }}>
+        {`${scope === 'public' ? t('Public') : t('Private')} · ${t('Never share your private info (personal data, seed phrase)')}`}
+      </Text>
+    </View>
+  )
+}
 
 /**
  * Chat messages in a box of fixed max height with its own virtualized list (feedback Papito / Redox, 15-dic): the page

@@ -15,4 +15,5 @@ export const onboarding: Record<string, string> = {
   'Your money is protected': 'Tu dinero, protegido',
   'Escrow until after the event': 'Escrow hasta después del evento',
   'Problem? Report = freeze': '¿Problema? Reporta = congela',
+  'Never share your seed phrase': 'Nunca compartas tu frase semilla',
 }

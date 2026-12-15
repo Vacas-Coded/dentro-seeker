@@ -18,6 +18,7 @@ import { EVENT_IDS, EVENTS, eventDates } from '@/features/catalog/catalog'
 import { fiat, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
+import { type SellItem, sellChoices, sellItem } from '@/features/market/market-sell-pick'
 import { parsePrice, sellBlocker } from '@/features/market/market-sell-rules'
 import { MarketUiEventSearch } from '@/features/market/market-ui-event-search'
 import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
@@ -35,7 +36,7 @@ const SELLABLE = EVENT_IDS.filter(
     ((!EVENTS[id].sideOnly && EVENTS[id].tiers.length > 0) || Object.keys(EVENTS[id].sides).length > 0),
 )
 
-type Item = { kind: 'qr' | 'transfer'; id: string }
+type Item = SellItem
 const itemKey = (i: Item) => `${i.kind}:${i.id}`
 /** Ticket tiers first (the event's own ticket), then its side events by day. */
 function firstItem(eventId: string): Item {
@@ -164,7 +165,10 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
   const infoError = info.error instanceof ApiError ? info.error.code : info.isError ? 'error' : null
   // Feedback 132eca80: tickets not open yet (most events) left a ticket picked and Sell greyed out. Side events instead.
   const ticketsClosed = infoError === 'event_tickets_not_open'
-  const item: Item = ticketsClosed && picked.kind === 'transfer' && sides[0] ? { kind: 'qr', id: sides[0].id } : picked
+  const item = sellItem(picked, ticketsClosed, sides[0]?.id)
+  // Redox 15-dic 17:07 UTC: a pending ticket draft used to hide both lists, so going back from a side event to the
+  // event ticket made it vanish. The lists stay; step 2 shows the draft.
+  const choices = sellChoices({ tiers: tiers.length, sides: sides.length, ticketsClosed })
   const isTicket = item.kind === 'transfer'
   const sideId = isTicket ? '' : item.id
   const noAppFlow = info.data?.luma_only === true && info.data.flow !== 'platform'
@@ -361,10 +365,10 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
           <MarketUiEventSearch items={events} onSelect={pickEvent}>
             {selected ? <Rows items={[selected]} selected={eventId} onSelect={pickEvent} /> : null}
           </MarketUiEventSearch>
-          {draft ? null : tiers.length ? (
+          {choices.tickets ? (
             <>
               <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('Event ticket')}</Text>
-              {ticketsClosed ? (
+              {choices.tickets === 'closed' ? (
                 <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
                   {t('Tickets not open')}
                 </Text>
@@ -384,7 +388,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
               )}
             </>
           ) : null}
-          {sides.length && !draft ? (
+          {choices.sides ? (
             <>
               <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('Side event')}</Text>
               <Rows

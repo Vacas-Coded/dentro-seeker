@@ -53,7 +53,7 @@ const SLIDES: Slide[] = [
     key: 'escrow',
     art: <DentroUiIconTile icon="shield-checkmark-outline" size={112} solid />,
     title: tk('Your money is protected'),
-    points: [tk('Escrow until after the event'), tk('Problem? Report = freeze')],
+    points: [tk('Escrow until after the event'), tk('Problem? Report = freeze'), tk('Never share your seed phrase')],
   },
 ]
 

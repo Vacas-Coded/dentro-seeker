@@ -67,7 +67,6 @@ export const profile: Record<string, string> = {
   'Sign in to chat': 'Entra para chatear',
   'Loading your messages...': 'Cargando tus mensajes...',
   'No messages': 'Sin mensajes',
-  'Private · never share seeds': 'Privado · nunca compartas semillas',
   'Friend chats unavailable': 'Chat con amigos no disponible',
   'Write to {name}': 'Escribe a {name}',
   'Message {name}?': '¿Escribir a {name}?',
