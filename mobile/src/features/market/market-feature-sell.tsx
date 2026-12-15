@@ -435,7 +435,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
                   <View className="flex-row items-center gap-2">
                     <Ionicons color={colors.ok} name="checkmark-circle" size={18} />
                     <Text className="font-sans text-sm font-semibold text-neutral-900 dark:text-white">
-                      {t('Dentro has your ticket')}
+                      {t('Ticket received')}
                     </Text>
                   </View>
                 ) : (
@@ -450,9 +450,12 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
                     >
                       {draft.custody_email ?? '—'}
                     </Text>
-                    <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                      {draft.custody === 'review' ? t('In review') : t('Not on sale until it arrives')}
-                    </Text>
+                    <View className="flex-row items-center gap-1">
+                      <Ionicons color={colors.mut} name="hourglass-outline" size={14} />
+                      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+                        {draft.custody === 'review' ? t('In review') : t('Waiting for ticket')}
+                      </Text>
+                    </View>
                     {info.data?.luma?.url ? (
                       <Button
                         isDisabled={busy}
@@ -495,7 +498,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
                   <Text className="font-sans text-xs text-red-600">{t('Invalid email')}</Text>
                 ) : (
                   <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                    {t('Price after Dentro has it')}
+                    {t('Price after transfer')}
                   </Text>
                 )}
               </>
