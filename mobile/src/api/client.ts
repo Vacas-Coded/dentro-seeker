@@ -147,7 +147,17 @@ export type PointsSummary = {
   daily_points: number
   claimed_today: boolean
   today: string
-  history: { points: number; reason: PointsReason; order_id: string | null; day: string | null; created_at: string }[]
+  history: {
+    id?: number
+    points: number
+    reason: PointsReason
+    order_id: string | null
+    day: string | null
+    created_at: string
+  }[]
+  /** Pages (sides-app api/_points.js): pass next_cursor as `before` for the next 20. Missing on older servers. */
+  has_more?: boolean
+  next_cursor?: string | null
 }
 export type PointsClaim = {
   ok: boolean
@@ -308,8 +318,10 @@ export const api = {
       body: { action: 'vote', event_id, vote },
     }),
 
-  // Points balance, today's claim and the last 20 entries (#32). Older servers answer a plain /me (no `points`).
-  points: () => apiFetch<PointsSummary>('/me?points=1', { auth: true }),
+  // Points balance, today's claim and the last 20 entries (#32); `before` = next_cursor for the next page.
+  // Older servers answer a plain /me (no `points`).
+  points: (before?: string | null) =>
+    apiFetch<PointsSummary>(`/me?${qs({ points: '1', before: before ?? undefined })}`, { auth: true }),
   claimPoints: () => apiFetch<PointsClaim>('/me', { method: 'POST', auth: true, body: { action: 'claim_points' } }),
 
   // Volume, sales, floor and trend per event and overall (#34). Public, no sign-in.

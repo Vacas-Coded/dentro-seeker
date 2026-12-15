@@ -98,7 +98,8 @@ const NAME_RE = /^[^<>"'`&]{2,32}$/
 /** Your public name on Dentro (sellers and buyers see it). New wallet accounts start as "user-xxxxx". */
 function ProfileName() {
   const t = useT()
-  const { profile, rename } = useProfile()
+  const { profile, rename, nameChangesLeft } = useProfile()
+  const locked = nameChangesLeft === 0
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -131,7 +132,7 @@ function ProfileName() {
             {profile.display_name || t('No name yet')}
           </Text>
         </View>
-        {editing ? null : (
+        {editing || locked ? null : (
           <Button
             size="sm"
             variant="ghost"
@@ -144,8 +145,14 @@ function ProfileName() {
           </Button>
         )}
       </View>
-      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">{t('Public name')}</Text>
-      {editing ? (
+      <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
+        {locked
+          ? t('Name is final')
+          : editing && nameChangesLeft === 1
+            ? t('You can change it once')
+            : t('Public name')}
+      </Text>
+      {editing && !locked ? (
         <View className="gap-2">
           <Input
             autoCapitalize="words"

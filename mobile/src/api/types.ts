@@ -155,6 +155,8 @@ export type MeResponse = {
   ok: true
   profile: { id: string; display_name: string | null; email: string | null; solana_address: string | null } | null
   linked?: { email: string | null; luma_email: string | null }
+  /** Name changes left (sides-app api/_names.js): 1, then 0 after the one change. Missing on older servers. */
+  name_changes_left?: number
 }
 
 /** POST /api/feedback (api/_feedback.js). */
