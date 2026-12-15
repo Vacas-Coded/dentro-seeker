@@ -1,5 +1,3 @@
-import { Link } from 'expo-router'
-import { Button } from 'heroui-native/button'
 import { Text } from 'react-native'
 
 import { DentroFeatureFaucet } from '@/features/dentro/dentro-feature-faucet'
@@ -10,6 +8,7 @@ import { DentroUiHero } from '@/features/dentro/dentro-ui-hero'
 import { useSession } from '@/features/session/use-session'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { WalletFeatureConnected } from '@/features/wallet/wallet-feature-connected'
+import { WalletFeatureTokens } from '@/features/wallet/wallet-feature-tokens'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { useT } from '@/i18n/i18n'
 
@@ -28,9 +27,7 @@ export function WalletFeatureEntry() {
           </Text>
           <DentroFeatureSignIn />
           {session ? <DentroFeatureFaucet /> : null}
-          <Link asChild href={{ pathname: '/profile/pay', params: { need: '25' } }}>
-            <Button variant="outline">{t('What can pay')}</Button>
-          </Link>
+          <WalletFeatureTokens address={account.address} />
           <DentroFeatureSignTest address={account.address} signMessages={wallet.signMessages} />
           <WalletFeatureConnected account={account} wallet={wallet} />
         </>

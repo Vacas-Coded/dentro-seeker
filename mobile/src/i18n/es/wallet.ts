@@ -49,4 +49,9 @@ export const wallet: Record<string, string> = {
   'Off · helps some wallets · not Seed Vault': 'Desactivado · ayuda en algunas wallets · no en Seed Vault',
   'Turn on': 'Activar',
   'Turn off': 'Desactivar',
+  'Valid tokens': 'Tokens válidos',
+  'No valid tokens': 'Sin tokens válidos',
+  '{n} not valid': '{n} no válidos',
+  Details: 'Detalles',
+  Refresh: 'Actualizar',
 }
