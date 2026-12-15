@@ -50,4 +50,10 @@ export const tickets: Record<string, string> = {
   'Freeze & report': 'Congelar y reportar',
   Back: 'Atrás',
   'Open on Luma ↗': 'Abrir en Luma ↗',
+  'My listings': 'Mis anuncios',
+  'In review': 'En revisión',
+  Draft: 'Borrador',
+  Sold: 'Vendido',
+  Returned: 'Devuelto',
+  'No listings yet': 'Aún no tienes anuncios',
 }

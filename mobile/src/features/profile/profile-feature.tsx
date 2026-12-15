@@ -20,7 +20,7 @@ import { useT } from '@/i18n/i18n'
 type IconName = ComponentProps<typeof Ionicons>['name']
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`
 
-/** Profile tab (issue #15): who you are, your points (#32), your wallet, linked email + Luma account, and Settings inside. */
+/** Profile tab (issue #15): who you are, your points (#32), your wallet (Profile › Wallet), linked email + Luma account, and Settings inside. */
 export function ProfileFeature() {
   const t = useT()
   const { address, session } = useSession()
@@ -63,9 +63,8 @@ export function ProfileFeature() {
       </SessionUiGate>
 
       <DentroUiCard style={{ paddingHorizontal: 16, paddingVertical: 4 }}>
-        <ProfileRow icon="wallet-outline" label={t('Wallet')} onPress={() => router.navigate('/(wallet)')} />
+        <ProfileRow icon="wallet-outline" label={t('Wallet')} onPress={() => router.push('/profile/wallet')} />
         <ProfileRow icon="ticket-outline" label={t('My tickets')} onPress={() => router.navigate('/tickets')} />
-        <ProfileRow icon="chatbubbles-outline" label={t('Messages')} onPress={() => router.push('/profile/messages')} />
         <ProfileRow icon="settings-outline" label={t('Settings')} onPress={() => router.push('/profile/settings')} />
       </DentroUiCard>
     </ShellUiPage>

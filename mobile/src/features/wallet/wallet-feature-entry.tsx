@@ -28,7 +28,7 @@ export function WalletFeatureEntry() {
           </Text>
           <DentroFeatureSignIn />
           {session ? <DentroFeatureFaucet /> : null}
-          <Link asChild href={{ pathname: '/pay', params: { need: '25' } }}>
+          <Link asChild href={{ pathname: '/profile/pay', params: { need: '25' } }}>
             <Button variant="outline">{t('What can pay')}</Button>
           </Link>
           <DentroFeatureSignTest address={account.address} signMessages={wallet.signMessages} />

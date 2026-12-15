@@ -1,7 +1,7 @@
 // Spanish UI strings (dentro). Keys are the exact English strings passed to t().
 export const dentro: Record<string, string> = {
   // Errors (dentro-errors.ts), same copy as the web app
-  'Not enough USDC · top up in Wallet': 'USDC insuficiente · recarga en Wallet',
+  'Not enough USDC · top up in Profile › Wallet': 'USDC insuficiente · recarga en Perfil › Wallet',
   'Being bought · try another': 'Ya en compra · prueba otra',
   "That's your own listing": 'Ese anuncio es tuyo',
   'Too many requests · wait': 'Demasiadas peticiones · espera',
