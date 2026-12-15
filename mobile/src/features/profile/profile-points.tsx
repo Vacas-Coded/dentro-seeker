@@ -12,7 +12,10 @@ import { colors, fonts } from '@/features/shell/theme'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { locale, type T, useT } from '@/i18n/i18n'
 
-const SHOWN = 5
+// Feedback Papito 15-dic: the history must not grow without end. Show 5, reveal 5 more per tap, never past MAX (the
+// server already sends at most 20 entries).
+const STEP = 5
+const MAX = 20
 
 /** Points of the signed-in wallet (#32). Older servers without points answer a plain /me: the card hides. */
 export function usePoints() {
@@ -75,9 +78,10 @@ function nextClaimAt() {
 export function ProfilePoints() {
   const t = useT()
   const { data, claim } = usePoints()
-  const [all, setAll] = useState(false)
+  const [shown, setShown] = useState(STEP)
   if (!data) return null
-  const rows = all ? data.history : data.history.slice(0, SHOWN)
+  const total = Math.min(data.history.length, MAX)
+  const rows = data.history.slice(0, Math.min(shown, total))
   const fmt = (n: number) => n.toLocaleString(locale())
 
   return (
@@ -127,9 +131,13 @@ export function ProfilePoints() {
               <Text className="font-mono text-sm text-neutral-900 dark:text-white">+{fmt(r.points)}</Text>
             </View>
           ))}
-          {data.history.length > SHOWN ? (
-            <Text className="font-sans text-xs text-brand underline" onPress={() => setAll(!all)}>
-              {all ? t('Show less') : t('Show all')}
+          {total > STEP ? (
+            <Text
+              accessibilityRole="button"
+              className="font-sans text-xs text-brand underline"
+              onPress={() => setShown(shown < total ? shown + STEP : STEP)}
+            >
+              {shown < total ? t('More') : t('Less')}
             </Text>
           ) : null}
         </View>

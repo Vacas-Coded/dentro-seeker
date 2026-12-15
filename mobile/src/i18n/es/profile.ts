@@ -60,8 +60,8 @@ export const profile: Record<string, string> = {
   'Going to an event adds {n} points once per event, after your order is released with no problem reported.':
     'Ir a un evento suma {n} puntos, una vez por evento, cuando tu pedido se libera sin ningún problema reportado.',
   Other: 'Otro',
-  'Show less': 'Ver menos',
-  'Show all': 'Ver todo',
+  More: 'Más',
+  Less: 'Menos',
   'No points': 'Sin puntos',
   'Points have no cash value.': 'Los puntos no tienen valor en dinero.',
   Chats: 'Chats',
