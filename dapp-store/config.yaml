@@ -55,9 +55,9 @@ app:
   languages: ["en-US"]
 
 release:
-  version: "0.7.1" # = expo.version in mobile/app.json at tag v0.7.1
-  version_code: 25 # = expo.android.versionCode at tag v0.7.1; must go up on every release
-  apk: "https://github.com/Vacas-Coded/dentro-seeker/releases/download/v0.7.1/dentro-seeker-0.7.1-43d29f9.apk"
+  version: "0.7.2" # = expo.version in mobile/app.json at tag v0.7.2
+  version_code: 26 # = expo.android.versionCode at tag v0.7.2; must go up on every release
+  apk: "https://github.com/Vacas-Coded/dentro-seeker/releases/download/v0.7.2/dentro-seeker-0.7.2-0231dab.apk"
   signing: "Dentro release key (CN=Dentro, SHA-256 0a3900316f32a35482cff9cbb0201c2701592b34179dc497e043fc7186a5871d). Not the debug key. Every update must use this same key."
   min_sdk: 24
   target_sdk: 36
