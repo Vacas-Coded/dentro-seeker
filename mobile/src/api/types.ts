@@ -44,6 +44,8 @@ export type Listing = {
   custody_platform?: string | null
   /** Mine only: ticket-first draft (not public, no price yet), its Dentro address and why custody is in review. */
   draft?: boolean
+  /** Mine only (sides-app#665): pending_custody | review | ready | live | sold | removed. Not public before Dentro holds it. */
+  custody_state?: string
   custody_email?: string | null
   custody_reason?: string | null
   seller: PublicSeller
@@ -108,7 +110,8 @@ export type WalletTokens = {
   onchain_error?: string | null
 }
 
-export type OrderState = 'pending' | 'paid' | 'issue' | 'dispute' | 'released' | 'refunded' | string
+// refund_due (sides-app#665): paid after someone else; no ticket, the buyer gets the money back.
+export type OrderState = 'pending' | 'paid' | 'issue' | 'dispute' | 'released' | 'refunded' | 'refund_due' | string
 
 export type Order = {
   id: string

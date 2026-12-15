@@ -8,7 +8,7 @@ import { useToast } from 'heroui-native/toast'
 import { useState } from 'react'
 import { Linking, Text, View } from 'react-native'
 
-import { api } from '@/api/client'
+import { api, ApiError } from '@/api/client'
 import { buyCost, eventOf, itemName } from '@/features/catalog/catalog'
 import { localPrice, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
@@ -300,7 +300,18 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
         throw e
       }
       setStep(t('Locking in escrow...'))
-      let state = (await api.submitOrder(orderId, signed)).state
+      // sides-app#665: the first payment confirmed wins; while another one is on its way the API says someone_paying
+      let state = ''
+      for (let i = 0; ; i++) {
+        try {
+          state = (await api.submitOrder(orderId, signed)).state
+          break
+        } catch (e) {
+          if (!(e instanceof ApiError && e.code === 'someone_paying') || i >= 20) throw e
+          setStep(t('Someone is paying · wait'))
+          await sleep(Math.min(10, Number(e.body?.retry_after) || 3) * 1000)
+        }
+      }
       for (let i = 0; state === 'confirming' && i < 24; i++) {
         await sleep(2500)
         const g = await api.order(orderId)
@@ -319,9 +330,11 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
       const cancelled = isWalletCancelled(e)
       setWalletClosed(cancelled)
       if (isWalletNotFound(e)) showWalletMissing()
+      const sold = e instanceof ApiError && e.code === 'listing_sold'
+      if (sold) void qc.invalidateQueries({ queryKey: ['dentro'] })
       setResult({
         status: 'danger',
-        title: cancelled ? t('Payment cancelled') : t('Payment not completed'),
+        title: cancelled ? t('Payment cancelled') : sold ? t('Sold') : t('Payment not completed'),
         description: cancelled ? t('Not approved · nothing paid') : errorText(e),
       })
       void balance.refetch()

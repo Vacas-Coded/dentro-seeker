@@ -255,6 +255,13 @@ export const api = {
     apiFetch<CreatedOrder>('/orders', { method: 'POST', auth: true, body: { listing_id, ticket_email } }),
   submitOrder: (id: string, tx: string) =>
     apiFetch<SubmittedOrder>('/orders?action=submit', { method: 'POST', auth: true, body: { id, tx } }),
+  // sides-app#665: paid after someone else (state refund_due) -> open_dispute tx; Dentro's arbiter refunds once it lands.
+  refundOrder: (id: string) =>
+    apiFetch<{ tx: string | null; sign_with?: string; state?: string }>('/orders?action=prepare', {
+      method: 'POST',
+      auth: true,
+      body: { id, op: 'refund' },
+    }),
   cancelOrder: (id: string) =>
     apiFetch<{ state: string }>('/orders?action=cancel', { method: 'POST', auth: true, body: { id } }),
 
