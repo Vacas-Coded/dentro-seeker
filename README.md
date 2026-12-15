@@ -6,8 +6,8 @@ escrow, the seller is paid after the event, and every price is shown in your own
 
 **Bounty track:** Long Tail — *Seeker Mobile Apps with CoinGecko Data* (Solana Mobile × CoinGecko × Superteam). One project, one track.
 
-**Download the APK:** current release **v0.6.6**, marked *Latest* ([direct APK download](https://github.com/Vacas-Coded/dentro-seeker/releases/download/v0.6.6/dentro-seeker-0.6.6-1a818fd.apk),
-[release page](https://github.com/Vacas-Coded/dentro-seeker/releases/tag/v0.6.6); signed with the release key). This is the build we submit. Older builds and release
+**Download the APK:** current release **v0.7.0**, marked *Latest* ([direct APK download](https://github.com/Vacas-Coded/dentro-seeker/releases/download/v0.7.0/dentro-seeker-0.7.0-fc6e0a1.apk),
+[release page](https://github.com/Vacas-Coded/dentro-seeker/releases/tag/v0.7.0); signed with the release key). This is the build we submit. Older builds and release
 candidates: [GitHub Releases](https://github.com/Vacas-Coded/dentro-seeker/releases). Runs on **Solana devnet** with free
 test USDC: no real money moves.
 
@@ -127,7 +127,7 @@ cd mobile && npm ci && npx expo run:android     # needs Android SDK + a device/e
 - **"What can pay"** values mainnet tokens (CoinGecko prices real assets); paying with a non-USDC token is a web-only beta on mainnet.
 - **Seed Vault on a real Seeker** blocked payments from the old `*.vercel.app` address as "Scam site detected". Since v0.5.7 the app
   signs in and pays under Dentro's own domain `dentro.cloud`, which should fix it, but that is still not confirmed on a physical Seeker
-  (v0.6.6 included); Phantom or Solflare on devnet work today.
+  (v0.7.0 included); Phantom or Solflare on devnet work today.
 - Tested by CI (typecheck, lint, secret scan, signed APK build, screenshots of the release APK on an emulator in EN and ES, signed-in
   API E2E on devnet) and offline unit checks; manual tests on a physical Seeker are pending.
 
