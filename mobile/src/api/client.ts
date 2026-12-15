@@ -192,18 +192,13 @@ export const api = {
     }),
 
   // Sell a side-event QR or a main-event ticket (same call as the web Sell form). Idempotent per client_id.
-  // `review`: Dentro checks it by hand. A ticket (kind "transfer") comes back with custody_email: the Dentro address the
-  // seller transfers it to on Luma (flow "platform"); it goes on sale when that transfer arrives.
+  // `review`: Dentro checks it by hand. A ticket (kind "transfer", flow "platform") is born as a DRAFT with no price
+  // («ticket first», web/sellfirst.js): it comes back with custody_email, the Dentro address the seller transfers it to
+  // on Luma; nobody sees it until Dentro holds the ticket and publishListing() sets the price (feedback 92cf4ade).
   createListing: (
-    body: {
-      client_id: string
-      event_id: string
-      price: number
-      currency: Currency
-      note?: string
-    } & (
-      | { kind: 'qr'; side_id: string; qr: string; qr_text?: string }
-      | { kind: 'transfer'; tier: string; flow?: 'platform'; platform?: 'luma'; return_email?: string }
+    body: { client_id: string; event_id: string } & (
+      | { kind: 'qr'; side_id: string; qr: string; qr_text?: string; price: number; currency: Currency; note?: string }
+      | { kind: 'transfer'; tier: string; draft: true; flow: 'platform'; platform: 'luma'; return_email: string }
     ),
   ) =>
     apiFetch<{ listing: Listing & { custody_email?: string | null }; review: boolean; existing?: boolean }>(
@@ -219,6 +214,14 @@ export const api = {
       flow?: 'platform' | 'upload' | 'qr'
       luma?: { evt: string | null; name: string | null; url: string | null; transfer: boolean } | null
     }>(`/listings?${qs({ luma_info: 1, event, kind, side: kind === 'qr' ? side : undefined })}`),
+
+  // Ticket first, last step: price + publish a draft once Dentro holds the ticket (409 ticket_not_in_custody before).
+  publishListing: (id: string, body: { price: number; currency: Currency; note?: string }) =>
+    apiFetch<{ listing: Listing; published: true }>(`/listings?${qs({ id })}`, {
+      method: 'PATCH',
+      auth: true,
+      body: { publish: true, ...body },
+    }),
 
   // Test app only: a sample Luma transfer email for your ticket listing, through the real custody pipeline.
   custodySim: (id: string) =>
