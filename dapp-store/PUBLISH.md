@@ -20,7 +20,7 @@ Fuente: documentación oficial, revisada el 12-dic-2026 (https://docs.solanamobi
 | Instrucciones para el revisor | `reviewer_notes` en `config.yaml` |
 | Política de privacidad (con apartado para la app Android) | https://dentro.cloud/privacy |
 | Condiciones de uso | https://dentro.cloud/terms |
-| APK firmado con la clave propia de Dentro (no la de pruebas) | GitHub → Releases → v0.6.2 → `dentro-seeker-0.6.2-adff5a7.apk` |
+| APK firmado con la clave propia de Dentro (no la de pruebas) | GitHub → Releases → v0.6.3 → `dentro-seeker-0.6.3-b49f6d5.apk` |
 
 ## Antes de empezar: qué necesitáis
 
@@ -79,8 +79,8 @@ El almacenamiento por defecto (Cloudflare R2) vale; no hay que cambiar nada en S
 
 ### 5. Subir la versión ("New Version")
 1. Id a **Releases** → **New Version**.
-2. Subid el **APK** de la release v0.6.2 de GitHub (descargadlo de
-   https://github.com/Vacas-Coded/dentro-seeker/releases/download/v0.6.2/dentro-seeker-0.6.2-adff5a7.apk) o pegad ese enlace.
+2. Subid el **APK** de la release v0.6.3 de GitHub (descargadlo de
+   https://github.com/Vacas-Coded/dentro-seeker/releases/download/v0.6.3/dentro-seeker-0.6.3-b49f6d5.apk) o pegad ese enlace.
 3. **What's New**: pegad `release-notes.txt`.
 4. Si hay un campo de notas para el revisor, pegad `reviewer_notes` de `config.yaml`.
 5. Pulsad **Submit** y **aprobad todas las firmas** que pida la wallet (crean el "Release NFT").
@@ -99,7 +99,7 @@ El almacenamiento por defecto (Cloudflare R2) vale; no hay que cambiar nada en S
 ## Comprobado por el agente (requisitos técnicos del APK)
 - Versión de release, no de depuración; firmada con la clave propia de Dentro (`CN=Dentro`), no con la de pruebas.
 - Incluye `arm64-v8a` (Seeker) y `x86_64` (emuladores). `minSdk` 24, `targetSdk` 36.
-- `versionCode` 19 (0.6.2); sube en cada versión.
+- `versionCode` 20 (0.6.3); sube en cada versión.
 - Paquete `fun.dentro.seeker`. No lleva claves ni secretos (la clave de CoinGecko vive en el servidor).
 - Sin anuncios ni analítica. Las librerías de Google que trae Expo (Firebase para push, ML Kit para leer QR) no son
   obligatorias para usar la app: las alertas son notificaciones locales y Seeker trae Google Play Services.
