@@ -37,7 +37,7 @@ function notYet(e: unknown) {
 
 /** Opens the 1:1 chat with someone (from the event chat, a seller, …). */
 export function openDm(peer: { id: string; name?: string | null }) {
-  router.push({ pathname: '/chats/dm/[peer]', params: { peer: peer.id, name: peer.name ?? '' } })
+  router.push({ pathname: '/chats/dm/[peer]', params: { peer: peer.id, name: peer.name ?? '' } }, { withAnchor: true })
 }
 
 /** Chats tab (#31, feedback bca2474b): your 1:1 chats (sellers #46, friends) with other people on Dentro, newest first. */

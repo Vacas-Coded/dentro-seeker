@@ -84,7 +84,7 @@ export function SettingsFeatureEntry() {
             if (l === lang) return
             setLang(l)
             // the tabs remount in the new language (app/_layout.tsx): come back to this screen
-            setTimeout(() => router.navigate('/profile/settings'), 60)
+            setTimeout(() => router.navigate('/profile/settings', { withAnchor: true }), 60)
           }}
         />
       </Card>
