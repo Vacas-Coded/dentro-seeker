@@ -133,15 +133,18 @@ sleep 20
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 15
 dismiss_anr
-tap EUR 0
-adb shell input swipe 540 1300 540 800 700
-sleep 1
-tap English 2
-tap Continue 0
-tap Next 0
-tap Next 0
-tap Next 0
-tap "Get started" 0
+tap EUR 0 || adb shell input tap 791 745
+sleep 2
+tap English 0 || adb shell input tap 322 1168
+sleep 2
+shot 00b-prefs 0
+tap Continue 0 || adb shell input tap 540 1625
+for i in 1 2 3; do
+  sleep 2
+  tap Next 0 || adb shell input tap 670 1625
+done
+sleep 2
+tap "Get started" 0 || adb shell input tap 670 1625
 sleep 3
 link "dentro:///profile"
 sleep 5
