@@ -12,8 +12,6 @@ import { colors, fonts } from '@/features/shell/theme'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { locale, type T, useT } from '@/i18n/i18n'
 
-const SHOWN = 5
-
 /** Points of the signed-in wallet (#32). Older servers without points answer a plain /me: the card hides. */
 export function usePoints() {
   const { session, address } = useSession()
@@ -22,7 +20,7 @@ export function usePoints() {
   const query = useQuery({
     enabled: !!session && !!address,
     queryKey: key,
-    queryFn: api.points,
+    queryFn: () => api.points(),
     staleTime: 30_000,
     retry: 1,
   })
@@ -63,6 +61,8 @@ function reasonIcon(
   return 'star-outline'
 }
 
+type Older = { head?: number; rows: PointsSummary['history']; cursor: string | null; more: boolean }
+
 /** Local time of the next 00:00 UTC, when the daily claim opens again. */
 function nextClaimAt() {
   const d = new Date()
@@ -75,9 +75,25 @@ function nextClaimAt() {
 export function ProfilePoints() {
   const t = useT()
   const { data, claim } = usePoints()
-  const [all, setAll] = useState(false)
+  // Older pages, asked for with "See more" (20 at a time, sides-app api/_points.js). The first page is the query above;
+  // `head` is its newest entry when they were loaded: a new entry (e.g. a claim) drops them so no row goes missing.
+  const [loaded, setLoaded] = useState<Older | null>(null)
+  const head = data?.history[0]?.id
+  const older = loaded && loaded.head === head ? loaded : null
+  const page = useMutation({
+    mutationFn: (before: string) => api.points(before),
+    onSuccess: (res) =>
+      setLoaded({
+        head,
+        rows: [...(older?.rows ?? []), ...(res.history ?? [])],
+        cursor: res.next_cursor ?? null,
+        more: !!res.has_more && !!res.next_cursor,
+      }),
+  })
   if (!data) return null
-  const rows = all ? data.history : data.history.slice(0, SHOWN)
+  const rows = [...data.history, ...(older?.rows ?? [])]
+  const cursor = older ? older.cursor : (data.next_cursor ?? null)
+  const hasMore = older ? older.more : !!data.has_more && !!cursor
   const fmt = (n: number) => n.toLocaleString(locale())
 
   return (
@@ -116,7 +132,7 @@ export function ProfilePoints() {
         <View className="gap-2">
           <Text className="font-sans text-sm font-bold text-neutral-900 dark:text-white">{t('History')}</Text>
           {rows.map((r, i) => (
-            <View key={`${r.created_at}-${r.reason}-${i}`} className="flex-row items-center gap-3">
+            <View key={r.id ?? `${r.created_at}-${r.reason}-${i}`} className="flex-row items-center gap-3">
               <Ionicons color={colors.mut} name={reasonIcon(r.reason)} size={16} />
               <View className="flex-1">
                 <Text className="font-sans text-sm text-neutral-900 dark:text-white">{reasonText(t, r.reason)}</Text>
@@ -127,10 +143,13 @@ export function ProfilePoints() {
               <Text className="font-mono text-sm text-neutral-900 dark:text-white">+{fmt(r.points)}</Text>
             </View>
           ))}
-          {data.history.length > SHOWN ? (
-            <Text className="font-sans text-xs text-brand underline" onPress={() => setAll(!all)}>
-              {all ? t('Show less') : t('Show all')}
-            </Text>
+          {hasMore && cursor ? (
+            <Button isDisabled={page.isPending} size="sm" variant="ghost" onPress={() => page.mutate(cursor)}>
+              {page.isPending ? t('Loading...') : t('See more')}
+            </Button>
+          ) : null}
+          {page.error ? (
+            <Text className="font-sans text-xs text-red-700 dark:text-red-300">{errorText(page.error)}</Text>
           ) : null}
         </View>
       ) : (

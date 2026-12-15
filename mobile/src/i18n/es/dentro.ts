@@ -6,6 +6,7 @@ export const dentro: Record<string, string> = {
   "That's your own listing": 'Ese anuncio es tuyo',
   'Too many requests · wait': 'Demasiadas peticiones · espera',
   'Account paused': 'Cuenta pausada',
+  'Name is final': 'Nombre definitivo',
   'Timed out · retry': 'Tiempo agotado · reintenta',
   'Payment rejected · not charged': 'Pago rechazado · sin cargo',
   'No wallet · sign in again': 'Sin wallet · vuelve a entrar',

@@ -29,6 +29,7 @@ const ERR: Record<string, string> = {
   offers_unavailable: tk('Offers unavailable'),
   rate_limited: tk('Too many requests · wait'),
   account_blocked: tk('Account paused'),
+  name_locked: tk('Name is final'),
   tx_expired: tk('Timed out · retry'),
   tx_failed: tk('Payment rejected · not charged'),
   no_wallet: tk('No wallet · sign in again'),

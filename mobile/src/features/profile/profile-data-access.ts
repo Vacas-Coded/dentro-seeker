@@ -85,13 +85,24 @@ export function useProfile() {
     [address, qc],
   )
 
-  /** Change the public name; the Profile card redraws with the server's answer. */
+  /** Change the public name (once: sides-app api/_names.js); the Profile card redraws with the server's answer. */
   const rename = useCallback(
     async (name: string) => {
-      const res = await api.rename(name)
+      const key = ['dentro', 'me', address]
+      let res: MeResponse
+      try {
+        res = await api.rename(name)
+      } catch (e) {
+        if (address && e instanceof ApiError && e.code === 'name_locked') {
+          qc.setQueryData<MeResponse>(key, (old) => (old ? { ...old, name_changes_left: 0 } : old))
+        }
+        throw e
+      }
       if (address && res.profile) {
-        qc.setQueryData<MeResponse>(['dentro', 'me', address], (old) =>
-          old ? { ...old, profile: res.profile } : { ...res, linked: undefined },
+        qc.setQueryData<MeResponse>(key, (old) =>
+          old
+            ? { ...old, profile: res.profile, name_changes_left: res.name_changes_left ?? old.name_changes_left }
+            : { ...res, linked: undefined },
         )
       }
       return res.profile?.display_name ?? name
@@ -99,5 +110,13 @@ export function useProfile() {
     [address, qc],
   )
 
-  return { ...query, profile: query.data?.profile ?? null, linked, link, rename, signedIn }
+  return {
+    ...query,
+    profile: query.data?.profile ?? null,
+    nameChangesLeft: query.data?.name_changes_left,
+    linked,
+    link,
+    rename,
+    signedIn,
+  }
 }
