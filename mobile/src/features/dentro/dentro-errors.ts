@@ -84,6 +84,23 @@ const ERR: Record<string, string> = {
   session_expired: tk('Session expired · sign in again'),
   price_feed_unavailable: tk('Prices unavailable · retry soon'),
   price_feed_needs_key: tk('Prices unavailable · retry soon'),
+  // Chat refused by the server (sides-app#690); the chat screens show the short form (chat-filter.ts chatRefusal).
+  chat_link: tk('No links'),
+  chat_too_long: tk('Too long'),
+  chat_offensive: tk('Not allowed'),
+  chat_repeat: tk('Already sent'),
+  chat_rate: tk('Too fast · wait'),
+  // Daily points claim signed by the wallet (sides-app#690).
+  signature_required: tk('Update Dentro'),
+  bad_message: tk('Claim failed · retry'),
+  bad_nonce: tk('Claim failed · retry'),
+  wrong_day: tk('New day · retry'),
+  wallet_mismatch: tk('Other wallet · switch back'),
+}
+
+// Same code, other meaning when claiming points (the claim text expires, not the sign-in).
+const CLAIM_ERR: Record<string, string> = {
+  challenge_expired: tk('Expired · retry'),
 }
 
 export const OFFLINE_TEXT = tk('Offline · check connection')
@@ -98,6 +115,7 @@ export function errorText(error: unknown): string {
     if (error.code === 'rate_limited' && error.action === 'faucet') {
       return t('3/3 today · retry {when}', { when: hours(error.retryAfter ?? 3600) })
     }
+    if (error.action === 'claim_points' && CLAIM_ERR[error.code]) return t(CLAIM_ERR[error.code])
     if (error.status >= 500 && error.code.startsWith('http_')) return t('Server error · retry soon')
     if (error.status === 401 && !ERR[error.code]) return t(ERR.session_expired)
     return (ERR[error.code] && t(ERR[error.code])) || error.body?.reason || error.code.replace(/_/g, ' ')

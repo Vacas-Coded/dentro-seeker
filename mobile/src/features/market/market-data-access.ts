@@ -1,6 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useRef, useState } from 'react'
 
 import { api, type EventVote, type EventVotes } from '@/api/client'
+import {
+  CHAT_PAGE,
+  canLoadOlder,
+  type ChatPage,
+  type ChatWindow,
+  EMPTY_CHAT,
+  withNewest,
+  withOlder,
+} from '@/features/market/chat-paging'
 
 /** All live listings (≤300, newest first). Filtering per event happens on the device to save calls. */
 export function useListings() {
@@ -63,15 +73,47 @@ export function chatRoom(eventId: string, sideId?: string | null) {
   return sideId ? `side:${eventId}:${sideId}` : `ev:${eventId}`
 }
 
-/** Last 60 messages of a public room, refreshed every 6 s while the screen is open (`enabled`). */
+/**
+ * A chat room (event or 1:1): the last 50 messages, refreshed every 6 s while the screen is open (`enabled`), plus
+ * older pages of 50 on demand (`loadOlder`, the list calls it when scrolled to the top). At most 300 kept
+ * (chat-paging.ts), so a long session never grows without bound.
+ */
 export function useEventChat(room: string, enabled: boolean) {
-  return useQuery({
+  const latest = useQuery({
     queryKey: ['dentro', 'chat', room],
-    queryFn: () => api.chat(room),
+    queryFn: () => api.chat(room, { limit: CHAT_PAGE }),
     refetchInterval: enabled ? 6_000 : false,
     enabled,
     retry: 1,
   })
+  const [held, setHeld] = useState<ChatWindow & { room: string; page?: ChatPage }>({ room, ...EMPTY_CHAT })
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const busy = useRef(false)
+  const page = latest.data
+  // Merge each new poll / room while rendering (no effect, no frame with stale messages).
+  if (page && (held.page !== page || held.room !== room)) {
+    setHeld({ room, page, ...withNewest(held.room === room ? held : EMPTY_CHAT, page) })
+  }
+  const win: ChatWindow = held.room === room ? held : EMPTY_CHAT
+  const oldest = win.items[0]?.id
+  const more = canLoadOlder(win)
+
+  const loadOlder = useCallback(async () => {
+    if (busy.current || !more || oldest === undefined) return
+    busy.current = true
+    setLoadingOlder(true)
+    try {
+      const older = await api.chat(room, { before: oldest, limit: CHAT_PAGE })
+      setHeld((h) => (h.room === room ? { ...h, ...withOlder(h, older) } : h))
+    } catch {
+      // Offline / server error: the «Older» button stays to retry.
+    } finally {
+      busy.current = false
+      setLoadingOlder(false)
+    }
+  }, [more, oldest, room])
+
+  return { ...latest, data: page ? { messages: win.items } : undefined, more, loadOlder, loadingOlder }
 }
 
 export function useSendChat(room: string) {

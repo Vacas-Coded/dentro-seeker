@@ -8,6 +8,7 @@ import { Alert, Pressable, Text, View } from 'react-native'
 import { ApiError, type ChatMessage } from '@/api/client'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAvatar, DentroUiCard } from '@/features/dentro/dentro-ui-kit'
+import { MAX_LEN, maskLinks } from '@/features/market/chat-filter'
 import {
   useDmRoom,
   useDmRooms,
@@ -15,11 +16,10 @@ import {
   useReportMessage,
   useSendChat,
 } from '@/features/market/market-data-access'
+import { ChatUiList, useChatGuard } from '@/features/market/market-ui-chat-list'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { locale, useT } from '@/i18n/i18n'
-
-const MAX = 1000
 
 /** «14:05» today, «Dec 7, 14:05» on other days. */
 function when(at: string) {
@@ -79,7 +79,7 @@ function ProfileMessagesList() {
                 {r.peer?.name || 'Dentro user'}
               </Text>
               <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
-                {`${r.last.mine ? `${t('You')}: ` : ''}${r.last.body} · ${when(r.last.at)}`}
+                {`${r.last.mine ? `${t('You')}: ` : ''}${maskLinks(r.last.body)} · ${when(r.last.at)}`}
               </Text>
             </View>
           </Pressable>
@@ -113,6 +113,7 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
   const chat = useEventChat(room, focused && !!room)
   const send = useSendChat(room)
   const report = useReportMessage()
+  const guard = useChatGuard('dm-chat')
   const [text, setText] = useState('')
   const [hidden, setHidden] = useState<number[]>([])
   const who = dm.data?.peer.name || name || 'Dentro user'
@@ -120,17 +121,13 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
 
   function submit() {
     const body = text.trim()
-    if (!body || !room || send.isPending) return
+    if (!body || !room || send.isPending || !guard.allow(body)) return
     send.mutate(body, {
-      onSuccess: () => setText(''),
-      onError: (e) =>
-        toast.show({
-          description: errorText(e),
-          id: 'dm-chat',
-          label: t('Not sent'),
-          placement: 'bottom',
-          variant: 'danger',
-        }),
+      onSuccess: () => {
+        guard.record(body)
+        setText('')
+      },
+      onError: guard.refused,
     })
   }
 
@@ -188,28 +185,34 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
       ) : !messages.length ? (
         <Text className="font-sans text-sm text-neutral-500">{t('No messages')}</Text>
       ) : (
-        messages.map((m) => (
-          <Pressable
-            key={m.id}
-            accessibilityHint={m.mine ? undefined : t('Long-press to report')}
-            className="flex-row gap-2"
-            delayLongPress={400}
-            onLongPress={() => askReport(m)}
-          >
-            <DentroUiAvatar seller={m.author} size={26} />
-            <View className="flex-1 gap-0.5">
-              <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
-                {`${m.kind === 'sides' ? 'Dentro' : m.mine ? t('You') : m.author?.name || 'Dentro user'} · ${when(m.at)}`}
-              </Text>
-              <Text className="font-sans text-sm text-neutral-900 dark:text-neutral-100">{m.body}</Text>
-            </View>
-          </Pressable>
-        ))
+        <ChatUiList
+          loadingOlder={chat.loadingOlder}
+          messages={messages}
+          more={chat.more}
+          onOlder={() => void chat.loadOlder()}
+          renderItem={(m) => (
+            <Pressable
+              key={m.id}
+              accessibilityHint={m.mine ? undefined : t('Long-press to report')}
+              className="flex-row gap-2"
+              delayLongPress={400}
+              onLongPress={() => askReport(m)}
+            >
+              <DentroUiAvatar seller={m.author} size={26} />
+              <View className="flex-1 gap-0.5">
+                <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400" numberOfLines={1}>
+                  {`${m.kind === 'sides' ? 'Dentro' : m.mine ? t('You') : m.author?.name || 'Dentro user'} · ${when(m.at)}`}
+                </Text>
+                <Text className="font-sans text-sm text-neutral-900 dark:text-neutral-100">{maskLinks(m.body)}</Text>
+              </View>
+            </Pressable>
+          )}
+        />
       )}
       <View className="flex-row items-center gap-2">
         <View className="flex-1">
           <Input
-            maxLength={MAX}
+            maxLength={MAX_LEN}
             onChangeText={setText}
             onSubmitEditing={submit}
             placeholder={t('Write to {name}', { name: who })}
