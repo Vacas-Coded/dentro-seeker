@@ -1,6 +1,10 @@
 import { ShellUiStackLayout } from '@/features/shell/ui/shell-ui-stack-layout'
 import { tk } from '@/i18n/i18n'
 
+// Profile stays under Wallet, Settings and What can pay, even when one of them is opened first from a link: back lands on
+// Profile, and Profile itself never shows a back arrow.
+export const unstable_settings = { initialRouteName: 'index' }
+
 export default function ProfileLayout() {
   return (
     <ShellUiStackLayout
