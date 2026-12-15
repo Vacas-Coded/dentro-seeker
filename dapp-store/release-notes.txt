@@ -1,4 +1,4 @@
-Seeker feedback release v0.7.1: tap the event search to pick from every event A-Z, shorter payment notes; plus v0.7.0 event stats, paged chat and points, signed daily claims, wallet token balances, payment estimates and local ticket reminders. Solana devnet test money.
+Seeker feedback release v0.7.2: chats and sign-up remind you never to share private info or your seed phrase; Sell keeps your event ticket after a side event; plus v0.7.1 event search A-Z and v0.7.0 event stats, paged chat, signed daily claims, token balances and ticket reminders. Solana devnet test money.
 • A short intro on first launch: what Dentro is, CoinGecko prices, escrow safety.
 • What can pay: each token's CoinGecko price, 24 h change and liquidity, and why it can or can't pay. Try the example wallet.
 • "Network: Devnet" always visible; clear messages when you're offline, have no wallet app, cancel in the wallet or your session expires.
