@@ -11,6 +11,8 @@ escrow, the seller is paid after the event, and every price is shown in your own
 candidates: [GitHub Releases](https://github.com/Vacas-Coded/dentro-seeker/releases). Runs on **Solana devnet** with free
 test USDC: no real money moves.
 
+**Demo video:** [youtu.be/HvJYbAUcEhE](https://youtu.be/HvJYbAUcEhE)
+
 ## Try it in 2 minutes (judges)
 
 1. Install the APK on a Seeker or any Android phone with a Mobile Wallet Adapter wallet (Seed Vault, Phantom, Solflare, or the
