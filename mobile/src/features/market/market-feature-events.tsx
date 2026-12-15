@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Link } from 'expo-router'
+import { Link, router } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
@@ -14,6 +14,7 @@ import {
 } from '@/features/dentro/dentro-ui-kit'
 import { useT } from '@/i18n/i18n'
 import { useEventVotes, useListings, voteScore } from '@/features/market/market-data-access'
+import { MarketUiEventSearch } from '@/features/market/market-ui-event-search'
 import { MarketUiEventVotes } from '@/features/market/market-ui-event-votes'
 import { useSession } from '@/features/session/use-session'
 import { colors, radii } from '@/features/shell/theme'
@@ -29,6 +30,10 @@ export function MarketFeatureEvents() {
   const v = votes.data?.available ? votes.data : undefined
   const [sort, setSort] = useState<'date' | 'wanted'>('date')
   const ids = sort === 'wanted' && v ? [...EVENT_IDS].sort((a, b) => voteScore(v, b) - voteScore(v, a)) : EVENT_IDS
+  const searchable = EVENT_IDS.map((id) => {
+    const e = EVENTS[id]
+    return { id, title: e.name, city: e.city, sub: `${e.city} · ${eventDates(e)}` }
+  })
 
   return (
     <ShellUiPage
@@ -50,6 +55,10 @@ export function MarketFeatureEvents() {
       ) : null}
       {/* Market stats (#34) live inside each event, scoped to it (feedback Papito 15-Dec), not on this list. */}
       <DentroUiSectionTitle>{t('Events')}</DentroUiSectionTitle>
+      <MarketUiEventSearch
+        items={searchable}
+        onSelect={(id) => router.push({ pathname: '/market/[event]', params: { event: id } })}
+      />
       {v ? (
         <View accessibilityRole="tablist" className="flex-row gap-2">
           {(

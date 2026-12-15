@@ -67,3 +67,12 @@ export function searchEvents<T extends { title: string; city: string }>(items: T
     .slice(0, max)
     .map((x) => x.it)
 }
+
+/** Dropdown of the event search (feedback Redox 15-Dec, #93): every event A-Z (no accents, no case) when nothing is
+ * typed, otherwise only the events whose name or city contain every word typed, still A-Z. */
+export function eventDropdown<T extends { title: string; city: string }>(items: T[], query: string): T[] {
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  return items
+    .filter((it) => words.every((w) => fold(`${it.title} ${it.city}`).includes(w)))
+    .sort((a, b) => fold(a.title).localeCompare(fold(b.title)))
+}
