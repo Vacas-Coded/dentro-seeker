@@ -2,11 +2,11 @@ name: video-demo
 
 # Screen recording of the signed-in app for the bounty demo video (Escriba, 15-dic). Same TEST-ONLY build as e2e-app
 # (DENTRO_E2E=1: wallet = the devnet TEST keypair from secret DENTRO_E2E_TEST_WALLET). The TEST APK is never uploaded;
-# only the clips and screenshots of mobile/scripts/video-demo.sh are. Branch vacas/video-demo only, never main.
+# only the clips and screenshots of mobile/scripts/video-demo.sh are. Branch vacas/video-demo-v062 only (v0.6.2 = adff5a7), never main.
 on:
   workflow_dispatch:
   push:
-    branches: [vacas/video-demo]
+    branches: [vacas/video-demo-v062]
 
 concurrency:
   group: e2e-app # one run at a time: one test wallet
