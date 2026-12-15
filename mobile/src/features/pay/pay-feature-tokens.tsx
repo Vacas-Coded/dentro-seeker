@@ -17,6 +17,7 @@ import {
   chip,
   compactAmount,
   compactUsd,
+  detail,
   sourceLabel,
   toLocal,
   unitPrice,
@@ -58,6 +59,7 @@ function TokenCard({ tok, cur, rates, sim }: { tok: WalletToken; cur: Currency; 
   const value = toLocal(tok.value_usd, cur, rates)
   const blocked = !CAN_PAY.has(tok.status)
   const src = sourceLabel(tok)
+  const note = detail(tok)
   return (
     <Card className="gap-2 p-3">
       <View className="flex-row items-center gap-3">
@@ -118,15 +120,17 @@ function TokenCard({ tok, cur, rates, sim }: { tok: WalletToken; cur: Currency; 
           ) : null}
         </View>
       ) : null}
-      <Text
-        className={
-          blocked
-            ? 'font-sans text-xs text-red-700 dark:text-red-300'
-            : 'font-sans text-xs text-neutral-600 dark:text-neutral-300'
-        }
-      >
-        {blocked ? t('Why not: {reason}', { reason: tok.reason }) : tok.reason}
-      </Text>
+      {note ? (
+        <Text
+          className={
+            blocked
+              ? 'font-sans text-xs text-red-700 dark:text-red-300'
+              : 'font-sans text-xs text-neutral-600 dark:text-neutral-300'
+          }
+        >
+          {note}
+        </Text>
+      ) : null}
       {src || tok.pool ? (
         <Text className="font-sans text-[11px] text-neutral-400" numberOfLines={1}>
           {[
