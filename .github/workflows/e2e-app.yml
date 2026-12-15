@@ -1,0 +1,98 @@
+name: e2e-app
+
+# Signed-in E2E of the app UI on an emulator (loop #12, round 1). Builds a TEST-ONLY APK with DENTRO_E2E=1: metro swaps
+# the wallet library for src/e2e/wallet-e2e.ts, a local devnet keypair (repo secret DENTRO_E2E_TEST_WALLET, the same
+# single TEST wallet as e2e-app-api) that signs at once. That APK is debug-signed, lives only inside this job and is
+# never uploaded or released. Then mobile/scripts/e2e-app.sh drives sign in → faucet → buy → My tickets QR →
+# offer/withdraw → sell (sample QR) → link → feedback, with a screenshot per step; TEST listings are removed at the end.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["mobile/src/e2e/**", "mobile/scripts/e2e-app.sh", "mobile/metro.config.js", ".github/workflows/e2e-app.yml"]
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/e2e-app.yml"]
+
+concurrency:
+  group: e2e-app # one run at a time: one test wallet
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      HAS_WALLET: ${{ secrets.DENTRO_E2E_TEST_WALLET != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip without the TEST wallet secret
+        if: env.HAS_WALLET != 'true'
+        run: echo "::notice title=e2e-app skipped::No DENTRO_E2E_TEST_WALLET secret"
+      - uses: actions/setup-node@v4
+        if: env.HAS_WALLET == 'true'
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        if: env.HAS_WALLET == 'true'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: npm ci
+        if: env.HAS_WALLET == 'true'
+      - name: Expo prebuild (android)
+        if: env.HAS_WALLET == 'true'
+        run: |
+          npx expo prebuild -p android --no-install
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g/' android/gradle.properties
+      - uses: gradle/actions/setup-gradle@v4
+        if: env.HAS_WALLET == 'true'
+      - name: Gradle assembleRelease (TEST build, debug-signed, x86_64 only)
+        if: env.HAS_WALLET == 'true'
+        working-directory: mobile/android
+        env:
+          DENTRO_E2E: "1"
+          EXPO_PUBLIC_DENTRO_E2E_WALLET: ${{ secrets.DENTRO_E2E_TEST_WALLET }}
+          NODE_ENV: production
+        run: |
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/dentro-e2e.apk"
+      - name: Enable KVM
+        if: env.HAS_WALLET == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Signed-in flow on emulator
+        if: env.HAS_WALLET == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -skin 1080x1920
+          script: bash mobile/scripts/e2e-app.sh "$RUNNER_TEMP/dentro-e2e.apk" e2e-shots
+      - name: Remove the TEST listing from the run
+        if: always() && env.HAS_WALLET == 'true'
+        env:
+          E2E_WALLET: ${{ secrets.DENTRO_E2E_TEST_WALLET }}
+          E2E_CLEANUP: "1"
+        run: node scripts/e2e-api-devnet.mjs || true
+      - name: Never keep the TEST APK
+        if: always()
+        run: rm -f "$RUNNER_TEMP/dentro-e2e.apk"
+      - uses: actions/upload-artifact@v4
+        if: always() && env.HAS_WALLET == 'true'
+        with:
+          name: e2e-app-screens
+          path: e2e-shots
+          if-no-files-found: warn
+          retention-days: 30
