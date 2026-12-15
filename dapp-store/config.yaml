@@ -67,6 +67,7 @@ release:
     icon: "icon-512.png" # 512x512, no transparency
     banner: "banner-1200x600.png" # 1200x600
     feature_graphic: "feature-graphic-1200x1200.png" # optional (SPEC example); upload if the Portal asks for it
+    demo_video: "https://youtu.be/HvJYbAUcEhE" # demo video on YouTube (Dentro channel, unlisted); paste it if the Portal asks for a video
     screenshots: # 4 to 8, same size: 1080x1920 portrait (9:16), PNG under 3 MB; taken by CI from the v0.6.3 build (tab bar Market · Tickets · Sell · Chats · Profile; Wallet lives under Profile).
       - "screenshots/01-market-in-your-currency.png"
       - "screenshots/02-listing-escrow.png"
