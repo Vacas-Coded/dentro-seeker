@@ -11,7 +11,7 @@ import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAvatar, DentroUiCard, DentroUiChip, DentroUiSectionTitle } from '@/features/dentro/dentro-ui-kit'
 import { MAX_LEN, maskLinks } from '@/features/market/chat-filter'
 import { chatRoom, useEventChat, useReportMessage, useSendChat } from '@/features/market/market-data-access'
-import { ChatUiList, useChatGuard } from '@/features/market/market-ui-chat-list'
+import { ChatUiList, ChatUiPrivacyNote, useChatGuard } from '@/features/market/market-ui-chat-list'
 import { openDm } from '@/features/profile/profile-messages'
 import { useSession } from '@/features/session/use-session'
 import { colors } from '@/features/shell/theme'
@@ -146,6 +146,7 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
         </ScrollView>
       ) : null}
       <DentroUiCard style={{ gap: 10, padding: 14 }}>
+        <ChatUiPrivacyNote scope="public" />
         {chat.isLoading ? (
           <Text className="font-sans text-sm text-neutral-500">{t('Loading the chat...')}</Text>
         ) : chat.isError ? (
@@ -194,9 +195,6 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
             {send.isPending ? t('Sending...') : t('Send')}
           </Button>
         </View>
-        <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-          {t('Public · never share seeds')}
-        </Text>
       </DentroUiCard>
     </>
   )
