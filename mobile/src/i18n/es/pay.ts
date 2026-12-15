@@ -12,7 +12,7 @@ export const pay: Record<string, string> = {
   '≥ {liquidity} liquidity · ≥ {volume} 24 h': '≥ {liquidity} liquidez · ≥ {volume} 24 h',
   'Payment < {pct} of top pool': 'Pago < {pct} del mayor pool',
   '+{margin}% margin · {reserve} SOL for fees': '+{margin}% margen · {reserve} SOL para comisiones',
-  'Your tokens vs a {need} USDC ticket': 'Tus tokens frente a una entrada de {need} USDC',
+  'Ticket: {need} USDC': 'Entrada: {need} USDC',
   'My wallet {address}': 'Mi wallet {address}',
   'Example wallet': 'Wallet de ejemplo',
   'Solana address': 'Dirección de Solana',

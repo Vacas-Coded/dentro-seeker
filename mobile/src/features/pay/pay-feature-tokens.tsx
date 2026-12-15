@@ -230,7 +230,7 @@ export function PayFeatureTokens({ need, example = false }: { need: number; exam
     <ShellUiPage onRefresh={address ? () => void q.refetch() : undefined} refreshing={q.isRefetching}>
       <View className="gap-2 pt-2">
         <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
-          {t('Your tokens vs a {need} USDC ticket', { need: num(need) })}
+          {t('Ticket: {need} USDC', { need: num(need) })}
         </Text>
         <MarketUiCurrencyPicker />
       </View>
