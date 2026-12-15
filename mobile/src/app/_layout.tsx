@@ -11,6 +11,7 @@ import { FeedbackFeatureSheet } from '@/features/feedback/feedback-feature-sheet
 import { OnboardingFeature } from '@/features/onboarding/onboarding-feature'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { colors, fonts } from '@/features/shell/theme'
+import { useTicketReminders } from '@/features/tickets/use-ticket-reminders'
 import { useLang, useT } from '@/i18n/i18n'
 
 type IconName = ComponentProps<typeof Ionicons>['name']
@@ -58,6 +59,7 @@ function AppTabs() {
   const insets = useSafeAreaInsets()
   const { borderColor, isDark, mutedColor, tintColor } = useTheme()
   useAlertsWatcher()
+  useTicketReminders()
 
   return (
     <Tabs
