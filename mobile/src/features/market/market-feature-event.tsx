@@ -29,7 +29,7 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
   const rates = useRates()
   const cur = useCurrency()
   const list = (listings.data?.listings ?? []).filter((l) => l.event_id === eventId)
-  // Event › Stats (#34): only once the event has a sale or a ticket on sale; hidden on servers without /api/stats.
+  // Event › Stats (#34), scoped to this event (the list has none since feedback Papito 15-Dec): only once the event has a sale or a ticket on sale; hidden on servers without /api/stats.
   const marketStats = useMarketStats()
   const stats = marketStats.data?.events?.[eventId]
 
@@ -77,6 +77,7 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
         <>
           <DentroUiSectionTitle>{t('Stats')}</DentroUiSectionTitle>
           <MarketUiStats cur={cur} full rates={rates.data} stats={stats} />
+          <DentroUiAttribution extra={t('live rates')} />
         </>
       ) : null}
       {list.length ? (
@@ -109,7 +110,7 @@ export function MarketFeatureEvent({ eventId }: { eventId: string }) {
       ))}
       <MarketFeatureEventChat event={e} eventId={eventId} />
       <AlertsFeatureCard eventId={eventId} listings={listings.data?.listings ?? []} />
-      <DentroUiAttribution extra={t('live rates')} />
+      {stats ? null : <DentroUiAttribution extra={t('live rates')} />}
     </ShellUiPage>
   )
 }
