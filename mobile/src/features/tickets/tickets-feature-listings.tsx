@@ -29,6 +29,7 @@ const LISTING_LABEL: Record<string, string> = {
 
 const LISTING_TONE: Record<string, ChipTone> = { active: 'ok', review: 'warn', draft: 'neutral' }
 const DONE = new Set(['sold', 'removed'])
+const WAITING = tk('Waiting for ticket')
 
 export type TicketsTab = 'tickets' | 'listings'
 
@@ -94,16 +95,25 @@ function MyListingRow({ l }: { l: Listing }) {
         </Text>
         <View className="flex-row items-center justify-between gap-2">
           <DentroUiChip
-            label={LISTING_LABEL[l.status] ? t(LISTING_LABEL[l.status]) : l.status}
-            tone={LISTING_TONE[l.status] ?? 'neutral'}
+            label={l.draft ? t(WAITING) : LISTING_LABEL[l.status] ? t(LISTING_LABEL[l.status]) : l.status}
+            tone={l.draft ? 'warn' : (LISTING_TONE[l.status] ?? 'neutral')}
           />
-          <Text className="font-mono text-sm text-neutral-600 dark:text-neutral-400">{usdc(l.price_usdc)}</Text>
+          {l.draft ? null : (
+            <Text className="font-mono text-sm text-neutral-600 dark:text-neutral-400">{usdc(l.price_usdc)}</Text>
+          )}
         </View>
       </View>
     </DentroUiCard>
   )
   // A listing taken down is gone from the market: nothing to open.
   if (l.status === 'removed') return card
+  // A ticket-first draft (#66) is not public and its price is a placeholder: Sell resumes it.
+  if (l.draft)
+    return (
+      <Link asChild href="/sell">
+        <Pressable accessibilityRole="button">{card}</Pressable>
+      </Link>
+    )
   return (
     <Link asChild href={{ pathname: '/market/listing/[id]', params: { id: l.id } }}>
       <Pressable accessibilityRole="button">{card}</Pressable>
