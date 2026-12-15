@@ -5,11 +5,10 @@ import { Card } from 'heroui-native/card'
 import type { ComponentProps } from 'react'
 import { Linking, Pressable, Text, View } from 'react-native'
 
-import { NETWORK_LABEL, SOURCE_URL, SUPPORT_EMAIL } from '@/api/config'
+import { SOURCE_URL, SUPPORT_EMAIL } from '@/api/config'
 import { useAppHost } from '@/api/host'
 import { setCurrency, useCurrency } from '@/features/catalog/money'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
-import { DentroUiNetworkBadge } from '@/features/dentro/dentro-ui-network-badge'
 import { PrefsPicker } from '@/features/onboarding/onboarding-feature'
 import { reopenIntro } from '@/features/onboarding/onboarding-store'
 import { useSession } from '@/features/session/use-session'
@@ -88,26 +87,17 @@ export function SettingsFeatureEntry() {
           }}
         />
       </Card>
-      <Card className="gap-2 p-5">
-        <View className="flex-row items-center justify-between">
-          <Card.Title className="font-sans text-xl font-bold">{t('Solana network')}</Card.Title>
-          <DentroUiNetworkBadge />
-        </View>
-        <Card.Description className="leading-relaxed">
-          {t('Solana {network} · test USDC · no real money', { network: NETWORK_LABEL })}
-        </Card.Description>
-        <Text
-          className="font-sans text-xs text-neutral-500 underline dark:text-neutral-400"
-          onPress={open(`https://explorer.solana.com/address/${ESCROW_PROGRAM}?cluster=devnet`)}
-        >
-          {t('Escrow program ↗')}
-        </Text>
-      </Card>
       <Card className="px-5 py-2">
         <Row icon="sparkles-outline" label={t('Show the intro again')} onPress={reopenIntro} />
         <Row icon="document-text-outline" label={t('Privacy policy')} onPress={open(`${host.web}/privacy`)} />
         <Row icon="reader-outline" label={t('Terms of service')} onPress={open(`${host.web}/terms`)} />
         <Row icon="logo-github" label={t('Source code')} onPress={open(SOURCE_URL)} />
+        {/* the devnet box left Settings (Redox feedback v0.6.6; the header badge stays): its escrow link lives here */}
+        <Row
+          icon="shield-checkmark-outline"
+          label={t('Escrow program')}
+          onPress={open(`https://explorer.solana.com/address/${ESCROW_PROGRAM}?cluster=devnet`)}
+        />
         <Row
           icon="mail-outline"
           label={t('Contact support')}

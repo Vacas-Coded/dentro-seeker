@@ -92,7 +92,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
         {result ? <ToolsUiStatusAlert {...result} /> : null}
         {walletClosed && !step ? <WalletUiBlockedHelp /> : null}
         {!open ? (
-          <Button variant="ghost" onPress={() => setOpen(true)}>
+          <Button testID="ticket-report" variant="danger-soft" onPress={() => setOpen(true)}>
             {t('Report a problem')}
           </Button>
         ) : (
@@ -138,7 +138,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
             {step ? (
               <Text className="font-sans text-sm font-semibold text-neutral-800 dark:text-neutral-200">{step}</Text>
             ) : null}
-            <Button isDisabled={!reason || !!step} onPress={() => void report()}>
+            <Button isDisabled={!reason || !!step} variant="danger" onPress={() => void report()}>
               {t('Freeze & report')}
             </Button>
             <Button isDisabled={!!step} variant="ghost" onPress={() => setOpen(false)}>

@@ -15,7 +15,6 @@ export const tickets: Record<string, string> = {
   'Paid {amount} · devnet': 'Pagado {amount} · devnet',
   'Escrow · seller paid after the event': 'Escrow · el vendedor cobra tras el evento',
   '{label} ↗': '{label} ↗',
-  'Chat or evidence on web': 'Chat o pruebas en la web',
   'Saved ticket QR': 'QR de entrada guardado',
   'Saved · works offline': 'Guardado · sin internet',
   'Sign in to open': 'Entra para abrir',

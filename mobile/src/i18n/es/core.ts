@@ -17,7 +17,6 @@ export const core: Record<string, string> = {
   Ticket: 'Entrada',
   'Dentro fee (2.5%)': 'Comisión de Dentro (2,5 %)',
   'Network fee': 'Comisión de red',
-  'Solana network': 'Red de Solana',
   'You pay': 'Pagas',
   'Seller: {price} {currency} · live rate': 'Vendedor: {price} {currency} · cambio en vivo',
   'Dentro user': 'Usuario de Dentro',

@@ -1,7 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useStore } from '@nanostores/react'
 import { Button } from 'heroui-native/button'
-import { type ComponentProps, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
+import {
+  type ComponentProps,
+  type ComponentRef,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -9,6 +17,7 @@ import type { Currency } from '@/api/types'
 import { CURRENCIES, CURRENCY_NAME, setCurrency, useCurrency } from '@/features/catalog/money'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
 import { DentroUiIconTile, DentroUiLogoBar } from '@/features/dentro/dentro-ui-kit'
+import { FeedbackUiButton } from '@/features/feedback/feedback-ui-button'
 import { $needPrefs, $showIntro, finishIntro, finishPrefs } from '@/features/onboarding/onboarding-store'
 import { OnboardingUiGecko } from '@/features/onboarding/onboarding-ui-gecko'
 import { colors, fonts, radii } from '@/features/shell/theme'
@@ -83,6 +92,7 @@ function OnboardingFlow({
   const [lang, setLangPick] = useState<Lang | null>(needPrefs ? null : savedLang)
   const [i, setI] = useState(0)
   const insets = useSafeAreaInsets()
+  const root = useRef<ComponentRef<typeof View>>(null)
 
   // step 0 = preferences, 1..n = slides (only the preferences when the intro was already seen)
   const steps = intro ? SLIDES.length + 1 : 1
@@ -127,16 +137,25 @@ function OnboardingFlow({
   const s = onPrefs ? null : SLIDES[i - 1]
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
+    <View
+      ref={root}
+      className="flex-1 bg-background"
+      collapsable={false}
+      style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
+    >
       <View className="flex-row items-center justify-between px-5 pt-2">
         <DentroUiLogoBar height={34} />
-        {last || needPrefs ? null : (
-          <Pressable accessibilityRole="button" hitSlop={12} onPress={done}>
-            <Text className="font-sans text-base font-semibold text-neutral-500 dark:text-neutral-400">
-              {t('Skip')}
-            </Text>
-          </Pressable>
-        )}
+        <View className="flex-row items-center gap-4">
+          {last || needPrefs ? null : (
+            <Pressable accessibilityRole="button" hitSlop={12} onPress={done}>
+              <Text className="font-sans text-base font-semibold text-neutral-500 dark:text-neutral-400">
+                {t('Skip')}
+              </Text>
+            </Pressable>
+          )}
+          {/* same feedback button as the header of every screen, on every step (Redox feedback v0.6.6) */}
+          <FeedbackUiButton screen={`onboarding ${onPrefs ? 'prefs' : (s?.key ?? i)}`} target={root} />
+        </View>
       </View>
       {s ? (
         <View className="flex-1 justify-center gap-4 px-7">
