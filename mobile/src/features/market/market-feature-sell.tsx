@@ -569,7 +569,10 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
             {/* Currency: the one chosen in the onboarding (feedback 7df3d396), changed in Settings. */}
             <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
               {t('Currency: {cur}', { cur })}{' '}
-              <Text className="text-brand underline" onPress={() => router.push('/profile/settings')}>
+              <Text
+                className="text-brand underline"
+                onPress={() => router.push('/profile/settings', { withAnchor: true })}
+              >
                 {t('Change it in Settings')}
               </Text>
             </Text>

@@ -104,6 +104,9 @@ link "dentro:///market/$EVENT"
 shot 05-event 8
 link "dentro:///market/listing/$LISTING"
 shot 06-listing 8
+# Profile first, so What can pay opens on top of it (back → Profile) and 11-profile below pops back to it with no arrow.
+link "dentro:///profile"
+sleep 3
 link "dentro:///profile/pay?example=1&need=25"
 shot 07-what-can-pay 20
 adb shell input swipe 540 1600 540 300 400

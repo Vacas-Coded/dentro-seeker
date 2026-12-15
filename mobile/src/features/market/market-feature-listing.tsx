@@ -313,7 +313,8 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
         title: state === 'confirming' ? t('Sent · confirming') : t('Paid · QR unlocked'),
         description: t('In My tickets'),
       })
-      if (state !== 'confirming') router.push({ pathname: '/tickets/[id]', params: { id: orderId } })
+      if (state !== 'confirming')
+        router.push({ pathname: '/tickets/[id]', params: { id: orderId } }, { withAnchor: true })
     } catch (e) {
       const cancelled = isWalletCancelled(e)
       setWalletClosed(cancelled)
