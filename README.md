@@ -27,7 +27,7 @@ test USDC: no real money moves.
    → type a price in your currency (you see the USDC value from CoinGecko) → **Put it on sale**.
 6. **Profile** → **Wallet** → **What can pay**: every token in any Solana wallet valued by CoinGecko (price, 24 h change, liquidity), and which
    ones could pay and why. A fresh devnet wallet has no mainnet tokens: tap **Example wallet** or paste any address.
-7. **Market** → **Market stats** (volume, sales, floor, 24 h / 7 d change) → open an event: its **Stats** with volume per day, 👍 / 👎
+7. **Market** → open an event: its **Stats** (total volume, floor price, sales and average, top sellers), 👍 / 👎
    on the event, and the event **Chat** (sign in to write; long-press a message to report it). Tap a name in the chat to write to that
    person in private (**Chats** tab).
 8. **Profile** → **Points**: claim the daily points; you also get points when an order you bought or sold is released (1 per USDC)
