@@ -150,11 +150,15 @@ export type FaucetResult = { network: string; sig: string; url: string; usdc: nu
 
 export type DeploymentWallet = { network: string; address: string | null; usdc: number; sol: number; mint: string }
 
+export type PendingLink = { address: string; expires_at: string; resend_at: string }
+
 /** GET/POST /api/me. `linked` only exists on APIs with the link action (sides-app#585). */
 export type MeResponse = {
   ok: true
   profile: { id: string; display_name: string | null; email: string | null; solana_address: string | null } | null
   linked?: { email: string | null; luma_email: string | null }
+  /** Answer to {action:"link"}: a code is on its way to that address and nothing is linked yet. */
+  pending?: PendingLink
   /** Name changes left (sides-app api/_names.js): 1, then 0 after the one change. Missing on older servers. */
   name_changes_left?: number
 }
