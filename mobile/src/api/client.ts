@@ -1,3 +1,4 @@
+import { parseDeployment } from '@/api/deployment'
 import { hostReady } from '@/api/host'
 import type {
   ApiErrorBody,
@@ -202,6 +203,12 @@ export type ChatRoom = {
 
 export const api = {
   health: () => apiFetch<Health>('/health'),
+  // Public switches of this deployment (offers on/off…). A script, not JSON: see api/deployment.ts.
+  deployment: async () => {
+    const { api } = await hostReady()
+    const res = await fetch(`${api}/config`)
+    return res.ok ? parseDeployment(await res.text()) : null
+  },
 
   // CoinGecko-backed (server-side) value of 1 USDC in each supported currency.
   rates: () => apiFetch<UsdcRates>('/pay?rates=1'),
