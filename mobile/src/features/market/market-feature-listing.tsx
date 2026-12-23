@@ -42,13 +42,14 @@ import { colors } from '@/features/shell/theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { showWalletMissing } from '@/features/wallet/ui/wallet-ui-missing'
+import { sendSigned } from '@/features/wallet/util/send-signed'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
 import { WalletUiBlockedHelp } from '@/features/wallet/ui/wallet-ui-blocked-help'
 import { isWalletCancelled, isWalletNotFound } from '@/features/wallet/util/wallet-errors'
 import type { Listing } from '@/api/types'
 import { useT } from '@/i18n/i18n'
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const PAID_ALREADY = new Set(['already_paid', 'payment_confirming'])
 
 export function MarketFeatureListing({ id, example = false }: { id: string; example?: boolean }) {
   const { listing, isLoading, isError, error, refetch, isFetching } = useListing(id)
@@ -305,7 +306,7 @@ function MarketFeatureBuy({ listing, networkFee, price, total }: BuyProps) {
     let orderId: string | null = null
     try {
       setStep(t('Reserving the listing...'))
-      const created = await api.createOrder(listing.id, needsEmail ? ticketEmail : undefined)
+      const created = await api.createOrder(listing.id, total, needsEmail ? ticketEmail : undefined)
       orderId = created.order.id
       setStep(t('Approve in wallet...'))
       let signed: string
@@ -327,36 +328,42 @@ function MarketFeatureBuy({ listing, networkFee, price, total }: BuyProps) {
         throw e
       }
       setStep(t('Locking in escrow...'))
-      // sides-app#665: the first payment confirmed wins; while another one is on its way the API says someone_paying
-      let state = ''
-      for (let i = 0; ; i++) {
-        try {
-          state = (await api.submitOrder(orderId, signed)).state
-          break
-        } catch (e) {
-          if (!(e instanceof ApiError && e.code === 'someone_paying') || i >= 20) throw e
-          setStep(t('Someone is paying · wait'))
-          await sleep(Math.min(10, Number(e.body?.retry_after) || 3) * 1000)
-        }
-      }
-      for (let i = 0; state === 'confirming' && i < 24; i++) {
-        await sleep(2500)
-        const g = await api.order(orderId)
-        if (!g.order.confirming) state = g.order.state === 'pending' ? 'failed' : g.order.state
-      }
-      if (state === 'failed') throw new Error('tx_failed')
-      void qc.invalidateQueries({ queryKey: ['dentro'] })
-      setResult({
-        status: 'success',
-        title: state === 'confirming' ? t('Sent · confirming') : t('Paid · QR unlocked'),
-        description: t('In My tickets'),
+      const id = orderId
+      const state = await sendSigned({
+        submit: () => api.submitOrder(id, signed),
+        read: async () => (await api.order(id)).order,
+        onBusy: () => setStep(t('Someone is paying · wait')),
       })
+      if (state === 'pending' || state === 'expired') throw new Error('tx_failed')
+      void qc.invalidateQueries({ queryKey: ['dentro'] })
+      if (state === 'refund_due') {
+        // Paid after someone else: no ticket, the money comes back from the order screen (tickets-feature-refund.tsx).
+        setResult({
+          status: 'danger',
+          title: t('Someone paid first'),
+          description: t('Your money is safe in escrow'),
+        })
+      } else {
+        setResult({
+          status: 'success',
+          title: state === 'confirming' ? t('Sent · confirming') : t('Paid · QR unlocked'),
+          description: state === 'confirming' ? t("Don't pay again · see My tickets") : t('In My tickets'),
+        })
+      }
       if (state !== 'confirming')
         router.push({ pathname: '/tickets/[id]', params: { id: orderId } }, { withAnchor: true })
     } catch (e) {
       const cancelled = isWalletCancelled(e)
       setWalletClosed(cancelled)
       if (isWalletNotFound(e)) showWalletMissing()
+      // An earlier payment of theirs for this ticket landed, or is still confirming: open it, never charge twice.
+      const paidId = e instanceof ApiError && PAID_ALREADY.has(e.code) ? e.body?.order_id : undefined
+      if (typeof paidId === 'string') {
+        void qc.invalidateQueries({ queryKey: ['dentro'] })
+        setResult({ status: 'success', title: t('In My tickets'), description: errorText(e) })
+        router.push({ pathname: '/tickets/[id]', params: { id: paidId } }, { withAnchor: true })
+        return
+      }
       const sold = e instanceof ApiError && e.code === 'listing_sold'
       const changed =
         (e instanceof ApiError && e.code === 'collateral_changed') ||

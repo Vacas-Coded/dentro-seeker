@@ -39,6 +39,8 @@ export const tickets: Record<string, string> = {
   'Preparing the report...': 'Preparando el aviso...',
   'Approve freeze in wallet...': 'Aprueba la congelación...',
   'Freezing...': 'Congelando...',
+  'Not frozen · retry': 'Sin congelar · reintenta',
+  'Check it in a minute': 'Míralo en un minuto',
   'Payment frozen': 'Pago congelado',
   'Seller unpaid until review · ≤72 h': 'Vendedor sin cobrar hasta revisión · ≤72 h',
   'Report not sent': 'Aviso no enviado',

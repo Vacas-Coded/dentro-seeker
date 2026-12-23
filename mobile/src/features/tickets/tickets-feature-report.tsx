@@ -12,6 +12,7 @@ import { WalletUiBlockedHelp } from '@/features/wallet/ui/wallet-ui-blocked-help
 import { isWalletCancelled } from '@/features/wallet/util/wallet-errors'
 import { useSession } from '@/features/session/use-session'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
+import { sendSigned } from '@/features/wallet/util/send-signed'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
 import { tk, useT } from '@/i18n/i18n'
 
@@ -25,8 +26,6 @@ const REASONS = [
   tk("Seller isn't answering"),
   tk('Other'),
 ]
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 type Status = { status: 'success' | 'danger'; title: string; description: string } | null
 
@@ -50,6 +49,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
     setWalletClosed(false)
     try {
       setStep(t('Preparing the report...'))
+      let state = 'dispute'
       const r = await api.reportOrder(order.id, reason, detail.trim() || undefined)
       if (r.tx) {
         setStep(t('Approve freeze in wallet...'))
@@ -61,20 +61,23 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
           signTransactions: wallet.signTransactions,
         })
         setStep(t('Freezing...'))
-        let state = (await api.submitOrder(order.id, signed)).state
-        for (let i = 0; state === 'confirming' && i < 24; i++) {
-          await sleep(2500)
-          const g = await api.order(order.id)
-          if (!g.order.confirming) state = g.order.state
-        }
+        state = await sendSigned({
+          submit: () => api.submitOrder(order.id, signed),
+          read: async () => (await api.order(order.id)).order,
+        })
       }
       void qc.invalidateQueries({ queryKey: ['dentro'] })
+      if (state === 'paid') {
+        // The freeze never landed: the seller would still be paid. Never say it is frozen.
+        setResult({ status: 'danger', title: t('Report not sent'), description: t('Not frozen · retry') })
+        return
+      }
       setOpen(false)
-      setResult({
-        status: 'success',
-        title: t('Payment frozen'),
-        description: t('Seller unpaid until review · ≤72 h'),
-      })
+      setResult(
+        state === 'confirming'
+          ? { status: 'success', title: t('Sent · confirming'), description: t('Check it in a minute') }
+          : { status: 'success', title: t('Payment frozen'), description: t('Seller unpaid until review · ≤72 h') },
+      )
     } catch (e) {
       setWalletClosed(isWalletCancelled(e))
       setResult({

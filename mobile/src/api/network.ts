@@ -8,6 +8,14 @@ export function networkOf(value: unknown): Network {
   return value === 'mainnet' ? 'mainnet' : 'devnet'
 }
 
+/**
+ * True when this build runs on another network than the last one opened on this phone. Every build before this setting
+ * existed was devnet and saved nothing, so «nothing saved» counts as devnet.
+ */
+export function networkChanged(saved: string | undefined, now: Network) {
+  return networkOf(saved) !== now
+}
+
 /** Solana Explorer page (`tx/…`, `address/…` or nothing) on this build's network. */
 export function explorerUrl(network: Network, path = '') {
   return `https://explorer.solana.com/${path}${network === 'mainnet' ? '' : '?cluster=devnet'}`

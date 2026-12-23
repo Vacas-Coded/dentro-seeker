@@ -10,11 +10,10 @@ import { errorText } from '@/features/dentro/dentro-errors'
 import { useSession } from '@/features/session/use-session'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { WalletUiBlockedHelp } from '@/features/wallet/ui/wallet-ui-blocked-help'
+import { sendSigned } from '@/features/wallet/util/send-signed'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
 import { isWalletCancelled } from '@/features/wallet/util/wallet-errors'
 import { useT } from '@/i18n/i18n'
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 type Status = { status: 'success' | 'danger'; title: string; description: string } | null
 
@@ -51,12 +50,10 @@ export function TicketsFeatureRefund({ order }: { order: Order }) {
           signTransactions: wallet.signTransactions,
         })
         setStep(t('Refunding...'))
-        state = (await api.submitOrder(order.id, signed)).state
-        for (let i = 0; state === 'confirming' && i < 24; i++) {
-          await sleep(2500)
-          const g = await api.order(order.id)
-          if (!g.order.confirming) state = g.order.state
-        }
+        state = await sendSigned({
+          submit: () => api.submitOrder(order.id, signed),
+          read: async () => (await api.order(order.id)).order,
+        })
       }
       void qc.invalidateQueries({ queryKey: ['dentro'] })
       setResult(

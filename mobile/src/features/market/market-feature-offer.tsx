@@ -15,6 +15,7 @@ import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
 import { useSession } from '@/features/session/use-session'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { showWalletMissing } from '@/features/wallet/ui/wallet-ui-missing'
+import { sendSigned } from '@/features/wallet/util/send-signed'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
 import { isWalletCancelled, isWalletNotFound } from '@/features/wallet/util/wallet-errors'
 import { useT } from '@/i18n/i18n'
@@ -71,11 +72,15 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
         signTransactions: wallet.signTransactions,
       })
       setStep(t('Locking in escrow...'))
-      const r = await api.submitOrder(made.order.id, signed)
+      const state = await sendSigned({
+        submit: () => api.submitOrder(made.order.id, signed),
+        read: async () => (await api.order(made.order.id)).order,
+      })
+      if (state === 'expired') throw new Error('tx_failed')
       setAmount('')
       setResult({
         status: 'success',
-        title: r.state === 'confirming' ? t('Sent · confirming') : t('Offer sent'),
+        title: state === 'confirming' ? t('Sent · confirming') : t('Offer sent'),
         description: t('{total} locked · 24 h', {
           total: usdc(made.offer.total),
         }),
@@ -97,11 +102,17 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
     setResult(null)
     setStep(t('Withdrawing...'))
     try {
-      await api.withdrawOffer(id)
+      const { offer: w } = await api.withdrawOffer(id)
       setResult({
         status: 'success',
-        title: t('Offer withdrawn'),
-        description: t('Refunded'),
+        title: w.status === 'withdrawing' ? t('Sent · confirming') : t('Offer withdrawn'),
+        // held: their USDC account can't receive money, so the contract left it with Dentro (sides-app#759)
+        description:
+          w.status === 'held'
+            ? t('Dentro holds your money · write to us')
+            : w.status === 'withdrawing'
+              ? t('Refund on its way')
+              : t('Refunded'),
       })
       void qc.invalidateQueries({ queryKey: ['dentro'] })
     } catch (e) {
