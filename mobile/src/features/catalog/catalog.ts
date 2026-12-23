@@ -1,8 +1,12 @@
+import { IS_MAINNET } from '@/api/config'
 import type { Listing } from '@/api/types'
-import { EVENTS, type CatalogEvent } from '@/features/catalog/catalog-data'
+import { EVENTS as ALL_EVENTS, type CatalogEvent } from '@/features/catalog/catalog-data'
+import { withoutSamples } from '@/features/catalog/sample-sides'
 import { locale, t } from '@/i18n/i18n'
 
-export { EVENTS, type CatalogEvent }
+export type { CatalogEvent }
+
+export const EVENTS = IS_MAINNET ? withoutSamples(ALL_EVENTS) : ALL_EVENTS
 
 export const EVENT_IDS = Object.keys(EVENTS).sort((a, b) => Date.parse(EVENTS[a].start) - Date.parse(EVENTS[b].start))
 

@@ -40,6 +40,8 @@ const stubs = {
     export const deleteItemAsync = async (k) => { delete globalThis.__secure[k] }`,
   '@/api/client': `export const setAuthToken = () => {}`,
   'expo-notifications': `export const cancelAllScheduledNotificationsAsync = async () => { globalThis.__reminders = 0 }`,
+  '@/i18n/i18n': `export const t = (s) => s
+    export const locale = () => 'en-US'`,
   '@nanostores/react': `export const useStore = (s) => s.get()`,
   '@wallet-ui/react-native-kit': `export const createSolanaDevnet = ${cluster('devnet')}
     export const createSolanaLocalnet = ${cluster('localnet')}
@@ -153,6 +155,27 @@ const NONE = 'false,false,false'
 ok((await phone(undefined)) === (real ? NONE : ALL), 'from a build older than the setting (always devnet)')
 ok((await phone('devnet')) === (real ? NONE : ALL), 'from a test build')
 ok((await phone('mainnet')) === (real ? ALL : NONE), 'from a mainnet build')
+
+// The made-up side events of the test app never reach a mainnet build.
+const { EVENTS: ALL_EVENTS } = await import('@/features/catalog/catalog-data')
+const { EVENTS, EVENT_IDS, eventOf } = await import('@/features/catalog/catalog')
+const { SAMPLE_SIDES, withoutSamples } = await import('@/features/catalog/sample-sides')
+const sides = (all) => Object.entries(all).flatMap(([id, e]) => Object.keys(e.sides).map((s) => `${id}:${s}`))
+ok(
+  [...SAMPLE_SIDES].every((k) => sides(ALL_EVENTS).includes(k)),
+  'every sample id is in the catalogue',
+)
+if (real) {
+  ok(!sides(EVENTS).some((k) => SAMPLE_SIDES.has(k)), 'no sample side events')
+  ok(!Object.values(EVENTS).some((e) => e.sideOnly && !Object.keys(e.sides).length), 'no event with nothing to sell')
+  ok(eventOf('ethdenver27') === null && !EVENT_IDS.includes('ethdenver27'), 'ETHDenver waits for its real side events')
+  ok(EVENT_IDS.length === Object.keys(ALL_EVENTS).length - 1, 'the other events stay')
+  ok(!Object.keys(EVENTS.token27.sideDays).length && EVENTS.token27.tiers.length > 0, 'TOKEN2049 keeps its tickets')
+} else {
+  ok(EVENTS === ALL_EVENTS, 'the test build keeps the whole catalogue')
+}
+const e = { ...ALL_EVENTS.ethdenver27, sides: { s1: 'Sample', r1: 'Real' }, sideDays: { s1: 'x', r1: 'y' } }
+ok(JSON.stringify(withoutSamples({ ethdenver27: e }).ethdenver27.sides) === '{"r1":"Real"}', 'a real side event stays')
 
 console.log(`${fail ? '✘' : '✔'} network ${net}: ${pass} ok, ${fail} failed`)
 if (fail) process.exit(1)
