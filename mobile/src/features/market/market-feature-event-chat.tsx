@@ -9,9 +9,12 @@ import type { ChatMessage } from '@/api/client'
 import type { CatalogEvent } from '@/features/catalog/catalog'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAvatar, DentroUiCard, DentroUiChip, DentroUiSectionTitle } from '@/features/dentro/dentro-ui-kit'
+import { blockableAuthor, visibleMessages } from '@/features/market/chat-blocks'
+import { useBlocked } from '@/features/market/chat-blocks-store'
 import { MAX_LEN, maskLinks } from '@/features/market/chat-filter'
-import { chatRoom, useEventChat, useReportMessage, useSendChat } from '@/features/market/market-data-access'
+import { chatRoom, useEventChat, useSendChat } from '@/features/market/market-data-access'
 import { ChatUiList, ChatUiPrivacyNote, useChatGuard } from '@/features/market/market-ui-chat-list'
+import { useModeration } from '@/features/market/market-ui-report'
 import { openDm } from '@/features/profile/profile-messages'
 import { useSession } from '@/features/session/use-session'
 import { colors } from '@/features/shell/theme'
@@ -29,7 +32,7 @@ function when(at: string) {
 /**
  * Event chat (dentro-seeker#30): one public room per event and per side event, on sides-app /api/chat.
  * Anyone can read; sending needs the wallet sign-in. Long-press a message to report it (sides-app /api/social
- * report → Dentro moderation hides it); a reported message is hidden on this phone right away.
+ * report → Dentro moderation hides it) or to block its author; both hide it on this phone right away.
  */
 export function MarketFeatureEventChat({ eventId, event }: { eventId: string; event: CatalogEvent }) {
   const t = useT()
@@ -42,10 +45,11 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
   const room = chatRoom(eventId, side)
   const chat = useEventChat(room, focused)
   const send = useSendChat(room)
-  const report = useReportMessage()
+  const mod = useModeration('event-chat')
+  const blocked = useBlocked()
   const guard = useChatGuard('event-chat')
   const sides = Object.entries(event.sides)
-  const messages = (chat.data?.messages ?? []).filter((m) => !m.deleted && !hidden.includes(m.id))
+  const messages = visibleMessages(chat.data?.messages ?? [], blocked, hidden)
 
   function submit() {
     const body = text.trim()
@@ -78,35 +82,13 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
     ])
   }
 
+  /** Long-press: block the person or report the message. */
   function askReport(m: ChatMessage) {
     if (m.mine) return
-    if (!signedIn) {
-      toast.show({ id: 'event-chat', label: t('Sign in first'), placement: 'bottom' })
-      return
-    }
-    const go = (reason: string) =>
-      report.mutate(
-        { id: m.id, reason },
-        {
-          onSuccess: () => {
-            setHidden((h) => [...h, m.id])
-            toast.show({ id: 'event-chat', label: t('Reported'), placement: 'bottom' })
-          },
-          onError: (e) =>
-            toast.show({
-              description: errorText(e),
-              id: 'event-chat',
-              label: t('Not reported'),
-              placement: 'bottom',
-              variant: 'danger',
-            }),
-        },
-      )
-    Alert.alert(t('Report this message?'), t('Hidden · under review'), [
-      { text: t('Cancel'), style: 'cancel' },
-      { text: t('Spam or scam'), onPress: () => go('Spam or scam') },
-      { text: t('Abusive'), onPress: () => go('Abusive'), style: 'destructive' },
-    ])
+    const onReported = () => setHidden((h) => [...h, m.id])
+    const person = blockableAuthor(m)
+    if (person) mod.messageMenu(person, m.id, onReported)
+    else mod.report('message', String(m.id), t('Report this message?'), onReported)
   }
 
   return (
@@ -151,7 +133,7 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
           <Text className="font-sans text-sm text-neutral-500">{t('Loading the chat...')}</Text>
         ) : chat.isError ? (
           <Text className="font-sans text-sm text-neutral-500">{errorText(chat.error)}</Text>
-        ) : !messages.length ? (
+        ) : !messages.length && !chat.more ? (
           <Text className="font-sans text-sm text-neutral-500">{t('No messages')}</Text>
         ) : (
           <ChatUiList
@@ -163,7 +145,7 @@ export function MarketFeatureEventChat({ eventId, event }: { eventId: string; ev
             renderItem={(m) => (
               <Pressable
                 key={m.id}
-                accessibilityHint={m.mine ? undefined : t('Tap: DM · hold: report')}
+                accessibilityHint={m.mine ? undefined : t('Tap: DM · hold: block or report')}
                 className="flex-row gap-2"
                 delayLongPress={400}
                 onLongPress={() => askReport(m)}

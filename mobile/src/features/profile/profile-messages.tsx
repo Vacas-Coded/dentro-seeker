@@ -1,22 +1,18 @@
 import { router, useIsFocused } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Input } from 'heroui-native/input'
-import { useToast } from 'heroui-native/toast'
 import { useState } from 'react'
-import { Alert, Pressable, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 
 import { ApiError, type ChatMessage } from '@/api/client'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAvatar, DentroUiCard } from '@/features/dentro/dentro-ui-kit'
+import { blockableAuthor, isBlocked, visibleMessages } from '@/features/market/chat-blocks'
+import { unblockPerson, useBlocked } from '@/features/market/chat-blocks-store'
 import { MAX_LEN, maskLinks } from '@/features/market/chat-filter'
-import {
-  useDmRoom,
-  useDmRooms,
-  useEventChat,
-  useReportMessage,
-  useSendChat,
-} from '@/features/market/market-data-access'
+import { useDmRoom, useDmRooms, useEventChat, useSendChat } from '@/features/market/market-data-access'
 import { ChatUiList, ChatUiPrivacyNote, useChatGuard } from '@/features/market/market-ui-chat-list'
+import { useModeration } from '@/features/market/market-ui-report'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { locale, useT } from '@/i18n/i18n'
@@ -56,7 +52,8 @@ function ProfileMessagesList() {
   const t = useT()
   const focused = useIsFocused()
   const rooms = useDmRooms(focused)
-  const list = rooms.data ?? []
+  const blocked = useBlocked()
+  const list = (rooms.data ?? []).filter((r) => !isBlocked(blocked, r.peer?.id))
   return (
     <DentroUiCard style={{ gap: 12, padding: 14 }}>
       <ChatUiPrivacyNote scope="private" />
@@ -86,11 +83,28 @@ function ProfileMessagesList() {
           </Pressable>
         ))
       )}
+      {blocked.length ? (
+        <View className="gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
+          <Text className="font-sans text-xs font-bold text-neutral-500 dark:text-neutral-400">
+            {t('Blocked · {n}', { n: blocked.length })}
+          </Text>
+          {blocked.map((p) => (
+            <View key={p.id} className="flex-row items-center gap-3">
+              <Text className="flex-1 font-sans text-sm text-neutral-700 dark:text-neutral-300" numberOfLines={1}>
+                {p.name || t('Dentro user')}
+              </Text>
+              <Button size="sm" variant="ghost" onPress={() => unblockPerson(p.id)}>
+                {t('Unblock')}
+              </Button>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </DentroUiCard>
   )
 }
 
-/** One 1:1 chat (#31). Same rules as the event chat: wallet sign-in to write, long-press to report. */
+/** One 1:1 chat (#31). Same rules as the event chat: wallet sign-in to write, long-press to block or report. */
 export function ProfileDmFeature({ peer, name }: { peer: string; name?: string }) {
   const t = useT()
   return (
@@ -104,18 +118,19 @@ export function ProfileDmFeature({ peer, name }: { peer: string; name?: string }
 
 function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
   const t = useT()
-  const { toast } = useToast()
   const focused = useIsFocused()
+  const blocked = useBlocked()
+  const hiding = isBlocked(blocked, peer)
   const dm = useDmRoom(peer, true)
   const room = dm.data?.room ?? ''
-  const chat = useEventChat(room, focused && !!room)
+  const chat = useEventChat(room, focused && !!room && !hiding)
   const send = useSendChat(room)
-  const report = useReportMessage()
+  const mod = useModeration('dm-chat')
   const guard = useChatGuard('dm-chat')
   const [text, setText] = useState('')
   const [hidden, setHidden] = useState<number[]>([])
   const who = dm.data?.peer.name || name || 'Dentro user'
-  const messages = (chat.data?.messages ?? []).filter((m) => !m.deleted && !hidden.includes(m.id))
+  const messages = visibleMessages(chat.data?.messages ?? [], blocked, hidden)
 
   function submit() {
     const body = text.trim()
@@ -131,29 +146,10 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
 
   function askReport(m: ChatMessage) {
     if (m.mine) return
-    const go = (reason: string) =>
-      report.mutate(
-        { id: m.id, reason },
-        {
-          onSuccess: () => {
-            setHidden((h) => [...h, m.id])
-            toast.show({ id: 'dm-chat', label: t('Reported'), placement: 'bottom' })
-          },
-          onError: (e) =>
-            toast.show({
-              description: errorText(e),
-              id: 'dm-chat',
-              label: t('Not reported'),
-              placement: 'bottom',
-              variant: 'danger',
-            }),
-        },
-      )
-    Alert.alert(t('Report this message?'), t('Hidden · under review'), [
-      { text: t('Cancel'), style: 'cancel' },
-      { text: t('Spam or scam'), onPress: () => go('Spam or scam') },
-      { text: t('Abusive'), onPress: () => go('Abusive'), style: 'destructive' },
-    ])
+    const onReported = () => setHidden((h) => [...h, m.id])
+    const person = blockableAuthor(m)
+    if (person) mod.messageMenu(person, m.id, onReported)
+    else mod.report('message', String(m.id), t('Report this message?'), onReported)
   }
 
   if (dm.isError) {
@@ -166,6 +162,22 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
     )
   }
 
+  if (hiding) {
+    return (
+      <DentroUiCard style={{ gap: 10, padding: 14 }}>
+        <Text className="font-sans text-base font-bold text-neutral-900 dark:text-white" numberOfLines={1}>
+          {who}
+        </Text>
+        <Text className="font-sans text-sm text-neutral-500">
+          {t("You blocked this person. You won't see their messages on this phone.")}
+        </Text>
+        <Button size="sm" variant="secondary" onPress={() => mod.unblock(peer)}>
+          {t('Unblock')}
+        </Button>
+      </DentroUiCard>
+    )
+  }
+
   return (
     <DentroUiCard style={{ gap: 10, padding: 14 }}>
       <View className="flex-row items-center gap-3">
@@ -173,6 +185,12 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
         <Text className="flex-1 font-sans text-base font-bold text-neutral-900 dark:text-white" numberOfLines={1}>
           {who}
         </Text>
+        <Button size="sm" variant="ghost" onPress={() => mod.report('user', peer, t('Report {name}?', { name: who }))}>
+          {t('Report')}
+        </Button>
+        <Button size="sm" variant="ghost" onPress={() => mod.block({ id: peer, name: who })}>
+          {t('Block')}
+        </Button>
       </View>
       <ChatUiPrivacyNote scope="private" />
       {dm.isLoading || chat.isLoading ? (
@@ -181,7 +199,7 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
         <Text className="font-sans text-sm text-neutral-500">
           {notYet(chat.error) ? t('Friend chats unavailable') : errorText(chat.error)}
         </Text>
-      ) : !messages.length ? (
+      ) : !messages.length && !chat.more ? (
         <Text className="font-sans text-sm text-neutral-500">{t('No messages')}</Text>
       ) : (
         <ChatUiList
@@ -192,7 +210,7 @@ function ProfileDmChat({ peer, name }: { peer: string; name?: string }) {
           renderItem={(m) => (
             <Pressable
               key={m.id}
-              accessibilityHint={m.mine ? undefined : t('Long-press to report')}
+              accessibilityHint={m.mine ? undefined : t('Hold: block or report')}
               className="flex-row gap-2"
               delayLongPress={400}
               onLongPress={() => askReport(m)}

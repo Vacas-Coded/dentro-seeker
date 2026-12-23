@@ -77,5 +77,5 @@ export const profile: Record<string, string> = {
   'Message {name}?': '¿Escribir a {name}?',
   'Private chat': 'Chat privado',
   Write: 'Escribir',
-  'Tap: DM · hold: report': 'Toca: privado · mantén: reportar',
+  'Tap: DM · hold: block or report': 'Toca: privado · mantén: bloquear o reportar',
 }

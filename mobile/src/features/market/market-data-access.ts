@@ -145,7 +145,3 @@ export function useDmRoom(peer: string, enabled: boolean) {
     staleTime: Infinity,
   })
 }
-
-export function useReportMessage() {
-  return useMutation({ mutationFn: ({ id, reason }: { id: number; reason: string }) => api.reportMessage(id, reason) })
-}

@@ -65,6 +65,68 @@ tap_text_scroll() {
   echo "no '$1' after scrolling"
   return 1
 }
+# Blocks the author of the first message in the event's public chat and checks that the name leaves the screen (dApp Store
+# policy: people must be able to block). Reading the chat needs no sign-in, so the emulator can do it for real.
+# Never fails the job: the result goes to result.txt.
+CHAT_BLOCK="not run"
+chat_author() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1
+  # Prints "x y name" of the first «name · 14:05» line below the safety note of the chat.
+  python3 -I - /tmp/ui.xml << 'PY'
+import re, sys, xml.etree.ElementTree as ET
+try:
+    nodes = list(ET.parse(sys.argv[1]).iter('node'))
+except Exception:
+    sys.exit()
+box = lambda n: list(map(int, re.findall(r'\d+', n.get('bounds'))))
+note = [box(n) for n in nodes if 'Never share your private info' in n.get('text', '')]
+if note:
+    for n in nodes:
+        m = re.fullmatch(r'(.+) · [^·]*\d{1,2}:\d{2}[^·]*', n.get('text', ''))
+        b = box(n)
+        if m and b[1] >= note[0][3] and b[3] - b[1] > 20:
+            print((b[0] + b[2]) // 2, (b[1] + b[3]) // 2, m.group(1))
+            break
+PY
+}
+# A button of a system dialog; Android may show its text in capitals.
+tap_button() {
+  local xy
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui.xml > /dev/null 2>&1
+  xy=$(python3 -I - "$1" /tmp/ui.xml << 'PY'
+import re, sys, xml.etree.ElementTree as ET
+for n in ET.parse(sys.argv[2]).iter('node'):
+    if n.get('class') == 'android.widget.Button' and n.get('text', '').lower() == sys.argv[1].lower():
+        a, b, c, d = map(int, re.findall(r'\d+', n.get('bounds')))
+        print((a + c) // 2, (b + d) // 2)
+        break
+PY
+)
+  [ -n "$xy" ] && adb shell input tap $xy && echo "button '$1' at $xy"
+}
+chat_block() {
+  local i who x y name
+  for i in 1 2 3 4 5 6 7 8; do
+    who=$(chat_author)
+    [ -n "$who" ] && break
+    adb shell input swipe 540 1400 540 900 300
+    sleep 2
+  done
+  [ -z "$who" ] && { CHAT_BLOCK="no message found"; return; }
+  read -r x y name <<< "$who"
+  echo "chat message of '$name' at $x $y"
+  adb shell input swipe "$x" "$y" "$x" "$y" 900
+  shot 05b-chat-hold 2
+  tap_button Block || { CHAT_BLOCK="no menu after holding the message"; return; }
+  shot 05c-chat-block-confirm 2
+  tap_button Block || { CHAT_BLOCK="no confirmation"; return; }
+  shot 05d-chat-blocked 5
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  if adb shell cat /sdcard/ui.xml | grep -qF "text=\"$name · "; then CHAT_BLOCK="FAILED: '$name' is still there"; else CHAT_BLOCK="ok"; fi
+}
+
 # The link is quoted again for the device shell: an & in it (?example=1&need=25) cut the command there.
 link() { adb shell "am start -W -a android.intent.action.VIEW -d '$1' $PKG" > /dev/null; }
 
@@ -107,6 +169,10 @@ LISTING=$(curl -s "$API/listings?event=$EVENT" | python3 -I -c "import json,sys;
 echo "event=$EVENT listing=$LISTING"
 link "dentro:///market/$EVENT"
 shot 05-event 8
+# Hong Kong Web3 Festival has a short chat on the test API; any event with a message works.
+link "dentro:///market/hkweb3fest27"
+sleep 8
+chat_block
 link "dentro:///market/listing/$LISTING"
 shot 06-listing 8
 # Pay-with preview (feedback Redox 15-dic, 8): no wallet on the emulator, so ?example=1 shows it for the example wallet.
@@ -186,7 +252,7 @@ if [ -n "$OWN" ]; then
   exit 1
 fi
 # The onboarding taps gate every later shot: if any was missed the shots are not the screens they claim to be.
-echo "missed taps: ${MISSED:-none} · ANR dialogs: $ANRS" | tee "$OUT/result.txt"
+echo "missed taps: ${MISSED:-none} · ANR dialogs: $ANRS · chat block: $CHAT_BLOCK" | tee "$OUT/result.txt"
 for k in USD English Next "Get started"; do
   if [[ "$MISSED|" == *"|$k|"* ]]; then
     echo "::error title=screenshots::onboarding tap '$k' missed: these shots are not valid"

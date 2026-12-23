@@ -201,6 +201,8 @@ export type ChatRoom = {
   last: { id: number; body: string; kind: string; at: string; mine: boolean }
 }
 
+export type ReportTarget = 'message' | 'user' | 'listing'
+
 export const api = {
   health: () => apiFetch<Health>('/health'),
   // Public switches of this deployment (offers on/off…). A script, not JSON: see api/deployment.ts.
@@ -365,11 +367,12 @@ export const api = {
     apiFetch<{ room: string; peer: { id: string; name: string } }>(`/chat?${qs({ dm: peer })}`, { auth: true }),
   sendChat: (room: string, body: string) =>
     apiFetch<{ message: ChatMessage }>('/chat', { method: 'POST', auth: true, body: { room, body } }),
-  reportMessage: (id: number, reason: string) =>
+  // Reviewed by Dentro in Admin > Reports. `target_id`: a message number, or the uuid of a listing or a person.
+  report: (target_type: ReportTarget, target_id: string, reason: string) =>
     apiFetch<{ duplicate?: boolean }>('/social', {
       method: 'POST',
       auth: true,
-      body: { action: 'report', target_type: 'message', target_id: String(id), reason },
+      body: { action: 'report', target_type, target_id, reason },
     }),
 
   wallet: () => apiFetch<DeploymentWallet>('/wallet', { auth: true }),

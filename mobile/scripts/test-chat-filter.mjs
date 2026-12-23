@@ -1,6 +1,15 @@
 // Offline test of the chat safety filter (src/features/market/chat-filter.ts, feedback Papito 15-dic): links, scam bait,
 // repeats and floods are blocked; received links are masked; server refusals map to short reasons; chat paging stays
 // bounded (chat-paging.ts). `npm test` runs it.
+import {
+  BLOCK_MAX,
+  blockableAuthor,
+  isBlocked,
+  parseBlocked,
+  visibleMessages,
+  withBlocked,
+  withoutBlocked,
+} from '../src/features/market/chat-blocks.ts'
 import { chatBlock, chatRefusal, maskLinks, MAX_LEN, RATE_MAX } from '../src/features/market/chat-filter.ts'
 import {
   CHAT_KEEP,
@@ -131,6 +140,39 @@ const old = withNewest(EMPTY_CHAT, { messages: range(41, 100) })
 ok(!old.more && !canLoadOlder(old), 'old server (no more field): no older pages')
 ok(withOlder(old, { messages: range(41, 100) }).items.length === 60, 'old server ignores before: deduped')
 ok(withNewest(EMPTY_CHAT, { messages: [], more: false }).items.length === 0, 'empty room')
+
+// Blocked people (dApp Store policy: users must be able to block).
+const ana = { id: 'a', name: 'Ana' }
+const bob = { id: 'b', name: 'Bob' }
+const said = (id, author, extra = {}) => ({ id, kind: 'user', mine: false, deleted: false, author, ...extra })
+const talk = [
+  said(1, ana),
+  said(2, bob),
+  said(3, ana, { kind: 'sides' }),
+  said(4, ana, { mine: true }),
+  said(5, bob, { deleted: true }),
+  said(6, null),
+]
+const ids = (list) => list.map((m) => m.id).join()
+ok(ids(visibleMessages(talk, [], [])) === '1,2,3,4,6', 'nobody blocked: only deleted ones are hidden')
+ok(ids(visibleMessages(talk, [ana], [])) === '2,3,4,6', "blocked: their messages go, Dentro's notices and yours stay")
+ok(ids(visibleMessages(talk, [ana], [2])) === '3,4,6', 'a reported message is hidden too')
+ok(ids(visibleMessages(talk, withoutBlocked([ana], 'a'), [])) === '1,2,3,4,6', 'unblock brings the messages back')
+ok(blockableAuthor(talk[0]).id === 'a', 'another person can be blocked')
+ok(
+  [2, 3, 5].every((i) => blockableAuthor(talk[i]) === null),
+  'not Dentro, not yourself, not an unknown author',
+)
+ok(withBlocked([ana, bob], { id: 'a', name: 'Ana 2' }).length === 2, 'blocking twice keeps one entry')
+ok(!isBlocked([ana], null) && !isBlocked([ana], 'b') && isBlocked([ana], 'a'), 'isBlocked')
+ok(parseBlocked(JSON.stringify([ana, bob])).length === 2, 'saved list is read back')
+for (const bad of [undefined, '', '{', 'null', '{"a":1}', '[null,1,"x",{"name":"no id"},{"id":""},{"id":7}]']) {
+  ok(parseBlocked(bad).length === 0, `broken saved list: ${bad}`)
+}
+ok(parseBlocked('[{"id":"a"}]')[0].name === '', 'saved person without a name')
+let many = []
+for (let i = 0; i < BLOCK_MAX + 5; i++) many = withBlocked(many, { id: `p${i}`, name: '' })
+ok(many.length === BLOCK_MAX && isBlocked(many, `p${BLOCK_MAX + 4}`) && !isBlocked(many, 'p0'), 'the list is bounded')
 
 console.log(`chat filter: ${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)
