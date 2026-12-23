@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native'
 
 import type { Currency, Listing, UsdcRates } from '@/api/types'
 import { eventOf, itemName } from '@/features/catalog/catalog'
+import { livePrice } from '@/features/catalog/live-price'
 import { localPrice, usdc } from '@/features/catalog/money'
 import {
   DentroUiAvatar,
@@ -80,9 +81,9 @@ export function MarketUiListingRow({ listing: l, cur, rates }: { listing: Listin
               style={{ alignItems: 'center', borderTopWidth: 1, flexDirection: 'row', gap: 12, paddingTop: 12 }}
             >
               <View style={{ flex: 1 }}>
-                <DentroUiPrice size={21}>{local ?? usdc(l.price_usdc)}</DentroUiPrice>
+                <DentroUiPrice size={21}>{local ?? usdc(livePrice(l, rates?.usdc))}</DentroUiPrice>
                 {local ? (
-                  <Text className="font-mono text-xs text-neutral-500 dark:text-neutral-400">{usdc(l.price_usdc)}</Text>
+                  <Text className="font-mono text-xs text-neutral-500 dark:text-neutral-400">{usdc(livePrice(l, rates?.usdc))}</Text>
                 ) : null}
               </View>
               <View
