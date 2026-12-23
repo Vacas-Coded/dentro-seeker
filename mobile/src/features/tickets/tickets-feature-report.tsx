@@ -14,18 +14,8 @@ import { useSession } from '@/features/session/use-session'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { sendSigned } from '@/features/wallet/util/send-signed'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
-import { tk, useT } from '@/i18n/i18n'
-
-// Same reasons as api/orders.js REPORT_REASONS (web "Report a problem" in My tickets). Sent in English; shown translated.
-const REASONS = [
-  tk('QR rejected at the door'),
-  tk('Ticket was already used'),
-  tk('Unreadable or fake QR'),
-  tk('Wrong event or type'),
-  tk('Event cancelled or moved'),
-  tk("Seller isn't answering"),
-  tk('Other'),
-]
+import { REPORT_REASONS } from '@/features/tickets/report-reasons'
+import { useT } from '@/i18n/i18n'
 
 type Status = { status: 'success' | 'danger'; title: string; description: string } | null
 
@@ -41,7 +31,9 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
   const [result, setResult] = useState<Status>(null)
   const [walletClosed, setWalletClosed] = useState(false)
 
-  if (order.role !== 'buyer' || !['paid', 'issue'].includes(order.state)) return null
+  // Once the report lands the ticket reloads as `dispute`: keep the answer on screen («Payment frozen»), without the form.
+  const canReport = ['paid', 'issue'].includes(order.state)
+  if (order.role !== 'buyer' || (!canReport && !result)) return null
 
   async function report() {
     if (!reason || !address) return
@@ -95,7 +87,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
       <Card.Body className="gap-3">
         {result ? <ToolsUiStatusAlert {...result} /> : null}
         {walletClosed && !step ? <WalletUiBlockedHelp /> : null}
-        {!open ? (
+        {!canReport ? null : !open ? (
           <Button testID="ticket-report" variant="danger-soft" onPress={() => setOpen(true)}>
             {t('Report a problem')}
           </Button>
@@ -103,7 +95,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
           <>
             <Card.Title className="font-sans text-base font-bold">{t('What went wrong?')}</Card.Title>
             <View className="gap-2" accessibilityRole="radiogroup">
-              {REASONS.map((r) => (
+              {REPORT_REASONS.map(({ send: r, label }) => (
                 <Pressable
                   key={r}
                   accessibilityRole="radio"
@@ -123,7 +115,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
                         : 'font-sans text-sm text-neutral-700 dark:text-neutral-300'
                     }
                   >
-                    {t(r)}
+                    {t(label)}
                   </Text>
                 </Pressable>
               ))}

@@ -79,10 +79,6 @@ tap() {
   return 1
 }
 type_text() { sleep 2; adb shell input text "$1"; sleep 1; }
-hide_kb() {
-  if adb shell dumpsys input_method | grep -q "mInputShown=true"; then adb shell input keyevent KEYCODE_BACK; fi
-  sleep 1
-}
 shot() {
   sleep "${2:-2}"
   adb exec-out screencap -p > "$OUT/$1.png"
@@ -121,7 +117,7 @@ adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
 sleep 20
 adb shell settings put global hide_error_dialogs 1 # «Pixel Launcher isn't responding» covered every screen (#107)
-adb shell settings put secure show_ime_with_hard_keyboard 0
+adb shell settings put secure show_ime_with_hard_keyboard 0 # no keyboard over the screen; `input text` still types
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global $s 0
 done
@@ -166,11 +162,11 @@ tap "Report a problem"
 tap "Unreadable or fake QR"
 shot 04a-report-form
 tap "Freeze & report"
-if check "report «Unreadable or fake QR»" 90 "Problem reported" "Payment frozen"; then :; else
+if check "report «Unreadable or fake QR»" 90 "Payment frozen"; then :; else
   shot 04b-report-refused
   tap "QR rejected at the door"
   tap "Freeze & report"
-  check "report «QR rejected at the door»" 90 "Problem reported" "Payment frozen"
+  check "report «QR rejected at the door»" 90 "Payment frozen"
 fi
 shot 04c-reported 3
 
@@ -185,10 +181,10 @@ shot 05b-bought-eur
 open_listing offer
 tap "Your offer in USDC" || tap edit:0
 type_text 6
-hide_kb
+check "offer form" 15 "Make offer · 6.00 USDC"
 shot 06a-offer-form 1
-tap 're:^Make offer · '
-check "offer" 120 "Offer sent" "Withdraw offer"
+tap "Make offer · 6.00 USDC"
+check "offer" 120 "Offer sent"
 shot 06b-offer-sent
 tap "Withdraw offer"
 check "withdraw offer" 90 "Offer withdrawn"
