@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { api } from '@/api/client'
+import { offersOpen } from '@/api/deployment'
 import type { Listing } from '@/api/types'
 import { buyCost } from '@/features/catalog/catalog'
 import { fiat, usdc, useCurrency, useRates } from '@/features/catalog/money'
@@ -27,6 +28,7 @@ type Status = { status: 'success' | 'danger'; title: string; description: string
  * (sides-app api/_offers.js): the offer + 2.5 % fee + network charge are locked in the escrow when you offer; if the
  * seller accepts it is a sale, otherwise (declined, withdrawn, 24 h) everything comes back. Amounts are USDC, like the
  * listing price. Minimal version of PR #21's offer card, with EN + ES copy.
+ * Offers switched off on the server (sides-app#743): no card, except to withdraw an offer you already made.
  */
 export function MarketFeatureOffer({ listing }: { listing: Listing }) {
   const t = useT()
@@ -35,6 +37,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
   const cur = useCurrency()
   const rates = useRates()
   const inbox = useQuery({ queryKey: ['dentro', 'inbox'], queryFn: api.inbox, staleTime: 10_000 })
+  const deployment = useQuery({ queryKey: ['deployment'], queryFn: api.deployment, staleTime: 5 * 60_000 })
   const { linked } = useProfile()
   const [amount, setAmount] = useState('')
   const [email, setEmail] = useState('')
@@ -105,6 +108,9 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
     }
   }
 
+  const open = offersOpen(deployment.data)
+  if (!open && !mine && !result) return null
+
   return (
     <Card className="gap-3 p-4">
       <Card.Body className="gap-3">
@@ -123,7 +129,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
               {t('Withdraw offer')}
             </Button>
           </View>
-        ) : (
+        ) : open ? (
           <>
             <Input
               accessibilityLabel={t('Your offer in USDC')}
@@ -156,7 +162,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
               {valid ? t('Make offer · {amount}', { amount: usdc(value) }) : t('Make offer')}
             </Button>
           </>
-        )}
+        ) : null}
         {step ? <Text className="font-sans text-sm font-semibold text-brand">{step}</Text> : null}
         {result ? <ToolsUiStatusAlert {...result} /> : null}
       </Card.Body>
