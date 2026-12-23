@@ -35,6 +35,30 @@ Fuente: documentación oficial, revisada el 12-dic-2026 (https://docs.solanamobi
 5. Un **email de contacto y de soporte**. En `config.yaml` está puesto `send.dentro@gmail.com` (Redox, 13-dic). La
    política de privacidad y los términos aún dicen el antiguo hasta que se apruebe la PR de sides-app que los cambia.
 
+## Qué exige la tienda y cómo estamos (revisado el 23-dic-2026)
+
+Leído en el [acuerdo de desarrollador](https://lgl.solanamobile.com/developer-agreement-web) y la
+[política de publicación](https://legal.solanamobile.com/publisher-policy-web). No es consejo legal.
+
+| Qué piden | Estado |
+|---|---|
+| Reportar contenido desde la app | Mensajes: sí. Personas y anuncios: en la PR #109 |
+| Poder bloquear a otras personas (lo ponen como ejemplo) | En la PR #109, solo en ese móvil |
+| Enlaces a la privacidad y a las condiciones dentro de la app | Sí, en Ajustes |
+| Que el usuario acepte las condiciones | **Falta.** La app nunca lo pide |
+| Condiciones que digan que Solana Mobile no es parte del contrato ni responde por la app | **Falta** ([sides-app#109](https://github.com/Redox-Coding/sides-app/issues/109)) |
+| Condiciones con las mismas prohibiciones de contenido que su política | **A medias** (mismo issue) |
+| Pedir el borrado de la cuenta | Sí, por correo desde Ajustes |
+| Declarar que hay un seguro de responsabilidad adecuado al negocio (punto 6.xi) | **Lo decide quien firma** por la organización |
+| Papeles legales si se presta un servicio financiero regulado | **Pregunta para un abogado** |
+
+**¿Aceptan una app en devnet?** Ni la política, ni el acuerdo, ni la guía lo prohíben, y tampoco dicen que la acepten.
+Antes de pagar y enviar, preguntadlo con un ticket en `#dev-answers` del Discord de Solana Mobile. Texto para pegar:
+
+> Hi! Our app (package `fun.dentro.seeker`) is a ticket marketplace whose escrow currently runs on Solana devnet with
+> free test USDC; the listing says so clearly. Do you accept devnet apps in the dApp Store, or should we wait until we
+> are on mainnet?
+
 ## Paso a paso
 
 ### 1. Cuenta de publicador: la organización de Redox
