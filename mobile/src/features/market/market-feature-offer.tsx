@@ -40,7 +40,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
   const deployment = useQuery({ queryKey: ['deployment'], queryFn: api.deployment, staleTime: 5 * 60_000 })
   const { linked } = useProfile()
   const [amount, setAmount] = useState('')
-  const [email, setEmail] = useState('')
+  const [typedEmail, setEmail] = useState<string | null>(null)
   const [step, setStep] = useState<string | null>(null)
   const [result, setResult] = useState<Status>(null)
 
@@ -49,6 +49,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
   const value = r2(Number(amount.replace(',', '.')))
   const valid = Number.isFinite(value) && value >= Math.max(1, min) && value < price
   const needsEmail = listing.custody_flow === 'platform'
+  const email = typedEmail ?? linked?.unproven ?? ''
   const ticketEmail = linked?.luma_email ?? email.trim()
   const mine = inbox.data?.my_offers.find((o) => o.listing === listing.id)
   const rate = rates.data?.usdc[cur.toLowerCase() as 'usd' | 'eur' | 'gbp' | 'aed']

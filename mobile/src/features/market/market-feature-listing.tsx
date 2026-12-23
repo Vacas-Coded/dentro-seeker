@@ -263,11 +263,13 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
   const [result, setResult] = useState<Status>(null)
   // The wallet closed without signing: maybe Seed Vault's "Scam site detected" block (it arrives as a cancel).
   const [walletClosed, setWalletClosed] = useState(false)
-  const [email, setEmail] = useState('')
+  const [typedEmail, setEmail] = useState<string | null>(null)
   const needsEmail = listing.custody_flow === 'platform'
   // Issue #17: with a Luma account linked in Profile, the ticket goes there and the email field is not shown.
   const { linked } = useProfile()
   const lumaEmail = linked?.luma_email ?? null
+  // An address never confirmed with the code is only a suggestion the buyer sees and can change.
+  const email = typedEmail ?? linked?.unproven ?? ''
   const ticketEmail = lumaEmail ?? email.trim()
   const have = balance.data?.usdc ?? 0
   const enough = have + 1e-9 >= total

@@ -190,7 +190,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
   const usdcValue = rate && amount > 0 ? Math.round((amount / rate) * 100) / 100 : null
   const busy = !!step
   // The Luma email of Profile (Papito batch, one field) unless the seller typed another one here.
-  const email = (lumaEmail ?? linked?.luma_email ?? '').trim()
+  const email = (lumaEmail ?? linked?.luma_email ?? linked?.unproven ?? '').trim()
   const emailOk = EMAIL_RE.test(email)
   const blocker = sellBlocker({
     ticket: isTicket,
@@ -480,7 +480,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
                   keyboardType="email-address"
                   onChangeText={setLumaEmail}
                   placeholder={t('Luma email')}
-                  value={lumaEmail ?? linked?.luma_email ?? ''}
+                  value={lumaEmail ?? linked?.luma_email ?? linked?.unproven ?? ''}
                 />
                 {email && !emailOk ? (
                   <Text className="font-sans text-xs text-red-600">{t('Invalid email')}</Text>

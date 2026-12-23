@@ -2,12 +2,14 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Input } from 'heroui-native/input'
-import { type ComponentProps, useState } from 'react'
+import { type ComponentProps, useEffect, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
+import type { PendingLink } from '@/api/types'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAvatar, DentroUiCard, DentroUiChip } from '@/features/dentro/dentro-ui-kit'
 import { EMAIL_RE, type Linked, useProfile } from '@/features/profile/profile-data-access'
+import { cleanCode, CODE_LENGTH, resendAt } from '@/features/profile/profile-link'
 import { ProfilePoints } from '@/features/profile/profile-points'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
 import { useSession } from '@/features/session/use-session'
@@ -182,7 +184,7 @@ function ProfileName() {
 
 function ProfileLinkedAccounts() {
   const t = useT()
-  const { linked, link } = useProfile()
+  const { linked, link, confirmLink, cancelLink, pendingLink } = useProfile()
   if (!linked) return null
   return (
     <DentroUiCard style={{ gap: 14, padding: 16 }}>
@@ -194,12 +196,93 @@ function ProfileLinkedAccounts() {
         icon="calendar-outline"
         label={t('Luma email')}
         link={link}
+        suggestion={linked.unproven}
         value={linked.luma_email ?? linked.email}
       />
+      {pendingLink ? (
+        <LinkCode
+          key={pendingLink.expires_at}
+          confirm={confirmLink}
+          pending={pendingLink}
+          resend={() => link({ email: pendingLink.address, luma_email: pendingLink.address })}
+          onCancel={cancelLink}
+        />
+      ) : null}
       {!linked.synced && (linked.email || linked.luma_email) ? (
         <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">{t('Saved on this phone')}</Text>
       ) : null}
     </DentroUiCard>
+  )
+}
+
+/** The 6-digit code sent to the address: it is linked only after typing it (sides-app#585). */
+function LinkCode({
+  confirm,
+  onCancel,
+  pending,
+  resend,
+}: {
+  confirm: (code: string) => Promise<void>
+  onCancel: () => void
+  pending: PendingLink
+  resend: () => Promise<void>
+}) {
+  const t = useT()
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+  const [until] = useState(() => resendAt(pending, now))
+  const wait = Math.max(0, Math.ceil((until - now) / 1000))
+  const ready = code.length === CODE_LENGTH && !busy
+
+  useEffect(() => {
+    if (!wait) return
+    const id = setTimeout(() => setNow(Date.now()), 1000)
+    return () => clearTimeout(id)
+  }, [now, wait])
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true)
+    setError(null)
+    try {
+      await action()
+    } catch (e) {
+      setError(errorText(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <View className="gap-2">
+      <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-200">
+        {t('Code sent to {email}', { email: pending.address })}
+      </Text>
+      <Input
+        accessibilityLabel={t('6-digit code')}
+        autoComplete="one-time-code"
+        keyboardType="number-pad"
+        onChangeText={(v) => setCode(cleanCode(v))}
+        onSubmitEditing={() => {
+          if (ready) void run(() => confirm(code))
+        }}
+        placeholder={t('6-digit code')}
+        value={code}
+      />
+      <View className="flex-row flex-wrap gap-2">
+        <Button isDisabled={!ready} size="sm" onPress={() => void run(() => confirm(code))}>
+          {t('Confirm')}
+        </Button>
+        <Button isDisabled={busy || wait > 0} size="sm" variant="ghost" onPress={() => void run(resend)}>
+          {wait > 0 ? t('Send again · {s} s', { s: wait }) : t('Send again')}
+        </Button>
+        <Button isDisabled={busy} size="sm" variant="ghost" onPress={onCancel}>
+          {t('Cancel')}
+        </Button>
+      </View>
+      {error ? <ToolsUiStatusAlert description={error} status="danger" title={t('Could not save')} /> : null}
+    </View>
   )
 }
 
@@ -208,12 +291,15 @@ function LinkedField({
   icon,
   label,
   link,
+  suggestion,
   value,
 }: {
   hint: string
   icon: IconName
   label: string
-  link: (patch: Partial<Linked>) => Promise<{ synced: boolean }>
+  link: (patch: Partial<Linked>) => Promise<void>
+  /** Typed before the code existed: fills the box, still to be confirmed. */
+  suggestion: string | null
   value: string | null
 }) {
   const t = useT()
@@ -258,7 +344,7 @@ function LinkedField({
             size="sm"
             variant={value ? 'ghost' : 'outline'}
             onPress={() => {
-              setText(value ?? '')
+              setText(value ?? suggestion ?? '')
               setEditing(true)
             }}
           >

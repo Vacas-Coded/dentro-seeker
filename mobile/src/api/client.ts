@@ -305,13 +305,16 @@ export const api = {
     }),
 
   // Profile (GET /api/me) and linked email / Luma account (sides-app#585: POST /api/me {action:"link"}).
-  // Older APIs ignore the link action and answer without `linked`: the app then keeps the values on the phone.
+  // An address is linked only after its owner types the 6-digit code sent to it (linkConfirm). Older APIs ignore the
+  // link action and answer without `linked`: the app then keeps the values on the phone.
   me: () => apiFetch<MeResponse>('/me', { auth: true }),
   // Public name on Dentro (2-32 characters); works with the wallet session (PATCH /api/me).
   rename: (display_name: string) =>
     apiFetch<MeResponse>('/me', { method: 'PATCH', auth: true, body: { display_name } }),
   link: (body: { email?: string | null; luma_email?: string | null }) =>
     apiFetch<MeResponse>('/me', { method: 'POST', auth: true, body: { action: 'link', ...body } }),
+  linkConfirm: (code: string) =>
+    apiFetch<MeResponse>('/me', { method: 'POST', auth: true, body: { action: 'link_confirm', code } }),
 
   // In-app feedback, same endpoint and storage as the web's Feedback button (api/_feedback.js). Works signed out too.
   feedback: (body: FeedbackBody) => apiFetch<{ id: string }>('/feedback', { method: 'POST', auth: 'optional', body }),
