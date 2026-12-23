@@ -358,7 +358,9 @@ function MarketFeatureBuy({ listing, networkFee, price, total }: BuyProps) {
       setWalletClosed(cancelled)
       if (isWalletNotFound(e)) showWalletMissing()
       const sold = e instanceof ApiError && e.code === 'listing_sold'
-      const changed = e instanceof Error && e.message === 'price_changed'
+      const changed =
+        (e instanceof ApiError && e.code === 'collateral_changed') ||
+        (e instanceof Error && e.message === 'price_changed')
       if (sold || changed) void qc.invalidateQueries({ queryKey: ['dentro'] })
       setResult({
         status: 'danger',
