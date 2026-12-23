@@ -9,7 +9,8 @@ import { useState } from 'react'
 import { Linking, Text, View } from 'react-native'
 
 import { api, ApiError } from '@/api/client'
-import { buyCost, eventOf, itemName } from '@/features/catalog/catalog'
+import { buyCost, eventOf, itemName, NETWORK_FEE } from '@/features/catalog/catalog'
+import { FIAT_SLACK, livePrice } from '@/features/catalog/live-price'
 import { localPrice, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
@@ -75,7 +76,8 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
   }
   const e = eventOf(listing.event_id)
   const local = localPrice(listing, cur, rates.data)
-  const cost = buyCost(listing.price_usdc)
+  const price = livePrice(listing, rates.data?.usdc)
+  const cost = buyCost(price)
 
   return (
     <ShellUiPage>
@@ -98,12 +100,12 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
         <View className="flex-row items-center gap-3">
           <DentroUiDateStub day={listingDay(listing)} width={50} />
           <View className="flex-1">
-            <DentroUiPrice size={34}>{local ?? usdc(listing.price_usdc)}</DentroUiPrice>
-            <Text className="font-mono text-xs text-neutral-500 dark:text-neutral-400">{usdc(listing.price_usdc)}</Text>
+            <DentroUiPrice size={34}>{local ?? usdc(price)}</DentroUiPrice>
+            <Text className="font-mono text-xs text-neutral-500 dark:text-neutral-400">{usdc(price)}</Text>
           </View>
         </View>
         <View className="border-neutral-200 dark:border-neutral-800" style={{ borderTopWidth: 1, paddingTop: 6 }}>
-          <CostRow label={t('Ticket')} value={usdc(listing.price_usdc)} />
+          <CostRow label={t('Ticket')} value={usdc(price)} />
           <CostRow label={t('Dentro fee (2.5%)')} value={usdc(cost.fee)} />
           <CostRow label={t('Network fee')} value={usdc(cost.net)} />
           <CostRow strong label={t('You pay')} value={usdc(cost.tot)} />
@@ -159,7 +161,7 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
         </Card>
       ) : null}
       <SessionUiGate why={t('Wallet needed')}>
-        <MarketFeatureBuyOrOwn listing={listing} total={cost.tot} />
+        <MarketFeatureBuyOrOwn listing={listing} price={price} total={cost.tot} />
       </SessionUiGate>
       <MarketFeatureMessageSeller listing={listing} />
       <DentroUiOpenOnWeb label={t('Open on web')} path={`/?l=${listing.id}`} />
@@ -227,7 +229,7 @@ type Status = { status: 'success' | 'danger'; title: string; description: string
  * Your own listing (feedback b6677425): no Pay and no offer, just say so. The API refuses it too (orders and offers
  * answer own_listing), this only stops the wallet round trip. Otherwise: Pay, then Make an offer.
  */
-function MarketFeatureBuyOrOwn({ listing, total }: { listing: Listing; total: number }) {
+function MarketFeatureBuyOrOwn({ listing, price, total }: { listing: Listing; price: number; total: number }) {
   const t = useT()
   const { profile, isLoading } = useProfile()
   // Profile still loading: don't show Pay yet for a listing that may be yours (on error, Pay shows; the API still refuses).
@@ -248,13 +250,13 @@ function MarketFeatureBuyOrOwn({ listing, total }: { listing: Listing; total: nu
   }
   return (
     <>
-      <MarketFeatureBuy listing={listing} total={total} />
+      <MarketFeatureBuy listing={listing} price={price} total={total} />
       <MarketFeatureOffer listing={listing} />
     </>
   )
 }
 
-function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number }) {
+function MarketFeatureBuy({ listing, price, total }: { listing: Listing; price: number; total: number }) {
   const t = useT()
   const { wallet, address } = useSession()
   const qc = useQueryClient()
@@ -304,6 +306,12 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
           base64Tx: created.tx,
           signWith: created.sign_with,
           account: address,
+          intent: {
+            kind: 'buy',
+            price,
+            networkFee: NETWORK_FEE,
+            slack: listing.currency ? FIAT_SLACK : 0,
+          },
           signTransactions: wallet.signTransactions,
         })
       } catch (e) {
@@ -342,7 +350,8 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
       setWalletClosed(cancelled)
       if (isWalletNotFound(e)) showWalletMissing()
       const sold = e instanceof ApiError && e.code === 'listing_sold'
-      if (sold) void qc.invalidateQueries({ queryKey: ['dentro'] })
+      const changed = e instanceof Error && e.message === 'price_changed'
+      if (sold || changed) void qc.invalidateQueries({ queryKey: ['dentro'] })
       setResult({
         status: 'danger',
         title: cancelled ? t('Payment cancelled') : sold ? t('Sold') : t('Payment not completed'),
