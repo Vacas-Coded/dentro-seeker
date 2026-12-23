@@ -157,5 +157,7 @@ export const dentro: Record<string, string> = {
   'Not transferable · sell the QR': 'No transferible · vende el QR',
   'Handover not open yet': 'Entrega aún no abierta',
   'Sold to someone else · not charged': 'Vendida a otra persona · no se te ha cobrado',
+  'Already paid · here it is': 'Ya está pagada · aquí la tienes',
+  "Confirming · don't pay again": 'Confirmando · no pagues otra vez',
   'Someone is paying · wait': 'Alguien está pagando · espera',
 }

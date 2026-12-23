@@ -281,8 +281,10 @@ export const api = {
   orders: () => apiFetch<{ orders: Order[] }>('/orders', { auth: true }),
   order: (id: string, withQr = false) =>
     apiFetch<{ order: Order & { qr?: string } }>(`/orders?${qs({ id, qr: withQr ? 1 : undefined })}`, { auth: true }),
-  createOrder: (listing_id: string, ticket_email?: string) =>
-    apiFetch<CreatedOrder>('/orders', { method: 'POST', auth: true, body: { listing_id, ticket_email } }),
+  // total: "You pay" as shown on screen. The server refuses (price_changed) if it would charge more, and mainnet requires
+  // it (sides-app#759).
+  createOrder: (listing_id: string, total: number, ticket_email?: string) =>
+    apiFetch<CreatedOrder>('/orders', { method: 'POST', auth: true, body: { listing_id, total, ticket_email } }),
   submitOrder: (id: string, tx: string) =>
     apiFetch<SubmittedOrder>('/orders?action=submit', { method: 'POST', auth: true, body: { id, tx } }),
   // sides-app#665: paid after someone else (state refund_due) -> open_dispute tx; Dentro's arbiter refunds once it lands.
@@ -324,7 +326,7 @@ export const api = {
   makeOffer: (id: string, amount: number, ticket_email?: string) =>
     apiFetch<MadeOffer>('/listings?offer=1', { method: 'POST', auth: true, body: { id, amount, ticket_email } }),
   withdrawOffer: (offer_id: string) =>
-    apiFetch<{ offer: { id: string; status: string } }>('/listings?offer=withdraw', {
+    apiFetch<{ offer: { id: string; status: 'held' | 'withdrawing' | 'withdrawn' } }>('/listings?offer=withdraw', {
       method: 'POST',
       auth: true,
       body: { offer_id },
