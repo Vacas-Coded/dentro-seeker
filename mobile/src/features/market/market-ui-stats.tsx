@@ -51,7 +51,6 @@ export function MarketUiStats({
     <DentroUiCard style={{ gap: 14, padding: 16 }}>
       <View className="flex-row flex-wrap" style={{ columnGap: 12, rowGap: 12 }}>
         <Tile label={t('Total volume')} value={money(stats.volume_usdc, cur, rates)} />
-        <Tile label={t('Last 24 h')} value={money(stats.volume_24h, cur, rates)} />
         <Tile
           label={t('Floor price')}
           value={stats.floor_usdc === null ? t('Nothing on sale') : money(stats.floor_usdc, cur, rates)}

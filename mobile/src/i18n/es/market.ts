@@ -26,7 +26,6 @@ export const market: Record<string, string> = {
   // market stats (#34)
   Stats: 'Estadísticas',
   'Total volume': 'Volumen total',
-  'Last 24 h': 'Últimas 24 h',
   '7 d': '7 d',
   'vs day before': 'vs día anterior',
   'Floor price': 'Precio mínimo',
