@@ -83,7 +83,9 @@ export function MarketUiListingRow({ listing: l, cur, rates }: { listing: Listin
               <View style={{ flex: 1 }}>
                 <DentroUiPrice size={21}>{local ?? usdc(livePrice(l, rates?.usdc))}</DentroUiPrice>
                 {local ? (
-                  <Text className="font-mono text-xs text-neutral-500 dark:text-neutral-400">{usdc(livePrice(l, rates?.usdc))}</Text>
+                  <Text className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+                    {usdc(livePrice(l, rates?.usdc))}
+                  </Text>
                 ) : null}
               </View>
               <View
