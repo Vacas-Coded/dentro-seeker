@@ -65,11 +65,16 @@ tap_text_scroll() {
   echo "no '$1' after scrolling"
   return 1
 }
-link() { adb shell am start -W -a android.intent.action.VIEW -d "$1" "$PKG" > /dev/null; }
+# The link is quoted again for the device shell: an & in it (?example=1&need=25) cut the command there.
+link() { adb shell "am start -W -a android.intent.action.VIEW -d '$1' $PKG" > /dev/null; }
 
 # Cold boots (no snapshot) keep the launcher busy for a while: wait for the boot and let it settle before the app.
 adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
+# 23 Dec: both passes of run 51187956252 were lost to "Pixel Launcher isn't responding" (28 and 27 times). Android can
+# keep those dialogs off the screen; a crash or ANR of our own app is still caught from the log at the end.
+adb shell settings put global hide_error_dialogs 1
+adb logcat -c 2> /dev/null || true
 sleep 20
 dismiss_anr
 adb install -r "$APK"
@@ -173,6 +178,13 @@ tap_text "Siguiente"
 shot 20-es-intro-escrow 3
 adb logcat -d -s ReactNativeJS:V > "$OUT/logcat-reactnativejs.txt" 2>&1 || true
 ls -la "$OUT"
+# hide_error_dialogs also hides ours, so look for them in the log.
+OWN=$(adb logcat -d -b crash,system,main 2> /dev/null | grep -E "ANR in $PKG|Process: $PKG," | sort -u)
+if [ -n "$OWN" ]; then
+  echo "$OWN" | tee "$OUT/app-crash.txt"
+  echo "::error title=screenshots::the app crashed or stopped responding"
+  exit 1
+fi
 # The onboarding taps gate every later shot: if any was missed the shots are not the screens they claim to be.
 echo "missed taps: ${MISSED:-none} · ANR dialogs: $ANRS" | tee "$OUT/result.txt"
 for k in USD English Next "Get started"; do
