@@ -25,7 +25,8 @@ void loadSession()
 // Own domain or fallback (api/host.ts): start the check now so the first API call rarely waits.
 void hostReady()
 setOnUnauthorized(() => void expireSession())
-// Dentro runs on devnet only (escrow + test USDC): the wallet must never be authorized for another cluster.
+// The wallet is only ever authorized for the network of this build (app.json › extra.network). A phone updated from a test
+// build has the old network saved, with mainnet switched off: the reset below moves it to the right one.
 try {
   clusterConfig.store.setCluster(DENTRO_CLUSTER as SolanaClusterId)
 } catch {

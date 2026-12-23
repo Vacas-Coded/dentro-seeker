@@ -1,12 +1,13 @@
 import { Text, View } from 'react-native'
 
-import { NETWORK_LABEL } from '@/api/config'
+import { IS_MAINNET, NETWORK_LABEL } from '@/api/config'
 import { colors, fonts, radii } from '@/features/shell/theme'
 import { useT } from '@/i18n/i18n'
 
-/** Always-visible reminder that payments run on Solana devnet with test USDC (web beta bar colours). */
+/** Always-visible reminder that payments run on Solana devnet with test USDC (web beta bar colours). Nothing on mainnet, as on the web. */
 export function DentroUiNetworkBadge() {
   const t = useT()
+  if (IS_MAINNET) return null
   return (
     <View
       accessibilityLabel={t('Solana {network} · test money', { network: NETWORK_LABEL })}

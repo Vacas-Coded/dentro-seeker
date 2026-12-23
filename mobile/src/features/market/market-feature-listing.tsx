@@ -9,6 +9,8 @@ import { useState } from 'react'
 import { Linking, Text, View } from 'react-native'
 
 import { api, ApiError } from '@/api/client'
+import { API_NETWORK, IS_MAINNET } from '@/api/config'
+import { explorerUrl } from '@/api/network'
 import { buyCost, eventOf, itemName, NETWORK_FEE } from '@/features/catalog/catalog'
 import { FIAT_SLACK, livePrice } from '@/features/catalog/live-price'
 import { localPrice, usdc, useCurrency, useRates } from '@/features/catalog/money'
@@ -149,7 +151,7 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
         >
           <Ionicons color={colors.warnSoft} name="shield-checkmark-outline" size={16} style={{ marginTop: 1 }} />
           <Text className="flex-1 font-sans text-xs leading-5" style={{ color: colors.warnSoft }}>
-            {t('Escrow until the event · devnet')}
+            {IS_MAINNET ? t('Escrow until the event') : t('Escrow until the event · devnet')}
           </Text>
         </View>
       </DentroUiCard>
@@ -367,7 +369,9 @@ function MarketFeatureBuy({ listing, price, total }: { listing: Listing; price: 
     <Card className="gap-3 p-4">
       <Card.Body className="gap-3">
         <View className="flex-row items-center justify-between">
-          <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">{t('Your devnet wallet')}</Text>
+          <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
+            {IS_MAINNET ? t('Your wallet') : t('Your devnet wallet')}
+          </Text>
           <Text className="font-mono text-sm font-bold text-neutral-900 dark:text-white">
             {balance.isLoading ? '...' : usdc(have)}
           </Text>
@@ -411,7 +415,7 @@ function MarketFeatureBuy({ listing, price, total }: { listing: Listing; price: 
             </Text>
           </View>
         ) : null}
-        {/* Feedback Redox 15-dic (8): pick a mainnet token and see the estimate; the payment itself stays USDC on devnet. */}
+        {/* Feedback Redox 15-dic (8): pick a mainnet token and see the estimate; the payment itself stays USDC in the escrow. */}
         {address ? (
           <View className="border-neutral-200 dark:border-neutral-800" style={{ borderTopWidth: 1, paddingTop: 12 }}>
             <PayFeaturePreview address={address} need={total} />
@@ -424,6 +428,8 @@ function MarketFeatureBuy({ listing, price, total }: { listing: Listing; price: 
           <Button isDisabled={!!step || (needsEmail && !EMAIL_RE.test(ticketEmail))} onPress={() => void buy()}>
             {t('Pay {amount}', { amount: usdc(total) })}
           </Button>
+        ) : IS_MAINNET ? (
+          <Button isDisabled>{balance.isLoading ? '...' : t('Not enough USDC')}</Button>
         ) : (
           <Button isDisabled={!!step || balance.isLoading} onPress={() => void faucet()}>
             {t('Get test USDC · {amount}', { amount: usdc(total) })}
@@ -434,9 +440,9 @@ function MarketFeatureBuy({ listing, price, total }: { listing: Listing; price: 
         </Link>
         <Text
           className="font-sans text-xs text-neutral-500 underline dark:text-neutral-400"
-          onPress={() => void Linking.openURL('https://explorer.solana.com/?cluster=devnet')}
+          onPress={() => void Linking.openURL(explorerUrl(API_NETWORK))}
         >
-          {t('Solana devnet')}
+          {IS_MAINNET ? t('Solana Explorer') : t('Solana devnet')}
         </Text>
       </Card.Body>
     </Card>

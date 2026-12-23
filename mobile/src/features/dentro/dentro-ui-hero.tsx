@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native'
 
-import { API_NETWORK } from '@/api/config'
+import { API_NETWORK, IS_MAINNET } from '@/api/config'
 import { DentroUiChip, DentroUiLogoMark } from '@/features/dentro/dentro-ui-kit'
 import { fonts } from '@/features/shell/theme'
 import { useT } from '@/i18n/i18n'
@@ -17,7 +17,9 @@ export function DentroUiHero() {
       <Text className="text-center font-sans text-base leading-6 text-neutral-500 dark:text-neutral-400">
         {t("Tickets · escrow until you're in")}
       </Text>
-      <DentroUiChip icon="flask-outline" label={t('Solana {network} · test', { network: API_NETWORK })} tone="warn" />
+      {IS_MAINNET ? null : (
+        <DentroUiChip icon="flask-outline" label={t('Solana {network} · test', { network: API_NETWORK })} tone="warn" />
+      )}
     </View>
   )
 }

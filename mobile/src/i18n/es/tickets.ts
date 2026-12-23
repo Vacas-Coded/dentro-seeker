@@ -13,6 +13,7 @@ export const tickets: Record<string, string> = {
   'Sent to your email': 'Enviada a tu email',
   'QR not saved · open online once': 'QR sin guardar · ábrela con internet',
   'Paid {amount} · devnet': 'Pagado {amount} · devnet',
+  'Paid {amount}': 'Pagado {amount}',
   'Escrow · seller paid after the event': 'Escrow · el vendedor cobra tras el evento',
   '{label} ↗': '{label} ↗',
   'Saved ticket QR': 'QR de entrada guardado',

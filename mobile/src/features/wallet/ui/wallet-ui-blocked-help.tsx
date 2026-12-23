@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native'
 
+import { IS_MAINNET } from '@/api/config'
 import { useAppHost } from '@/api/host'
 import { useT } from '@/i18n/i18n'
 
@@ -40,9 +41,11 @@ export function WalletUiBlockedHelp() {
           </Text>
         </>
       )}
-      <Text className="font-sans text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
-        {t('Phantom › Settings › Developer › Testnet › Devnet, then sign in again')}
-      </Text>
+      {IS_MAINNET ? null : (
+        <Text className="font-sans text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
+          {t('Phantom › Settings › Developer › Testnet › Devnet, then sign in again')}
+        </Text>
+      )}
     </View>
   )
 }

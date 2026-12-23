@@ -1,3 +1,4 @@
+import { IS_MAINNET } from '@/api/config'
 import { tk } from '@/i18n/i18n'
 
 // Classifies Mobile Wallet Adapter errors so every wallet step (connect, sign in, pay, report) explains them the same way.
@@ -48,7 +49,9 @@ export function isNetworkError(error: unknown) {
   return error instanceof TypeError && /network request failed|failed to fetch|network/i.test(error.message)
 }
 
-export const WALLET_NOT_FOUND_TEXT = tk('No Solana wallet · install Seed Vault, Phantom or Solflare (devnet)')
+export const WALLET_NOT_FOUND_TEXT = IS_MAINNET
+  ? tk('No Solana wallet · install Seed Vault, Phantom or Solflare')
+  : tk('No Solana wallet · install Seed Vault, Phantom or Solflare (devnet)')
 
 /** Wallets that speak Mobile Wallet Adapter on Android (Seeker ships Seed Vault Wallet). */
 export const WALLET_INSTALL_LINKS = [

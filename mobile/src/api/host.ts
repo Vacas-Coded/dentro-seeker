@@ -2,13 +2,14 @@ import { useStore } from '@nanostores/react'
 import { atom } from 'nanostores'
 import { createMMKV } from 'react-native-mmkv'
 
-import { API_NETWORK, PRIMARY_API_BASE, PRIMARY_WEB_BASE } from '@/api/config'
+import { API_NETWORK, IS_MAINNET, PRIMARY_API_BASE, PRIMARY_WEB_BASE } from '@/api/config'
 import { FALLBACK_WEB, makeHost, pickHost, type AppHost } from '@/api/host-pick'
 
 // The host in use (own domain or the sides-preview fallback), chosen once per app start: see host-pick.ts.
 // Until the check ends, the last choice (saved on the phone) is shown, so the wallet identity rarely changes.
 const PRIMARY = makeHost(PRIMARY_WEB_BASE, PRIMARY_API_BASE)
-const FALLBACK = makeHost(FALLBACK_WEB)
+// The fallback is the test app: a mainnet build must never talk to it, so there it has no second host.
+const FALLBACK = IS_MAINNET ? PRIMARY : makeHost(FALLBACK_WEB)
 
 const prefs = createMMKV({ id: 'dentro-host' })
 const KEY = 'host.web.v1'

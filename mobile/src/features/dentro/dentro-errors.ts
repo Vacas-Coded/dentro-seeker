@@ -1,4 +1,5 @@
 import { ApiError } from '@/api/client'
+import { IS_MAINNET } from '@/api/config'
 import { t, tk } from '@/i18n/i18n'
 import { formatError } from '@/features/wallet/util/format-error'
 import {
@@ -11,7 +12,7 @@ import {
 
 // Same plain-English copy as the web app (web/real.js ERR), test-app wording.
 const ERR: Record<string, string> = {
-  insufficient_funds: tk('Not enough USDC · top up in Profile › Wallet'),
+  insufficient_funds: IS_MAINNET ? tk('Not enough USDC') : tk('Not enough USDC · top up in Profile › Wallet'),
   listing_unavailable: tk('Being bought · try another'),
   listing_sold: tk('Sold to someone else · not charged'),
   someone_paying: tk('Someone is paying · wait'),
@@ -73,7 +74,7 @@ const ERR: Record<string, string> = {
   bad_side: tk('Pick a side event'),
   challenge_expired: tk('Sign-in expired · retry'),
   bad_signature: tk('Signature mismatch · retry'),
-  wrong_network: tk('Wrong network · use devnet'),
+  wrong_network: IS_MAINNET ? tk('Wrong network · use mainnet') : tk('Wrong network · use devnet'),
   wrong_domain: tk("Other app's signature · update Dentro"),
   tx_not_allowed: tk('Unexpected payment · not signed'),
   price_changed: tk('Price changed · reload'),
