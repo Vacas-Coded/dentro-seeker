@@ -10,8 +10,9 @@ import { Linking, Text, View } from 'react-native'
 
 import { api, ApiError } from '@/api/client'
 import { API_NETWORK, IS_MAINNET } from '@/api/config'
+import { networkFeeOf } from '@/api/deployment'
 import { explorerUrl } from '@/api/network'
-import { buyCost, eventOf, itemName, NETWORK_FEE } from '@/features/catalog/catalog'
+import { buyCost, eventOf, itemName } from '@/features/catalog/catalog'
 import { FIAT_SLACK, livePrice } from '@/features/catalog/live-price'
 import { localPrice, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
@@ -54,6 +55,8 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
   const t = useT()
   const rates = useRates()
   const cur = useCurrency()
+  const deployment = useQuery({ queryKey: ['deployment'], queryFn: api.deployment, staleTime: 5 * 60_000 })
+  const networkFee = networkFeeOf(deployment.data)
 
   if (!listing && isError) {
     return (
@@ -79,7 +82,7 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
   const e = eventOf(listing.event_id)
   const local = localPrice(listing, cur, rates.data)
   const price = livePrice(listing, rates.data?.usdc)
-  const cost = buyCost(price)
+  const cost = buyCost(price, networkFee)
 
   return (
     <ShellUiPage>
@@ -163,7 +166,7 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
         </Card>
       ) : null}
       <SessionUiGate why={t('Wallet needed')}>
-        <MarketFeatureBuyOrOwn listing={listing} price={price} total={cost.tot} />
+        <MarketFeatureBuyOrOwn listing={listing} networkFee={networkFee} price={price} total={cost.tot} />
       </SessionUiGate>
       <MarketFeatureMessageSeller listing={listing} />
       <DentroUiOpenOnWeb label={t('Open on web')} path={`/?l=${listing.id}`} />
@@ -227,11 +230,14 @@ function CostRow({ label, value, strong }: { label: string; value: string; stron
 
 type Status = { status: 'success' | 'danger'; title: string; description: string } | null
 
+/** `price` and `networkFee` are the ones on screen: the wallet only opens for exactly those (tx-guard.ts). */
+type BuyProps = { listing: Listing; networkFee: number; price: number; total: number }
+
 /**
  * Your own listing (feedback b6677425): no Pay and no offer, just say so. The API refuses it too (orders and offers
  * answer own_listing), this only stops the wallet round trip. Otherwise: Pay, then Make an offer.
  */
-function MarketFeatureBuyOrOwn({ listing, price, total }: { listing: Listing; price: number; total: number }) {
+function MarketFeatureBuyOrOwn({ listing, networkFee, price, total }: BuyProps) {
   const t = useT()
   const { profile, isLoading } = useProfile()
   // Profile still loading: don't show Pay yet for a listing that may be yours (on error, Pay shows; the API still refuses).
@@ -252,13 +258,13 @@ function MarketFeatureBuyOrOwn({ listing, price, total }: { listing: Listing; pr
   }
   return (
     <>
-      <MarketFeatureBuy listing={listing} price={price} total={total} />
+      <MarketFeatureBuy listing={listing} networkFee={networkFee} price={price} total={total} />
       <MarketFeatureOffer listing={listing} />
     </>
   )
 }
 
-function MarketFeatureBuy({ listing, price, total }: { listing: Listing; price: number; total: number }) {
+function MarketFeatureBuy({ listing, networkFee, price, total }: BuyProps) {
   const t = useT()
   const { wallet, address } = useSession()
   const qc = useQueryClient()
@@ -311,7 +317,7 @@ function MarketFeatureBuy({ listing, price, total }: { listing: Listing; price: 
           intent: {
             kind: 'buy',
             price,
-            networkFee: NETWORK_FEE,
+            networkFee,
             slack: listing.currency ? FIAT_SLACK : 0,
           },
           signTransactions: wallet.signTransactions,
