@@ -63,6 +63,18 @@ except Exception as e:
 PY
 }
 swipe() { adb shell input swipe 540 1400 540 "${1:-800}" 300; sleep 1; }
+# Answers Android's own dialogs, if one is over the app (uses the last dump). Logged, so a run says when it happened.
+clear_system() {
+  local t xy
+  for t in "Got it" "Wait"; do
+    if texts | grep -qx "$t" && texts | grep -qE "isn't responding|Viewing full screen"; then
+      xy=$(find_xy "$t")
+      [ -n "$xy" ] && adb shell input tap $xy && echo "system dialog closed with '$t'"
+      sleep 2
+      dump
+    fi
+  done
+}
 # tap <target> [swipes]: scrolls down until the target can be tapped.
 tap() {
   local i xy
@@ -73,6 +85,7 @@ tap() {
       echo "tap '$1' at $xy"
       return 0
     fi
+    clear_system
     swipe
   done
   echo "no '$1' on screen"
@@ -93,6 +106,7 @@ seen() {
   shift
   while [ "$(date +%s)" -lt "$end" ]; do
     for x in "$@"; do [ -n "$(find_xy "$x")" ] && return 0; done
+    clear_system
     sleep 2
   done
   return 1
@@ -115,8 +129,11 @@ open_listing() { link "dentro:///market/listing/$(listing "$1")"; seen 40 "You p
 
 adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
+# Android's own windows covered the app for the whole second run: «Pixel Launcher isn't responding» (#107) and the
+# «Viewing full screen» hint. Off before anything opens; clear_system answers the ones that were already up.
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure immersive_mode_confirmations confirmed
 sleep 20
-adb shell settings put global hide_error_dialogs 1 # «Pixel Launcher isn't responding» covered every screen (#107)
 adb shell settings put secure show_ime_with_hard_keyboard 0 # no keyboard over the screen; `input text` still types
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global $s 0
@@ -128,7 +145,7 @@ adb logcat -c || true
 adb logcat -s ReactNativeJS:V AndroidRuntime:E > "$OUT/logcat.txt" 2>&1 &
 LOGCAT=$!
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null
-seen 90 USD
+seen 120 USD || { fail "the app did not reach its first screen"; shot 00-start; exit 1; }
 for t in USD English Continue Next Next "Get started"; do tap "$t" 1; sleep 1; done
 
 # 1. Sign in with the TEST wallet (SIWS).
