@@ -65,6 +65,19 @@ tap_text_scroll() {
   echo "no '$1' after scrolling"
   return 1
 }
+# Why Android ended our process. 23 Dec, run 51219233780: the first pass showed Android's home screen instead of the
+# app, a new process came up a minute later and nothing in the log said why. exit-info keeps the reason of each death
+# (killed by the system, low memory, crash, ANR...) until the app is uninstalled, so read it before the retry does that.
+save_exit_reason() {
+  {
+    echo "== $1 · $(adb shell date | tr -d '\r') · pid: $(adb shell pidof "$PKG" | tr -d '\r')"
+    adb shell dumpsys activity exit-info "$PKG"
+    adb logcat -d -b events 2> /dev/null | grep -E "am_(proc_start|proc_died|kill|crash|anr|low_memory|wtf)|wm_(finish|destroy)_activity|killinfo" | tail -150
+  } >> "$OUT/exit-reason.txt" 2>&1
+}
+# True when the activity on top is ours.
+on_top() { adb shell dumpsys activity activities 2> /dev/null | grep -E "topResumedActivity|mResumedActivity" | grep -q "$PKG/"; }
+
 # Blocks the author of the first message in the event's public chat and checks that the name leaves the screen (dApp Store
 # policy: people must be able to block). Reading the chat needs no sign-in, so the emulator can do it for real.
 # Never fails the job: the result goes to result.txt.
@@ -136,7 +149,8 @@ until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 
 # 23 Dec: both passes of run 51187956252 were lost to "Pixel Launcher isn't responding" (28 and 27 times). Android can
 # keep those dialogs off the screen; a crash or ANR of our own app is still caught from the log at the end.
 adb shell settings put global hide_error_dialogs 1
-adb logcat -c 2> /dev/null || true
+adb logcat -b all -c 2> /dev/null || adb logcat -c 2> /dev/null || true
+adb logcat -G 8M 2> /dev/null || true
 sleep 20
 dismiss_anr
 adb install -r "$APK"
@@ -145,8 +159,20 @@ adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2> /dev/null || 
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null
+# If Android sent the app away while it was starting, write down why and open it once more: the run goes on, and the
+# warning keeps it visible. It is not hidden: REOPENED ends up in result.txt.
+REOPENED=no
+sleep 15
+if ! on_top; then
+  REOPENED=yes
+  echo "::warning title=screenshots::the app was not on screen 15 s after starting, see exit-reason.txt"
+  adb exec-out screencap -p > "$OUT/00-not-on-screen.png"
+  save_exit_reason "not on screen after start"
+  adb shell am start -W -n "$PKG/.MainActivity"
+  sleep 10
+fi
 # v0.5: a required currency + language step comes first (issue #16): Continue is disabled until both are picked.
-shot 00-prefs-empty 20
+shot 00-prefs-empty 5
 tap_text Continue
 tap_text USD
 adb shell input swipe 540 1300 540 700 300
@@ -243,6 +269,7 @@ shot 19-es-intro-coingecko 3
 tap_text "Siguiente"
 shot 20-es-intro-escrow 3
 adb logcat -d -s ReactNativeJS:V > "$OUT/logcat-reactnativejs.txt" 2>&1 || true
+save_exit_reason "end of the pass"
 ls -la "$OUT"
 # hide_error_dialogs also hides ours, so look for them in the log.
 OWN=$(adb logcat -d -b crash,system,main 2> /dev/null | grep -E "ANR in $PKG|Process: $PKG," | sort -u)
@@ -252,7 +279,7 @@ if [ -n "$OWN" ]; then
   exit 1
 fi
 # The onboarding taps gate every later shot: if any was missed the shots are not the screens they claim to be.
-echo "missed taps: ${MISSED:-none} · ANR dialogs: $ANRS · chat block: $CHAT_BLOCK" | tee "$OUT/result.txt"
+echo "missed taps: ${MISSED:-none} · ANR dialogs: $ANRS · reopened: $REOPENED · chat block: $CHAT_BLOCK" | tee "$OUT/result.txt"
 for k in USD English Next "Get started"; do
   if [[ "$MISSED|" == *"|$k|"* ]]; then
     echo "::error title=screenshots::onboarding tap '$k' missed: these shots are not valid"
