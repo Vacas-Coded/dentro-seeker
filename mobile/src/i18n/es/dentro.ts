@@ -42,6 +42,8 @@ export const dentro: Record<string, string> = {
   'Other wallet · switch back': 'Otra wallet · vuelve a la tuya',
   'Expired · retry': 'Caducado · reintenta',
   'Signature mismatch · retry': 'Firma no coincide · reintenta',
+  'Unexpected payment · not signed': 'Pago inesperado · no se ha firmado',
+  'Price changed · reload': 'El precio ha cambiado · recarga',
   'Wrong network · use devnet': 'Red equivocada · usa devnet',
   "Other app's signature · update Dentro": 'Firma de otra app · actualiza Dentro',
   'Payment altered · not charged': 'Pago alterado · sin cargo',

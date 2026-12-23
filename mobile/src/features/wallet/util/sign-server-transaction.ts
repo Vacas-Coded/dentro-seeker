@@ -2,6 +2,9 @@ import { getBase64Decoder, getBase64Encoder, getTransactionDecoder, getTransacti
 import type { Transaction } from '@solana/kit'
 import type { useMobileWallet } from '@wallet-ui/react-native-kit'
 
+import { API_NETWORK } from '@/api/config'
+import { assertServerTx, type TxIntent } from '@/features/wallet/util/tx-guard'
+
 type Wallet = ReturnType<typeof useMobileWallet>
 
 function sameBytes(a: ArrayLike<number>, b: ArrayLike<number>) {
@@ -37,11 +40,14 @@ export async function signServerTransaction({
   base64Tx,
   signWith,
   account,
+  intent,
   signTransactions,
 }: {
   base64Tx: string
   signWith: string
   account: string
+  /** What the user was shown. The wallet only opens if the transaction does exactly that (tx-guard.ts). */
+  intent: TxIntent
   signTransactions: Wallet['signTransactions']
 }) {
   if (signWith !== account) {
@@ -49,6 +55,7 @@ export async function signServerTransaction({
   }
   const bytes = getBase64Encoder().encode(base64Tx)
   const tx = getTransactionDecoder().decode(bytes)
+  assertServerTx(new Uint8Array(tx.messageBytes), account, API_NETWORK, intent)
   const signed = await signTransactions(tx)
   const merged = mergeSignatures(tx, signed, account)
   return getBase64Decoder().decode(getTransactionEncoder().encode(merged))
