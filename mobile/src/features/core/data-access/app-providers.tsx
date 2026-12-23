@@ -14,18 +14,20 @@ import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status
 import { setOnUnauthorized } from '@/api/client'
 import { DENTRO_CLUSTER } from '@/api/config'
 import { hostReady, useAppHost } from '@/api/host'
-import { expireSession, loadSession } from '@/features/session/session-store'
+import { startSession } from '@/features/core/data-access/network-change'
+import { expireSession } from '@/features/session/session-store'
 import { identityFor, useWalletCompat } from '@/features/wallet/data-access/wallet-identity'
 
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 
 applySavedTheme()
-void loadSession()
+void startSession()
 // Own domain or fallback (api/host.ts): start the check now so the first API call rarely waits.
 void hostReady()
 setOnUnauthorized(() => void expireSession())
-// Dentro runs on devnet only (escrow + test USDC): the wallet must never be authorized for another cluster.
+// The wallet is only ever authorized for the network of this build (app.json › extra.network). A phone updated from a test
+// build has the old network saved, with mainnet switched off: the reset below moves it to the right one.
 try {
   clusterConfig.store.setCluster(DENTRO_CLUSTER as SolanaClusterId)
 } catch {

@@ -7,6 +7,8 @@ import {
 } from '@wallet-ui/react-native-kit'
 import type { SolanaClusterId } from '@wallet-ui/react-native-kit'
 
+import { API_NETWORK, DENTRO_CLUSTER, IS_MAINNET } from '@/api/config'
+import { PUBLIC_RPC } from '@/api/network'
 import type { SyncCache } from '@/features/cluster/data-access/sync-cache'
 
 export interface AppCluster {
@@ -35,13 +37,13 @@ interface StoredClusterState {
   clusters?: StoredCluster[]
 }
 
-const DEFAULT_CLUSTER_ID = 'solana:devnet' as SolanaClusterId
+const DEFAULT_CLUSTER_ID = DENTRO_CLUSTER as SolanaClusterId
 
 export const DEFAULT_CLUSTERS = [
   {
     id: 'solana:devnet' as SolanaClusterId,
     label: 'Devnet',
-    url: 'https://api.devnet.solana.com',
+    url: PUBLIC_RPC.devnet,
   },
   {
     id: 'solana:testnet' as SolanaClusterId,
@@ -56,7 +58,8 @@ export const DEFAULT_CLUSTERS = [
   {
     id: 'solana:mainnet' as SolanaClusterId,
     label: 'Mainnet',
-    url: '',
+    // Off in the test build, so the wallet can't be authorized for real money by mistake.
+    url: IS_MAINNET ? PUBLIC_RPC[API_NETWORK] : '',
   },
 ] as const satisfies readonly Omit<AppCluster, 'isEnabled'>[]
 

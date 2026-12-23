@@ -11,7 +11,7 @@ import { useRef, useState } from 'react'
 import { Image, Linking, Pressable, Text, View } from 'react-native'
 
 import { api, ApiError } from '@/api/client'
-import { API_NETWORK } from '@/api/config'
+import { IS_MAINNET } from '@/api/config'
 import { currentHost } from '@/api/host'
 import type { Listing } from '@/api/types'
 import { EVENT_IDS, EVENTS, eventDates } from '@/features/catalog/catalog'
@@ -453,7 +453,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
                         {t('Open the event on Luma')}
                       </Button>
                     ) : null}
-                    {API_NETWORK === 'devnet' ? (
+                    {!IS_MAINNET ? (
                       <Button isDisabled={busy} variant="ghost" onPress={() => void simulateTransfer(draft.id)}>
                         {t('Sample transfer (test app)')}
                       </Button>
@@ -539,7 +539,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
                 <Button isDisabled={busy} variant="outline" onPress={() => void pickPhoto()}>
                   {t('Pick a screenshot')}
                 </Button>
-                {API_NETWORK === 'devnet' ? (
+                {!IS_MAINNET ? (
                   <Button isDisabled={busy} variant="ghost" onPress={() => void sample()}>
                     {t('Sample QR (test app)')}
                   </Button>
@@ -584,7 +584,7 @@ function SellForm({ initialEvent }: { initialEvent?: string }) {
             <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
               {t('Paid in {coin} · {cur} at live rate', {
                 cur,
-                coin: API_NETWORK === 'devnet' ? t('test USDC (devnet)') : t('USDC on Solana'),
+                coin: IS_MAINNET ? t('USDC on Solana') : t('test USDC (devnet)'),
               })}
             </Text>
             <DentroUiAttribution extra={t('USDC rate')} />

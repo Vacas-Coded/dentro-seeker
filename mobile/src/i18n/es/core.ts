@@ -46,4 +46,7 @@ export const core: Record<string, string> = {
   'Get test USDC · {amount}': 'USDC de prueba · {amount}',
   'What can pay': 'Con qué puedes pagar',
   'Solana devnet': 'Solana devnet',
+  'Solana Explorer': 'Solana Explorer',
+  'Escrow until the event': 'Escrow hasta el evento',
+  'Not enough USDC': 'USDC insuficiente',
 }

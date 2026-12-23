@@ -5,6 +5,7 @@ import { Button } from 'heroui-native/button'
 import { useEffect, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
+import { IS_MAINNET } from '@/api/config'
 import { api } from '@/api/client'
 import { useCurrency, useRates } from '@/features/catalog/money'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
@@ -112,7 +113,7 @@ export function PayFeaturePreview({
                 </Text>
               </View>
               <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
-                {t('Pays USDC · devnet')}
+                {IS_MAINNET ? t('Pays USDC') : t('Pays USDC · devnet')}
               </Text>
             </View>
           </View>

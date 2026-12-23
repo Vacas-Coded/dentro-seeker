@@ -45,6 +45,9 @@ export const dentro: Record<string, string> = {
   'Unexpected payment · not signed': 'Pago inesperado · no se ha firmado',
   'Price changed · reload': 'El precio ha cambiado · recarga',
   'Wrong network · use devnet': 'Red equivocada · usa devnet',
+  'Wrong network · use mainnet': 'Red equivocada · usa mainnet',
+  'No Solana wallet · install Seed Vault, Phantom or Solflare':
+    'Sin wallet de Solana · instala Seed Vault, Phantom o Solflare',
   "Other app's signature · update Dentro": 'Firma de otra app · actualiza Dentro',
   'Payment altered · not charged': 'Pago alterado · sin cargo',
   'Price 1–10,000 USDC · check event': 'Precio 1–10.000 USDC · revisa el evento',

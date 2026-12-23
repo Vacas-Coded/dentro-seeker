@@ -6,9 +6,9 @@ import { useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { api } from '@/api/client'
-import { offersOpen } from '@/api/deployment'
+import { networkFeeOf, offersOpen } from '@/api/deployment'
 import type { Listing } from '@/api/types'
-import { buyCost, NETWORK_FEE } from '@/features/catalog/catalog'
+import { buyCost } from '@/features/catalog/catalog'
 import { fiat, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
@@ -38,6 +38,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
   const rates = useRates()
   const inbox = useQuery({ queryKey: ['dentro', 'inbox'], queryFn: api.inbox, staleTime: 10_000 })
   const deployment = useQuery({ queryKey: ['deployment'], queryFn: api.deployment, staleTime: 5 * 60_000 })
+  const networkFee = networkFeeOf(deployment.data)
   const { linked } = useProfile()
   const [amount, setAmount] = useState('')
   const [typedEmail, setEmail] = useState<string | null>(null)
@@ -53,7 +54,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
   const ticketEmail = linked?.luma_email ?? email.trim()
   const mine = inbox.data?.my_offers.find((o) => o.listing === listing.id)
   const rate = rates.data?.usdc[cur.toLowerCase() as 'usd' | 'eur' | 'gbp' | 'aed']
-  const lockTotal = valid ? buyCost(value).tot : null
+  const lockTotal = valid ? buyCost(value, networkFee).tot : null
 
   async function offer() {
     if (!address || !valid) return
@@ -66,7 +67,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
         base64Tx: made.tx,
         signWith: made.sign_with,
         account: address,
-        intent: { kind: 'offer', price: value, networkFee: NETWORK_FEE },
+        intent: { kind: 'offer', price: value, networkFee },
         signTransactions: wallet.signTransactions,
       })
       setStep(t('Locking in escrow...'))
