@@ -30,6 +30,7 @@ import { MarketFeatureOffer } from '@/features/market/market-feature-offer'
 import { EXAMPLE_ADDRESS } from '@/features/pay/pay-estimate'
 import { PayFeaturePreview } from '@/features/pay/pay-feature-preview'
 import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
+import { useModeration } from '@/features/market/market-ui-report'
 import { openDm } from '@/features/profile/profile-messages'
 import { listingDay } from '@/features/market/market-ui-listing-row'
 import { SessionUiGate } from '@/features/session/session-ui-gate'
@@ -162,6 +163,7 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
         <MarketFeatureBuyOrOwn listing={listing} total={cost.tot} />
       </SessionUiGate>
       <MarketFeatureMessageSeller listing={listing} />
+      <MarketFeatureReportListing listing={listing} />
       <DentroUiOpenOnWeb label={t('Open on web')} path={`/?l=${listing.id}`} />
     </ShellUiPage>
   )
@@ -191,6 +193,19 @@ function MarketFeatureMessageSeller({ listing }: { listing: Listing }) {
         <Ionicons color={colors.acc} name="chatbubbles-outline" size={18} />
         <Button.Label>{t('Message the seller')}</Button.Label>
       </View>
+    </Button>
+  )
+}
+
+/** Report a listing to Dentro (same as the web). Hidden on your own listing. */
+function MarketFeatureReportListing({ listing }: { listing: Listing }) {
+  const t = useT()
+  const mod = useModeration('report-listing')
+  const { profile } = useProfile()
+  if (profile && listing.seller?.id === profile.id) return null
+  return (
+    <Button size="sm" variant="ghost" onPress={() => mod.report('listing', listing.id, t('Report this listing?'))}>
+      {t('Report this listing')}
     </Button>
   )
 }
