@@ -14,14 +14,15 @@ import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status
 import { setOnUnauthorized } from '@/api/client'
 import { DENTRO_CLUSTER } from '@/api/config'
 import { hostReady, useAppHost } from '@/api/host'
-import { expireSession, loadSession } from '@/features/session/session-store'
+import { startSession } from '@/features/core/data-access/network-change'
+import { expireSession } from '@/features/session/session-store'
 import { identityFor, useWalletCompat } from '@/features/wallet/data-access/wallet-identity'
 
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 
 applySavedTheme()
-void loadSession()
+void startSession()
 // Own domain or fallback (api/host.ts): start the check now so the first API call rarely waits.
 void hostReady()
 setOnUnauthorized(() => void expireSession())

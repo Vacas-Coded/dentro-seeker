@@ -24,12 +24,22 @@ if (!net) {
 }
 
 globalThis.__store = {}
+globalThis.__secure = {}
+globalThis.__reminders = 0
 const js = (code) => 'data:text/javascript,' + encodeURIComponent(code)
 const extra = { apiBase: 'https://dentro.cloud/api', identityUri: 'https://dentro.cloud', network: net }
 const cluster = (id) => `({ label, url }) => ({ id: 'solana:${id}', label, url })`
 const stubs = {
   'expo-constants': `export default { expoConfig: { extra: ${JSON.stringify(extra)} } }`,
-  'react-native-mmkv': `export const createMMKV = () => ({ getString: (k) => globalThis.__store[k], set: (k, v) => { globalThis.__store[k] = v } })`,
+  'react-native-mmkv': `export const createMMKV = ({ id }) => {
+    const box = () => (globalThis.__store[id] ??= {})
+    return { getString: (k) => box()[k], set: (k, v) => { box()[k] = v }, clearAll: () => { globalThis.__store[id] = {} } }
+  }`,
+  'expo-secure-store': `export const getItemAsync = async (k) => globalThis.__secure[k] ?? null
+    export const setItemAsync = async (k, v) => { globalThis.__secure[k] = v }
+    export const deleteItemAsync = async (k) => { delete globalThis.__secure[k] }`,
+  '@/api/client': `export const setAuthToken = () => {}`,
+  'expo-notifications': `export const cancelAllScheduledNotificationsAsync = async () => { globalThis.__reminders = 0 }`,
   '@nanostores/react': `export const useStore = (s) => s.get()`,
   '@wallet-ui/react-native-kit': `export const createSolanaDevnet = ${cluster('devnet')}
     export const createSolanaLocalnet = ${cluster('localnet')}
@@ -113,6 +123,36 @@ for (const [name, saved] of [
   ok(/^https:/.test(s.$cluster.get().url), `${name}: has an RPC`)
   if (!real) ok(!s.$clusters.get().find((c) => c.id === 'solana:mainnet').isEnabled, `${name}: mainnet stays off`)
 }
+
+// Session, tickets and reminders kept on the phone, when the app starts after an update.
+const { startSession } = await import('@/features/core/data-access/network-change')
+const { $session, $sessionLoaded } = await import('@/features/session/session-store')
+const { loadQr, saveQr } = await import('@/features/tickets/tickets-store')
+const QR = 'data:image/png;base64,AAAA'
+const phone = async (savedNetwork) => {
+  globalThis.__store['dentro-prefs'] = { lang: 'es', ...(savedNetwork ? { network: savedNetwork } : {}) }
+  globalThis.__secure['dentro.session.v1'] = JSON.stringify({
+    token: 'dw1.x',
+    expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+    address: 'wallet',
+    display_name: null,
+  })
+  globalThis.__reminders = 3
+  saveQr('wallet', 'order', QR)
+  $session.set(null)
+  $sessionLoaded.set(false)
+  await startSession()
+  const kept = [!!$session.get(), loadQr('wallet', 'order') === QR, globalThis.__reminders === 3]
+  ok($sessionLoaded.get(), `from ${savedNetwork}: the app finishes loading`)
+  ok(globalThis.__store['dentro-prefs'].network === API_NETWORK, `from ${savedNetwork}: the network is saved`)
+  ok(globalThis.__store['dentro-prefs'].lang === 'es', `from ${savedNetwork}: language and other settings stay`)
+  return kept.join()
+}
+const ALL = 'true,true,true'
+const NONE = 'false,false,false'
+ok((await phone(undefined)) === (real ? NONE : ALL), 'from a build older than the setting (always devnet)')
+ok((await phone('devnet')) === (real ? NONE : ALL), 'from a test build')
+ok((await phone('mainnet')) === (real ? ALL : NONE), 'from a mainnet build')
 
 console.log(`${fail ? '✘' : '✔'} network ${net}: ${pass} ok, ${fail} failed`)
 if (fail) process.exit(1)
