@@ -198,7 +198,9 @@ shot 05b-bought-eur
 open_listing offer
 tap "Your offer in USDC" || tap edit:0
 type_text 6
-check "offer form" 15 "Make offer · 6.00 USDC"
+# The keyboard covers the button after typing (run 51412749264), so the amount line just above it also counts
+# («6.20 USDC locked (offer + 2.5% + network)…»). tap scrolls to the button before pressing it.
+check "offer form" 15 "Make offer · 6.00 USDC" 're:^6\.[0-9]{2} USDC locked'
 shot 06a-offer-form 1
 tap "Make offer · 6.00 USDC"
 check "offer" 120 "Offer sent"
