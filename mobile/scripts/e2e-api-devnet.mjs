@@ -259,7 +259,7 @@ async function main() {
     seller = await sellerSession(secret)
     const old = await removeSellerListings(seller)
     const ids = await seedListings(seller)
-    // the public list is cached for a few seconds
+    // a short wait in case the market list has not caught up yet
     for (let i = 0; i < 15 && !(toBuy && toOffer?.custody === 'held'); i++) {
       if (i) await sleep(3000)
       const market = (await call('/listings')).listings
