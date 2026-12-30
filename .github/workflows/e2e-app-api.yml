@@ -4,8 +4,17 @@ name: e2e-app-api
 # sign in (SIWS) → faucet → a TEST seller lists two tickets → buy into escrow → My tickets QR → make/withdraw offer → sell with sample QR → link → feedback.
 # mobile/scripts/e2e-api-devnet.mjs replays the app's exact calls with ONE dedicated devnet test wallet (profile named
 # "TEST e2e wallet"). Its 64-byte secret lives only in the repo secret DENTRO_E2E_TEST_WALLET; without it the job skips.
+#
+# To try the app on a real phone: Actions › e2e-app-api › Run workflow › phone_tickets «put». Instead of the test, it puts
+# three cheap TEST tickets on sale (4 USDC, 5 EUR and 10 USDC). «remove» takes them off again.
 on:
   workflow_dispatch:
+    inputs:
+      phone_tickets:
+        description: "Cheap TEST tickets for a try on a phone (no = run the test)"
+        type: choice
+        options: ["no", "put", "remove"]
+        default: "no"
   push:
     branches: [main]
     paths: ["mobile/src/api/**", "mobile/scripts/e2e-api-devnet.mjs", ".github/workflows/e2e-app-api.yml"]
@@ -37,6 +46,7 @@ jobs:
       - name: Signed-in app sequence on devnet
         env:
           E2E_WALLET: ${{ secrets.DENTRO_E2E_TEST_WALLET }}
+          E2E_PHONE_TICKETS: ${{ inputs.phone_tickets != 'no' && inputs.phone_tickets || '' }}
           E2E_REPORT: ${{ runner.temp }}/e2e-api.json
         run: node scripts/e2e-api-devnet.mjs
       - uses: actions/upload-artifact@v4
