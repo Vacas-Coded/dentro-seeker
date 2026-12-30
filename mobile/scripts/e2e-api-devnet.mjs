@@ -5,20 +5,25 @@
 // produced locally with the same byte layout (SIWS text from the challenge fields, partial signature merged next to the
 // server's one, base64 wire transaction).
 //
-//   sign in (SIWS) → TEST display name → faucet → buy the cheapest listing into escrow → My tickets (order + QR)
+//   sign in (SIWS) → TEST display name → faucet → buy a TEST ticket into escrow → My tickets (order + QR)
 //   → make an offer + withdraw it → sell (sample QR → listing → remove it) → profile link email/Luma → chat
 //   → signed daily points claim + chat paging + link refused (sides-app#690) → feedback.
 //
 // Wallet: ONE dedicated test wallet, never in the repo. E2E_WALLET = JSON array of the 64 secret-key bytes (CI secret)
 // or E2E_WALLET_FILE = path to such a file. Missing → the script exits 0 with a notice (forks, PRs without secrets).
+// The two tickets it buys and offers on are its own: a second TEST wallet (derived from the first, the same seller as
+// e2e-payments) lists them at 4 and 10 USDC and removes what is left at the end. Never someone else's listing: until
+// 30-dic every run bought the cheapest one of the shared test market, which emptied it and then ran out of test USDC.
 // Refuses anything that is not devnet. Output: one line per step + a JSON summary (E2E_REPORT=path to save it).
 //
 //   E2E_WALLET_FILE=~/.config/…/e2e-test-wallet.json node scripts/e2e-api-devnet.mjs
 import { Buffer } from 'node:buffer'
+import { createHmac } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 import {
   createKeyPairFromBytes,
+  createKeyPairFromPrivateKeyBytes,
   getAddressFromPublicKey,
   getBase64Decoder,
   getBase64Encoder,
@@ -39,10 +44,10 @@ function log(step, ok, detail) {
   console.log(`${ok === true ? 'PASS' : ok === false ? 'FAIL' : 'INFO'}  ${step}${detail ? ` · ${detail}` : ''}`)
 }
 
-async function call(path, { method = 'GET', body, auth = false } = {}) {
+async function call(path, { method = 'GET', body, auth = false, as = token } = {}) {
   const headers = { accept: 'application/json' }
   if (body !== undefined) headers['content-type'] = 'application/json'
-  if (auth && token) headers.authorization = `Bearer ${token}`
+  if (auth && as) headers.authorization = `Bearer ${as}`
   const res = await fetch(`${API}${path}`, {
     method,
     headers,
@@ -97,6 +102,71 @@ function siwsText(f, address) {
 
 const b64 = (bytes) => Buffer.from(bytes).toString('base64')
 
+// Challenge with the app's domain → wallet signIn output (signedMessage/signature base64) → dw1 token.
+async function signIn(keys, address) {
+  const ch = await call('/me', { method: 'POST', body: { action: 'wallet_challenge', domain: DOMAIN } })
+  if (ch.fields.domain !== DOMAIN) throw new Error(`challenge domain ${ch.fields.domain}`)
+  const chainId = ch.fields.chainId.includes(':') ? ch.fields.chainId : `solana:${ch.fields.chainId}`
+  const msg = new TextEncoder().encode(siwsText({ ...ch.fields, chainId }, address))
+  const sig = await signBytes(keys.privateKey, msg)
+  return call('/me', {
+    method: 'POST',
+    body: { action: 'wallet_login', signedMessage: b64(msg), signature: b64(sig), publicKey: address },
+  })
+}
+
+const SELLER_NOTE = `${TAG} api: automatic listing, please ignore`
+
+// The TEST seller of e2e-payments: a devnet key derived from the test wallet, so there is no second secret.
+async function sellerSession(secret) {
+  const seed = createHmac('sha256', secret.slice(0, 32)).update('dentro-e2e-seller').digest()
+  const keys = await createKeyPairFromPrivateKeyBytes(new Uint8Array(seed))
+  const { token: as } = await signIn(keys, await getAddressFromPublicKey(keys.publicKey))
+  const { profile } = await call('/me', { auth: true, as })
+  if (!String(profile?.display_name || '').startsWith('TEST')) {
+    await call('/me', { method: 'PATCH', auth: true, as, body: { display_name: `${TAG} seller` } })
+  }
+  return as
+}
+
+// Only this script's own listings: the seller's other TEST listings belong to e2e-payments.
+async function removeSellerListings(as) {
+  const { listings } = await call('/listings?mine=1', { auth: true, as })
+  const left = listings.filter((l) => l.status === 'active' && l.note === SELLER_NOTE)
+  for (const l of left) await call(`/listings?id=${encodeURIComponent(l.id)}`, { method: 'DELETE', auth: true, as })
+  return left.length
+}
+
+// One QR ticket to buy (its QR must show in My tickets) and one event ticket, already held by Dentro, to offer on.
+async function seedListings(as) {
+  const post = (path, body) => call(path, { method: 'POST', auth: true, as, body })
+  const common = { currency: null, note: SELLER_NOTE }
+  const side = { event_id: 'token27', side_id: 't1' }
+  const s = await post('/listings?sample_qr=1', side)
+  const qr = await post('/listings', {
+    ...common,
+    ...side,
+    client_id: `e2e-buy-${Date.now()}`,
+    kind: 'qr',
+    price: 4,
+    qr: s.qr,
+    qr_text: s.text,
+  })
+  const ticket = await post('/listings', {
+    ...common,
+    client_id: `e2e-offer-${Date.now()}`,
+    event_id: 'dasnyc27',
+    kind: 'transfer',
+    tier: 'General Admission',
+    flow: 'platform',
+    platform: 'luma',
+    return_email: 'test-e2e-luma@example.com',
+    price: 10,
+  })
+  await post('/listings?custody_sim=1', { id: ticket.listing.id, scenario: 'valid' })
+  return { buy: qr.listing.id, offer: ticket.listing.id }
+}
+
 async function main() {
   const secret = loadSecret()
   if (!secret) {
@@ -140,17 +210,9 @@ async function main() {
     return `${listings.length} active`
   })
 
-  // 1. Sign in: challenge with the app's domain → wallet signIn output (signedMessage/signature base64) → dw1 token.
+  // 1. Sign in with the test wallet.
   const signedIn = await step('sign in (SIWS via MWA signIn shape)', async () => {
-    const ch = await call('/me', { method: 'POST', body: { action: 'wallet_challenge', domain: DOMAIN } })
-    if (ch.fields.domain !== DOMAIN) throw new Error(`challenge domain ${ch.fields.domain}`)
-    const chainId = ch.fields.chainId.includes(':') ? ch.fields.chainId : `solana:${ch.fields.chainId}`
-    const msg = new TextEncoder().encode(siwsText({ ...ch.fields, chainId }, address))
-    const sig = await signBytes(keys.privateKey, msg)
-    const s = await call('/me', {
-      method: 'POST',
-      body: { action: 'wallet_login', signedMessage: b64(msg), signature: b64(sig), publicKey: address },
-    })
+    const s = await signIn(keys, address)
     token = s.token
     return `${address.slice(0, 4)}…${address.slice(-4)} · token ${s.token.slice(0, 4)}… until ${s.expires_at.slice(0, 10)}`
   })
@@ -190,17 +252,31 @@ async function main() {
   })
   wallet = await call('/wallet', { auth: true })
 
-  // 3. Buy the cheapest listing that is not ours into the escrow (Listing › Pay).
-  const mine = (l) => l.seller?.id && l.seller.id === me?.profile?.id
-  const buyable = listings
-    // a ticket (kind "transfer") can only be paid once Dentro holds it (custody "held"); "send"/"review" → ticket_not_in_custody
-    .filter((l) => !mine(l) && l.status === 'active' && (l.kind === 'qr' || l.custody === 'held'))
-    .filter((l) => +l.price_usdc + 1 < wallet.usdc)
-    .sort((a, b) => a.price_usdc - b.price_usdc)
+  // 3. The TEST seller lists the two tickets of this run; the buyer finds them on the market like anyone else.
+  let seller = null
+  let toBuy, toOffer
+  await step('TEST seller lists two tickets', async () => {
+    seller = await sellerSession(secret)
+    const old = await removeSellerListings(seller)
+    const ids = await seedListings(seller)
+    // the public list is cached for a few seconds
+    for (let i = 0; i < 15 && !(toBuy && toOffer?.custody === 'held'); i++) {
+      if (i) await sleep(3000)
+      const market = (await call('/listings')).listings
+      toBuy = market.find((l) => l.id === ids.buy)
+      toOffer = market.find((l) => l.id === ids.offer)
+    }
+    if (!toBuy || !toOffer)
+      throw new Error(`not on the market: ${[!toBuy && 'QR', !toOffer && 'event ticket'].filter(Boolean)}`)
+    if (toOffer.custody !== 'held') throw new Error(`event ticket custody is ${toOffer.custody}`)
+    return `QR ${toBuy.price_usdc} USDC · event ticket ${toOffer.price_usdc} USDC (held)${old ? ` · ${old} old removed` : ''}`
+  })
+
+  // Buy one of them into the escrow (Listing › Pay).
   let bought = null
   await step('buy into escrow (POST /orders → sign → submit)', async () => {
-    const l = buyable[0]
-    if (!l) throw new Error(`no affordable listing (${wallet.usdc} USDC)`)
+    const l = toBuy
+    if (!l) throw new Error('no TEST listing to buy')
     const email = l.custody_flow === 'platform' ? 'test-e2e@example.com' : undefined
     const created = await call('/orders', {
       method: 'POST',
@@ -223,15 +299,14 @@ async function main() {
     const { orders } = await call('/orders', { auth: true })
     if (!bought) return `${orders.length} orders (nothing bought this run)`
     const { order } = await call(`/orders?id=${encodeURIComponent(bought.id)}&qr=1`, { auth: true })
-    const qr = order.qr ? `QR ${order.qr.slice(0, 22)}… (${order.qr.length} chars)` : 'no QR yet'
-    return `${orders.length} orders · this one ${order.state} · ${qr}`
+    if (!order.qr) throw new Error(`paid QR ticket without its QR (order ${order.state})`)
+    return `${orders.length} orders · this one ${order.state} · QR ${order.qr.slice(0, 22)}… (${order.qr.length} chars)`
   })
 
   // 5. Offer on another listing (money locked in escrow) → inbox shows it → withdraw (Listing › Make an offer).
   await step('make an offer + withdraw', async () => {
-    wallet = await call('/wallet', { auth: true })
-    const l = buyable.find((x) => x.id !== bought?.listing && x.price_usdc / 2 + 1 < wallet.usdc && x.price_usdc >= 3)
-    if (!l) throw new Error('no listing to offer on')
+    const l = toOffer
+    if (!l) throw new Error('no TEST listing to offer on')
     const amount = Math.max(1, Math.ceil(l.price_usdc * 0.6 * 100) / 100)
     const email = l.custody_flow === 'platform' ? 'test-e2e@example.com' : undefined
     const made = await call('/listings?offer=1', {
@@ -429,6 +504,11 @@ async function main() {
     })
     return `id ${r.id}`
   })
+
+  // 9. Nothing of this run stays on the market.
+  if (seller) {
+    await step('TEST seller removes what is left', async () => `${await removeSellerListings(seller)} removed`)
+  }
 
   wallet = await call('/wallet', { auth: true })
   log('end balance', null, `${wallet.usdc} test USDC`)

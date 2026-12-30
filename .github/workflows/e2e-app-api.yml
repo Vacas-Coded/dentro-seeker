@@ -1,7 +1,7 @@
 name: e2e-app-api
 
 # Signed-in end to end of the Seeker app's API sequence on the test app (sides-preview, Solana devnet only):
-# sign in (SIWS) → faucet → buy into escrow → My tickets QR → make/withdraw offer → sell with sample QR → link → feedback.
+# sign in (SIWS) → faucet → a TEST seller lists two tickets → buy into escrow → My tickets QR → make/withdraw offer → sell with sample QR → link → feedback.
 # mobile/scripts/e2e-api-devnet.mjs replays the app's exact calls with ONE dedicated devnet test wallet (profile named
 # "TEST e2e wallet"). Its 64-byte secret lives only in the repo secret DENTRO_E2E_TEST_WALLET; without it the job skips.
 on:
