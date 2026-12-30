@@ -17,6 +17,8 @@
 // Refuses anything that is not devnet. Output: one line per step + a JSON summary (E2E_REPORT=path to save it).
 //
 //   E2E_WALLET_FILE=~/.config/…/e2e-test-wallet.json node scripts/e2e-api-devnet.mjs
+//
+// E2E_PHONE_TICKETS=put|remove skips the test and only puts (or removes) three cheap TEST tickets for a try on a phone.
 import { Buffer } from 'node:buffer'
 import { createHmac } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -129,42 +131,88 @@ async function sellerSession(secret) {
   return as
 }
 
-// Only this script's own listings: the seller's other TEST listings belong to e2e-payments.
-async function removeSellerListings(as) {
+// Tickets for a person testing the app on a phone (E2E_PHONE_TICKETS=put). The note must not start with «TEST»: the
+// clean-up of e2e-payments removes every listing of this seller that does.
+const PHONE_NOTE = 'Phone TEST ticket, devnet only: put on sale to try the app'
+
+// Only the listings with that note: the seller's other TEST listings belong to e2e-payments.
+async function removeSellerListings(as, note = SELLER_NOTE) {
   const { listings } = await call('/listings?mine=1', { auth: true, as })
-  const left = listings.filter((l) => l.status === 'active' && l.note === SELLER_NOTE)
+  const left = listings.filter((l) => l.status === 'active' && l.note === note)
   for (const l of left) await call(`/listings?id=${encodeURIComponent(l.id)}`, { method: 'DELETE', auth: true, as })
   return left.length
 }
 
-// One QR ticket to buy (its QR must show in My tickets) and one event ticket, already held by Dentro, to offer on.
-async function seedListings(as) {
+/** A side event QR ticket (its QR must show in My tickets). `currency` null = USDC. Returns the listing id. */
+async function listQr(as, { price, currency = null, note }) {
   const post = (path, body) => call(path, { method: 'POST', auth: true, as, body })
-  const common = { currency: null, note: SELLER_NOTE }
   const side = { event_id: 'token27', side_id: 't1' }
   const s = await post('/listings?sample_qr=1', side)
-  const qr = await post('/listings', {
-    ...common,
+  const { listing } = await post('/listings', {
     ...side,
-    client_id: `e2e-buy-${Date.now()}`,
+    client_id: `e2e-qr-${currency ?? 'usdc'}-${Date.now()}`,
     kind: 'qr',
-    price: 4,
+    price,
+    currency,
+    note,
     qr: s.qr,
     qr_text: s.text,
   })
-  const ticket = await post('/listings', {
-    ...common,
-    client_id: `e2e-offer-${Date.now()}`,
+  return listing.id
+}
+
+/** An event ticket already held by Dentro. Returns the listing id. */
+async function listHeldTicket(as, { price, note }) {
+  const post = (path, body) => call(path, { method: 'POST', auth: true, as, body })
+  const { listing } = await post('/listings', {
+    client_id: `e2e-held-${Date.now()}`,
     event_id: 'dasnyc27',
     kind: 'transfer',
     tier: 'General Admission',
     flow: 'platform',
     platform: 'luma',
     return_email: 'test-e2e-luma@example.com',
-    price: 10,
+    price,
+    currency: null,
+    note,
   })
-  await post('/listings?custody_sim=1', { id: ticket.listing.id, scenario: 'valid' })
-  return { buy: qr.listing.id, offer: ticket.listing.id }
+  await post('/listings?custody_sim=1', { id: listing.id, scenario: 'valid' })
+  return listing.id
+}
+
+/** The market once the listings `ids` are on it (it can take a moment to catch up). Throws if one never shows. */
+async function waitOnMarket(ids) {
+  for (let i = 0; ; i++) {
+    const market = (await call('/listings')).listings
+    const found = ids.map((id) => market.find((l) => l.id === id))
+    if (found.every((l) => l && (l.kind === 'qr' || l.custody === 'held'))) return found
+    if (i >= 14) {
+      const state = found.map((l) => (l ? `${l.kind} ${l.custody}` : 'missing')).join(', ')
+      throw new Error(`not ready on the market: ${state}`)
+    }
+    await sleep(3000)
+  }
+}
+
+// By hand (Run workflow › phone_tickets), instead of the test: cheap tickets so a person can pay, offer and report on a
+// real phone with the 100 test USDC of the faucet. They stay on sale until «remove», or the next «put».
+async function phoneTickets(secret, mode) {
+  if (!['put', 'remove'].includes(mode)) throw new Error(`E2E_PHONE_TICKETS must be put or remove, not ${mode}`)
+  await step(`phone tickets: ${mode}`, async () => {
+    const { network } = await call('/health')
+    if (network !== 'devnet') throw new Error(`network is ${network}: refusing`)
+    const as = await sellerSession(secret)
+    const removed = await removeSellerListings(as, PHONE_NOTE)
+    if (mode === 'remove') return `${removed} removed`
+    const note = PHONE_NOTE
+    const ids = [
+      await listQr(as, { price: 4, note }),
+      await listQr(as, { price: 5, currency: 'EUR', note }),
+      await listHeldTicket(as, { price: 10, note }),
+    ]
+    const onSale = await waitOnMarket(ids)
+    return `${removed} old removed · on sale: ${onSale.map((l) => `${l.event_id} ${l.kind} ${l.price_usdc} USDC`).join(' · ')}`
+  })
 }
 
 async function main() {
@@ -173,6 +221,7 @@ async function main() {
     console.log('::notice title=e2e-api skipped::No E2E_WALLET / E2E_WALLET_FILE (one dedicated devnet test wallet)')
     return
   }
+  if (process.env.E2E_PHONE_TICKETS) return phoneTickets(secret, process.env.E2E_PHONE_TICKETS)
   const keys = await createKeyPairFromBytes(secret)
   const address = await getAddressFromPublicKey(keys.publicKey)
 
@@ -258,17 +307,9 @@ async function main() {
   await step('TEST seller lists two tickets', async () => {
     seller = await sellerSession(secret)
     const old = await removeSellerListings(seller)
-    const ids = await seedListings(seller)
-    // a short wait in case the market list has not caught up yet
-    for (let i = 0; i < 15 && !(toBuy && toOffer?.custody === 'held'); i++) {
-      if (i) await sleep(3000)
-      const market = (await call('/listings')).listings
-      toBuy = market.find((l) => l.id === ids.buy)
-      toOffer = market.find((l) => l.id === ids.offer)
-    }
-    if (!toBuy || !toOffer)
-      throw new Error(`not on the market: ${[!toBuy && 'QR', !toOffer && 'event ticket'].filter(Boolean)}`)
-    if (toOffer.custody !== 'held') throw new Error(`event ticket custody is ${toOffer.custody}`)
+    const note = SELLER_NOTE
+    const ids = [await listQr(seller, { price: 4, note }), await listHeldTicket(seller, { price: 10, note })]
+    ;[toBuy, toOffer] = await waitOnMarket(ids)
     return `QR ${toBuy.price_usdc} USDC · event ticket ${toOffer.price_usdc} USDC (held)${old ? ` · ${old} old removed` : ''}`
   })
 
