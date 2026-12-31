@@ -4,6 +4,7 @@ import { atom } from 'nanostores'
 import { createMMKV } from 'react-native-mmkv'
 
 import { api } from '@/api/client'
+import { livePrice } from '@/features/catalog/live-price'
 import type { Currency, Listing, UsdcRates } from '@/api/types'
 import { locale, tk } from '@/i18n/i18n'
 
@@ -60,5 +61,5 @@ export function localPrice(
   if (l.currency === cur && l.price_fiat != null) return fiat(l.price_fiat, cur)
   if (cur === 'USD' && !rates) return fiat(l.price_usdc, 'USD')
   const r = rates?.usdc[cur.toLowerCase() as 'usd' | 'eur' | 'gbp' | 'aed']
-  return r ? fiat(l.price_usdc * r, cur) : null
+  return r ? fiat(livePrice(l, rates?.usdc) * r, cur) : null
 }

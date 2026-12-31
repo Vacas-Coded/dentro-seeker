@@ -8,7 +8,7 @@ import { Text, View } from 'react-native'
 import { api } from '@/api/client'
 import { offersOpen } from '@/api/deployment'
 import type { Listing } from '@/api/types'
-import { buyCost } from '@/features/catalog/catalog'
+import { buyCost, NETWORK_FEE } from '@/features/catalog/catalog'
 import { fiat, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
@@ -66,6 +66,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
         base64Tx: made.tx,
         signWith: made.sign_with,
         account: address,
+        intent: { kind: 'offer', price: value, networkFee: NETWORK_FEE },
         signTransactions: wallet.signTransactions,
       })
       setStep(t('Locking in escrow...'))

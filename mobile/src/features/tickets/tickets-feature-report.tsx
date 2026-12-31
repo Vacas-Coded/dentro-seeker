@@ -57,6 +57,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
           base64Tx: r.tx,
           signWith: r.sign_with ?? '',
           account: address,
+          intent: { kind: 'complaint' },
           signTransactions: wallet.signTransactions,
         })
         setStep(t('Freezing...'))

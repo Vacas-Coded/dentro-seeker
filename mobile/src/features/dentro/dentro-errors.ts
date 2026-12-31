@@ -75,6 +75,8 @@ const ERR: Record<string, string> = {
   bad_signature: tk('Signature mismatch · retry'),
   wrong_network: tk('Wrong network · use devnet'),
   wrong_domain: tk("Other app's signature · update Dentro"),
+  tx_not_allowed: tk('Unexpected payment · not signed'),
+  price_changed: tk('Price changed · reload'),
   wallet_changed_tx: tk('Payment altered · not charged'),
   bad_listing: tk('Price 1–10,000 USDC · check event'),
   bad_currency: tk('USD, EUR, GBP or AED'),
