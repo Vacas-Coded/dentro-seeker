@@ -1,0 +1,117 @@
+name: e2e-payments
+
+# Buy, offer and report from the app itself, signed in, on an emulator and on Solana devnet. Builds a TEST-ONLY APK with
+# DENTRO_E2E=1: metro swaps the wallet library for src/e2e/wallet-e2e.ts, a devnet TEST key (repo secret
+# DENTRO_E2E_TEST_WALLET, the one of e2e-app-api) that signs by itself. That APK is debug-signed, stays inside this job and
+# is never uploaded. scripts/e2e-payments.sh drives the screens; scripts/e2e-payments-devnet.mjs lists the TEST tickets,
+# checks on the network every transaction the app signed, and cleans up.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "mobile/src/api/**"
+      - "mobile/src/e2e/**"
+      - "mobile/src/features/market/market-feature-listing.tsx"
+      - "mobile/src/features/market/market-feature-offer.tsx"
+      - "mobile/src/features/tickets/**"
+      - "mobile/src/features/wallet/**"
+      - "mobile/scripts/e2e-payments*"
+      - "mobile/metro.config.js"
+      - ".github/workflows/e2e-payments.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-app-api # shared with that workflow: one test wallet
+  cancel-in-progress: false
+
+jobs:
+  payments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    # Forks have no secret (and must not get one).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      E2E_STATE: ${{ github.workspace }}/e2e-state.json
+      APK: ${{ github.workspace }}/dentro-e2e.apk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: npm ci
+      - name: Expo prebuild (android)
+        run: |
+          npx expo prebuild -p android --no-install
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g/' android/gradle.properties
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true # the TEST key is inside this build: nothing of it may reach the repo's cache
+      - name: Gradle assembleRelease (TEST build, debug-signed, x86_64 only)
+        working-directory: mobile/android
+        env:
+          DENTRO_E2E: "1"
+          EXPO_PUBLIC_DENTRO_E2E_WALLET: ${{ secrets.DENTRO_E2E_TEST_WALLET }}
+          NODE_ENV: production
+        run: |
+          [ -n "$EXPO_PUBLIC_DENTRO_E2E_WALLET" ] || { echo "::error::No DENTRO_E2E_TEST_WALLET secret"; exit 1; }
+          ./gradlew assembleRelease --no-daemon --no-build-cache -PreactNativeArchitectures=x86_64
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+      - name: The TEST wallet marker is in this APK (same check that must find nothing in the release APK)
+        run: bash scripts/check-no-test-wallet.sh "$APK" present
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: List the TEST tickets
+        env:
+          E2E_WALLET: ${{ secrets.DENTRO_E2E_TEST_WALLET }}
+        run: node scripts/e2e-payments-devnet.mjs seed
+      - name: Buy, report and offer on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          E2E_WALLET: ${{ secrets.DENTRO_E2E_TEST_WALLET }}
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -skin 1080x1920
+          script: bash mobile/scripts/e2e-payments.sh "$APK" "$GITHUB_WORKSPACE/e2e-shots"
+      - name: Check every signed transaction on devnet
+        if: always() && hashFiles('e2e-shots/logcat.txt') != ''
+        env:
+          E2E_WALLET: ${{ secrets.DENTRO_E2E_TEST_WALLET }}
+          E2E_RESULT: ${{ github.workspace }}/e2e-shots/result.txt
+        run: node scripts/e2e-payments-devnet.mjs verify "$GITHUB_WORKSPACE/e2e-shots/logcat.txt"
+      - name: Clean up (TEST listings, offer, report)
+        if: always()
+        env:
+          E2E_WALLET: ${{ secrets.DENTRO_E2E_TEST_WALLET }}
+        run: node scripts/e2e-payments-devnet.mjs cleanup
+      - name: Never keep the TEST APK
+        if: always()
+        run: rm -f "$APK"
+      - name: Summary
+        if: always()
+        run: '{ echo "### e2e-payments"; echo; echo "\`\`\`"; cat "$GITHUB_WORKSPACE/e2e-shots/result.txt" || echo "no result"; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-payments-screens
+          path: e2e-shots
+          if-no-files-found: warn
+          retention-days: 90

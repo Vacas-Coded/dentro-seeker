@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { api } from '@/api/client'
-import { offersOpen } from '@/api/deployment'
+import { networkFeeOf, offersOpen } from '@/api/deployment'
 import type { Listing } from '@/api/types'
 import { buyCost } from '@/features/catalog/catalog'
 import { fiat, usdc, useCurrency, useRates } from '@/features/catalog/money'
@@ -15,6 +15,7 @@ import { EMAIL_RE, useProfile } from '@/features/profile/profile-data-access'
 import { useSession } from '@/features/session/use-session'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { showWalletMissing } from '@/features/wallet/ui/wallet-ui-missing'
+import { sendSigned } from '@/features/wallet/util/send-signed'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
 import { isWalletCancelled, isWalletNotFound } from '@/features/wallet/util/wallet-errors'
 import { useT } from '@/i18n/i18n'
@@ -38,6 +39,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
   const rates = useRates()
   const inbox = useQuery({ queryKey: ['dentro', 'inbox'], queryFn: api.inbox, staleTime: 10_000 })
   const deployment = useQuery({ queryKey: ['deployment'], queryFn: api.deployment, staleTime: 5 * 60_000 })
+  const networkFee = networkFeeOf(deployment.data)
   const { linked } = useProfile()
   const [amount, setAmount] = useState('')
   const [typedEmail, setEmail] = useState<string | null>(null)
@@ -53,7 +55,7 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
   const ticketEmail = linked?.luma_email ?? email.trim()
   const mine = inbox.data?.my_offers.find((o) => o.listing === listing.id)
   const rate = rates.data?.usdc[cur.toLowerCase() as 'usd' | 'eur' | 'gbp' | 'aed']
-  const lockTotal = valid ? buyCost(value).tot : null
+  const lockTotal = valid ? buyCost(value, networkFee).tot : null
 
   async function offer() {
     if (!address || !valid) return
@@ -66,14 +68,19 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
         base64Tx: made.tx,
         signWith: made.sign_with,
         account: address,
+        intent: { kind: 'offer', price: value, networkFee },
         signTransactions: wallet.signTransactions,
       })
       setStep(t('Locking in escrow...'))
-      const r = await api.submitOrder(made.order.id, signed)
+      const state = await sendSigned({
+        submit: () => api.submitOrder(made.order.id, signed),
+        read: async () => (await api.order(made.order.id)).order,
+      })
+      if (state === 'expired') throw new Error('tx_failed')
       setAmount('')
       setResult({
         status: 'success',
-        title: r.state === 'confirming' ? t('Sent · confirming') : t('Offer sent'),
+        title: state === 'confirming' ? t('Sent · confirming') : t('Offer sent'),
         description: t('{total} locked · 24 h', {
           total: usdc(made.offer.total),
         }),
@@ -95,11 +102,17 @@ export function MarketFeatureOffer({ listing }: { listing: Listing }) {
     setResult(null)
     setStep(t('Withdrawing...'))
     try {
-      await api.withdrawOffer(id)
+      const { offer: w } = await api.withdrawOffer(id)
       setResult({
         status: 'success',
-        title: t('Offer withdrawn'),
-        description: t('Refunded'),
+        title: w.status === 'withdrawing' ? t('Sent · confirming') : t('Offer withdrawn'),
+        // held: their USDC account can't receive money, so the contract left it with Dentro (sides-app#759)
+        description:
+          w.status === 'held'
+            ? t('Dentro holds your money · write to us')
+            : w.status === 'withdrawing'
+              ? t('Refund on its way')
+              : t('Refunded'),
       })
       void qc.invalidateQueries({ queryKey: ['dentro'] })
     } catch (e) {

@@ -5,7 +5,8 @@ import { Card } from 'heroui-native/card'
 import type { ComponentProps } from 'react'
 import { Linking, Pressable, Text, View } from 'react-native'
 
-import { SOURCE_URL, SUPPORT_EMAIL } from '@/api/config'
+import { API_NETWORK, SOURCE_URL, SUPPORT_EMAIL } from '@/api/config'
+import { explorerUrl } from '@/api/network'
 import { useAppHost } from '@/api/host'
 import { setCurrency, useCurrency } from '@/features/catalog/money'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
@@ -16,9 +17,10 @@ import { useTheme } from '@/features/shell/data-access/use-theme'
 import { colors } from '@/features/shell/theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
+import { APPROVED_ESCROWS } from '@/features/wallet/util/tx-guard'
 import { setLang, useLang, useT } from '@/i18n/i18n'
 
-const ESCROW_PROGRAM = '3cUVpJ7ArvAA6EuaLeT3mbeZcbrxecopTNFwykHZXrZH'
+const ESCROW_PROGRAM = APPROVED_ESCROWS[API_NETWORK]?.[0]
 
 function Row({
   icon,
@@ -93,11 +95,13 @@ export function SettingsFeatureEntry() {
         <Row icon="reader-outline" label={t('Terms of service')} onPress={open(`${host.web}/terms`)} />
         <Row icon="logo-github" label={t('Source code')} onPress={open(SOURCE_URL)} />
         {/* the devnet box left Settings (Redox feedback v0.6.6; the header badge stays): its escrow link lives here */}
-        <Row
-          icon="shield-checkmark-outline"
-          label={t('Escrow program')}
-          onPress={open(`https://explorer.solana.com/address/${ESCROW_PROGRAM}?cluster=devnet`)}
-        />
+        {ESCROW_PROGRAM ? (
+          <Row
+            icon="shield-checkmark-outline"
+            label={t('Escrow program')}
+            onPress={open(explorerUrl(API_NETWORK, `address/${ESCROW_PROGRAM}`))}
+          />
+        ) : null}
         <Row
           icon="mail-outline"
           label={t('Contact support')}

@@ -1,4 +1,5 @@
 import { ApiError } from '@/api/client'
+import { IS_MAINNET } from '@/api/config'
 import { t, tk } from '@/i18n/i18n'
 import { formatError } from '@/features/wallet/util/format-error'
 import {
@@ -11,9 +12,11 @@ import {
 
 // Same plain-English copy as the web app (web/real.js ERR), test-app wording.
 const ERR: Record<string, string> = {
-  insufficient_funds: tk('Not enough USDC · top up in Profile › Wallet'),
+  insufficient_funds: IS_MAINNET ? tk('Not enough USDC') : tk('Not enough USDC · top up in Profile › Wallet'),
   listing_unavailable: tk('Being bought · try another'),
   listing_sold: tk('Sold to someone else · not charged'),
+  already_paid: tk('Already paid · here it is'),
+  payment_confirming: tk("Confirming · don't pay again"),
   someone_paying: tk('Someone is paying · wait'),
   own_listing: tk("That's your own listing"),
   bad_amount: tk('Check the amount'),
@@ -73,8 +76,10 @@ const ERR: Record<string, string> = {
   bad_side: tk('Pick a side event'),
   challenge_expired: tk('Sign-in expired · retry'),
   bad_signature: tk('Signature mismatch · retry'),
-  wrong_network: tk('Wrong network · use devnet'),
+  wrong_network: IS_MAINNET ? tk('Wrong network · use mainnet') : tk('Wrong network · use devnet'),
   wrong_domain: tk("Other app's signature · update Dentro"),
+  tx_not_allowed: tk('Unexpected payment · not signed'),
+  price_changed: tk('Price changed · reload'),
   wallet_changed_tx: tk('Payment altered · not charged'),
   bad_listing: tk('Price 1–10,000 USDC · check event'),
   bad_currency: tk('USD, EUR, GBP or AED'),
@@ -95,6 +100,28 @@ const ERR: Record<string, string> = {
   session_expired: tk('Session expired · sign in again'),
   price_feed_unavailable: tk('Prices unavailable · retry soon'),
   price_feed_needs_key: tk('Prices unavailable · retry soon'),
+  // The rest of the codes a purchase, an offer, a sale or a report can answer (sides-app api/, 23-Dec): without a text
+  // here the app showed the raw code.
+  collateral_changed: tk('Collateral changed · check again'),
+  escrow_unavailable: tk('Escrow not answering · retry'),
+  payments_misconfigured: tk('Payments paused'),
+  payments_not_configured: tk('Payments paused'),
+  db_unreachable: tk('Server busy · retry soon'),
+  privy_unreachable: tk('Server busy · retry soon'),
+  tx_mismatch: tk('Payment altered · not charged'),
+  bad_tx: tk('Payment altered · not charged'),
+  not_signed: tk('Not signed · retry'),
+  too_many_pending: tk('3 purchases open · finish one'),
+  listing_reserved: tk('Someone is paying · wait'),
+  not_found_or_sold: tk('Sold or removed'),
+  ticket_duplicate: tk('Already listed'),
+  event_not_on_luma: tk('Tickets not on Luma'),
+  event_tickets_not_open: tk('Not open for sale yet'),
+  luma_link_needed: tk("Paste the event's Luma link"),
+  luma_link_other_event: tk('Luma event of another city or week'),
+  price_under_collateral: tk('Price below your collateral'),
+  bad_price: tk('Price 1–10,000'),
+  upload_failed: tk('Photo not uploaded · retry'),
   // Chat refused by the server (sides-app#690); the chat screens show the short form (chat-filter.ts chatRefusal).
   chat_link: tk('No links'),
   chat_too_long: tk('Too long'),

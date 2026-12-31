@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Button } from 'heroui-native/button'
 import { Text, View } from 'react-native'
 
+import { IS_MAINNET } from '@/api/config'
 import { api } from '@/api/client'
 import type { WalletToken } from '@/api/types'
 import { num } from '@/features/catalog/money'
@@ -60,7 +61,11 @@ export function PayFeatureSimulate({
       ) : null}
       {r ? (
         <View className="gap-1.5">
-          <DentroUiChip icon="flask-outline" label={t('Simulation · devnet · nothing signed')} tone="warn" />
+          <DentroUiChip
+            icon="flask-outline"
+            label={IS_MAINNET ? t('Simulation · nothing signed') : t('Simulation · devnet · nothing signed')}
+            tone="warn"
+          />
           <Row label={t('Route')} value={r.route.length ? r.route.join(' → ') : '—'} />
           <Row label={t('You pay')} value={`${compactAmount(r.in_amount)} ${r.symbol || sym}`} />
           <Row label={t('Max')} value={`${compactAmount(r.in_max)} ${r.symbol || sym}`} />

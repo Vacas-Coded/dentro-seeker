@@ -12,21 +12,10 @@ import { WalletUiBlockedHelp } from '@/features/wallet/ui/wallet-ui-blocked-help
 import { isWalletCancelled } from '@/features/wallet/util/wallet-errors'
 import { useSession } from '@/features/session/use-session'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
+import { sendSigned } from '@/features/wallet/util/send-signed'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
-import { tk, useT } from '@/i18n/i18n'
-
-// Same reasons as api/orders.js REPORT_REASONS (web "Report a problem" in My tickets). Sent in English; shown translated.
-const REASONS = [
-  tk('QR rejected at the door'),
-  tk('Ticket was already used'),
-  tk('Unreadable or fake QR'),
-  tk('Wrong event or type'),
-  tk('Event cancelled or moved'),
-  tk("Seller isn't answering"),
-  tk('Other'),
-]
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+import { REPORT_REASONS } from '@/features/tickets/report-reasons'
+import { useT } from '@/i18n/i18n'
 
 type Status = { status: 'success' | 'danger'; title: string; description: string } | null
 
@@ -42,7 +31,9 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
   const [result, setResult] = useState<Status>(null)
   const [walletClosed, setWalletClosed] = useState(false)
 
-  if (order.role !== 'buyer' || !['paid', 'issue'].includes(order.state)) return null
+  // Once the report lands the ticket reloads as `dispute`: keep the answer on screen («Payment frozen»), without the form.
+  const canReport = ['paid', 'issue'].includes(order.state)
+  if (order.role !== 'buyer' || (!canReport && !result)) return null
 
   async function report() {
     if (!reason || !address) return
@@ -50,6 +41,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
     setWalletClosed(false)
     try {
       setStep(t('Preparing the report...'))
+      let state = 'dispute'
       const r = await api.reportOrder(order.id, reason, detail.trim() || undefined)
       if (r.tx) {
         setStep(t('Approve freeze in wallet...'))
@@ -57,23 +49,27 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
           base64Tx: r.tx,
           signWith: r.sign_with ?? '',
           account: address,
+          intent: { kind: 'complaint' },
           signTransactions: wallet.signTransactions,
         })
         setStep(t('Freezing...'))
-        let state = (await api.submitOrder(order.id, signed)).state
-        for (let i = 0; state === 'confirming' && i < 24; i++) {
-          await sleep(2500)
-          const g = await api.order(order.id)
-          if (!g.order.confirming) state = g.order.state
-        }
+        state = await sendSigned({
+          submit: () => api.submitOrder(order.id, signed),
+          read: async () => (await api.order(order.id)).order,
+        })
       }
       void qc.invalidateQueries({ queryKey: ['dentro'] })
+      if (state === 'paid') {
+        // The freeze never landed: the seller would still be paid. Never say it is frozen.
+        setResult({ status: 'danger', title: t('Report not sent'), description: t('Not frozen · retry') })
+        return
+      }
       setOpen(false)
-      setResult({
-        status: 'success',
-        title: t('Payment frozen'),
-        description: t('Seller unpaid until review · ≤72 h'),
-      })
+      setResult(
+        state === 'confirming'
+          ? { status: 'success', title: t('Sent · confirming'), description: t('Check it in a minute') }
+          : { status: 'success', title: t('Payment frozen'), description: t('Seller unpaid until review · ≤72 h') },
+      )
     } catch (e) {
       setWalletClosed(isWalletCancelled(e))
       setResult({
@@ -91,7 +87,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
       <Card.Body className="gap-3">
         {result ? <ToolsUiStatusAlert {...result} /> : null}
         {walletClosed && !step ? <WalletUiBlockedHelp /> : null}
-        {!open ? (
+        {!canReport ? null : !open ? (
           <Button testID="ticket-report" variant="danger-soft" onPress={() => setOpen(true)}>
             {t('Report a problem')}
           </Button>
@@ -99,7 +95,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
           <>
             <Card.Title className="font-sans text-base font-bold">{t('What went wrong?')}</Card.Title>
             <View className="gap-2" accessibilityRole="radiogroup">
-              {REASONS.map((r) => (
+              {REPORT_REASONS.map(({ send: r, label }) => (
                 <Pressable
                   key={r}
                   accessibilityRole="radio"
@@ -119,7 +115,7 @@ export function TicketsFeatureReport({ order }: { order: Order }) {
                         : 'font-sans text-sm text-neutral-700 dark:text-neutral-300'
                     }
                   >
-                    {t(r)}
+                    {t(label)}
                   </Text>
                 </Pressable>
               ))}

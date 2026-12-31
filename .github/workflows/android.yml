@@ -109,6 +109,7 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs "$OUT" > apksigner.txt
           grep -iE "verified using|certificate (DN|SHA-256)" apksigner.txt || cat apksigner.txt
           ls -la "$OUT"
+          bash scripts/check-no-test-wallet.sh "$OUT" absent # the self-signing wallet of e2e-payments never ships
           echo "file=mobile/$OUT" >> "$GITHUB_OUTPUT"
           echo "name=$OUT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4

@@ -1,6 +1,6 @@
 // Offline test of what the app reads from /api/config (src/api/deployment.ts): the offers switch of sides-app#743.
 // `npm test` runs it.
-import { offersOpen, parseDeployment } from '../src/api/deployment.ts'
+import { networkFeeOf, offersOpen, parseDeployment } from '../src/api/deployment.ts'
 
 let pass = 0
 let fail = 0
@@ -26,6 +26,11 @@ ok(!offersOpen({ ...TEST_APP, offers: false }), 'offers off')
 ok(!offersOpen({ ...TEST_APP, inbox: false }), 'no inbox, no offers')
 ok(!offersOpen({ ...TEST_APP, escrow: false }), 'payments coming soon, no offers')
 ok(offersOpen(null) && offersOpen(undefined), 'unknown: as before, the API decides')
+
+ok(networkFeeOf({ network_fee: 0.1 }) === 0.1 && networkFeeOf({ network_fee: 0 }) === 0, 'network charge of the server')
+ok(networkFeeOf(null) === 0.05 && networkFeeOf({}) === 0.05, 'unknown charge: 0.05, as before')
+ok(networkFeeOf({ network_fee: 25 }) === 0.05 && networkFeeOf({ network_fee: -1 }) === 0.05, 'never over 1 USDC')
+ok(networkFeeOf({ network_fee: '0.9' }) === 0.05, 'only numbers')
 
 console.log(`test-deployment: ${pass} ok, ${fail} failed`)
 process.exit(fail ? 1 : 0)
