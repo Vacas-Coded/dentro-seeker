@@ -8,7 +8,11 @@ export type Deployment = {
   inbox?: boolean
   /** sides-app#743. Missing on servers without that switch: offers follow the inbox there. */
   offers?: boolean
+  /** Fixed USDC charge per purchase (SIDES_NETWORK_FEE_USDC on the server, 0 to 1). */
+  network_fee?: number
 }
+
+const DEFAULT_NETWORK_FEE = 0.05
 
 /** The settings inside the /api/config script, or null if it isn't that script. Never evaluates it. */
 export function parseDeployment(script: string): Deployment | null {
@@ -25,4 +29,11 @@ export function parseDeployment(script: string): Deployment | null {
 export function offersOpen(d: Deployment | null | undefined): boolean {
   if (!d) return true
   return !!d.inbox && !!d.escrow && d.offers !== false
+}
+
+/** Network charge to show and to accept when signing. Same limits as the server (api/_net.js): whole cents, never over 1 USDC. */
+export function networkFeeOf(d: Deployment | null | undefined): number {
+  const fee = d?.network_fee
+  if (typeof fee !== 'number' || !(fee >= 0 && fee <= 1)) return DEFAULT_NETWORK_FEE
+  return Math.round(fee * 100) / 100
 }

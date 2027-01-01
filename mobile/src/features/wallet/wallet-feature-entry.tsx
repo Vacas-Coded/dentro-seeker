@@ -1,5 +1,6 @@
 import { Text } from 'react-native'
 
+import { IS_MAINNET } from '@/api/config'
 import { DentroFeatureFaucet } from '@/features/dentro/dentro-feature-faucet'
 import { DentroFeatureRates } from '@/features/dentro/dentro-feature-rates'
 import { DentroFeatureSignIn } from '@/features/dentro/dentro-feature-sign-in'
@@ -27,7 +28,7 @@ export function WalletFeatureEntry({ example = false }: { example?: boolean }) {
             {account.address}
           </Text>
           <DentroFeatureSignIn />
-          {session ? <DentroFeatureFaucet /> : null}
+          {session && !IS_MAINNET ? <DentroFeatureFaucet /> : null}
           <WalletFeatureTokens address={account.address} />
           <WalletFeatureConnected account={account} wallet={wallet} />
         </>

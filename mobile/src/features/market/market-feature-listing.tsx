@@ -9,7 +9,11 @@ import { useState } from 'react'
 import { Linking, Text, View } from 'react-native'
 
 import { api, ApiError } from '@/api/client'
+import { API_NETWORK, IS_MAINNET } from '@/api/config'
+import { networkFeeOf } from '@/api/deployment'
+import { explorerUrl } from '@/api/network'
 import { buyCost, eventOf, itemName } from '@/features/catalog/catalog'
+import { FIAT_SLACK, livePrice } from '@/features/catalog/live-price'
 import { localPrice, usdc, useCurrency, useRates } from '@/features/catalog/money'
 import { errorText } from '@/features/dentro/dentro-errors'
 import { DentroUiAttribution } from '@/features/dentro/dentro-ui-attribution'
@@ -39,19 +43,22 @@ import { colors } from '@/features/shell/theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
 import { showWalletMissing } from '@/features/wallet/ui/wallet-ui-missing'
+import { sendSigned } from '@/features/wallet/util/send-signed'
 import { signServerTransaction } from '@/features/wallet/util/sign-server-transaction'
 import { WalletUiBlockedHelp } from '@/features/wallet/ui/wallet-ui-blocked-help'
 import { isWalletCancelled, isWalletNotFound } from '@/features/wallet/util/wallet-errors'
 import type { Listing } from '@/api/types'
 import { useT } from '@/i18n/i18n'
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const PAID_ALREADY = new Set(['already_paid', 'payment_confirming'])
 
 export function MarketFeatureListing({ id, example = false }: { id: string; example?: boolean }) {
   const { listing, isLoading, isError, error, refetch, isFetching } = useListing(id)
   const t = useT()
   const rates = useRates()
   const cur = useCurrency()
+  const deployment = useQuery({ queryKey: ['deployment'], queryFn: api.deployment, staleTime: 5 * 60_000 })
+  const networkFee = networkFeeOf(deployment.data)
 
   if (!listing && isError) {
     return (
@@ -76,7 +83,8 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
   }
   const e = eventOf(listing.event_id)
   const local = localPrice(listing, cur, rates.data)
-  const cost = buyCost(listing.price_usdc)
+  const price = livePrice(listing, rates.data?.usdc)
+  const cost = buyCost(price, networkFee)
 
   return (
     <ShellUiPage>
@@ -99,12 +107,12 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
         <View className="flex-row items-center gap-3">
           <DentroUiDateStub day={listingDay(listing)} width={50} />
           <View className="flex-1">
-            <DentroUiPrice size={34}>{local ?? usdc(listing.price_usdc)}</DentroUiPrice>
-            <Text className="font-mono text-xs text-neutral-500 dark:text-neutral-400">{usdc(listing.price_usdc)}</Text>
+            <DentroUiPrice size={34}>{local ?? usdc(price)}</DentroUiPrice>
+            <Text className="font-mono text-xs text-neutral-500 dark:text-neutral-400">{usdc(price)}</Text>
           </View>
         </View>
         <View className="border-neutral-200 dark:border-neutral-800" style={{ borderTopWidth: 1, paddingTop: 6 }}>
-          <CostRow label={t('Ticket')} value={usdc(listing.price_usdc)} />
+          <CostRow label={t('Ticket')} value={usdc(price)} />
           <CostRow label={t('Dentro fee (2.5%)')} value={usdc(cost.fee)} />
           <CostRow label={t('Network fee')} value={usdc(cost.net)} />
           <CostRow strong label={t('You pay')} value={usdc(cost.tot)} />
@@ -148,7 +156,7 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
         >
           <Ionicons color={colors.warnSoft} name="shield-checkmark-outline" size={16} style={{ marginTop: 1 }} />
           <Text className="flex-1 font-sans text-xs leading-5" style={{ color: colors.warnSoft }}>
-            {t('Escrow until the event · devnet')}
+            {IS_MAINNET ? t('Escrow until the event') : t('Escrow until the event · devnet')}
           </Text>
         </View>
       </DentroUiCard>
@@ -160,7 +168,7 @@ export function MarketFeatureListing({ id, example = false }: { id: string; exam
         </Card>
       ) : null}
       <SessionUiGate why={t('Wallet needed')}>
-        <MarketFeatureBuyOrOwn listing={listing} total={cost.tot} />
+        <MarketFeatureBuyOrOwn listing={listing} networkFee={networkFee} price={price} total={cost.tot} />
       </SessionUiGate>
       <MarketFeatureMessageSeller listing={listing} />
       <MarketFeatureReportListing listing={listing} />
@@ -238,11 +246,14 @@ function CostRow({ label, value, strong }: { label: string; value: string; stron
 
 type Status = { status: 'success' | 'danger'; title: string; description: string } | null
 
+/** `price` and `networkFee` are the ones on screen: the wallet only opens for exactly those (tx-guard.ts). */
+type BuyProps = { listing: Listing; networkFee: number; price: number; total: number }
+
 /**
  * Your own listing (feedback b6677425): no Pay and no offer, just say so. The API refuses it too (orders and offers
  * answer own_listing), this only stops the wallet round trip. Otherwise: Pay, then Make an offer.
  */
-function MarketFeatureBuyOrOwn({ listing, total }: { listing: Listing; total: number }) {
+function MarketFeatureBuyOrOwn({ listing, networkFee, price, total }: BuyProps) {
   const t = useT()
   const { profile, isLoading } = useProfile()
   // Profile still loading: don't show Pay yet for a listing that may be yours (on error, Pay shows; the API still refuses).
@@ -263,13 +274,13 @@ function MarketFeatureBuyOrOwn({ listing, total }: { listing: Listing; total: nu
   }
   return (
     <>
-      <MarketFeatureBuy listing={listing} total={total} />
+      <MarketFeatureBuy listing={listing} networkFee={networkFee} price={price} total={total} />
       <MarketFeatureOffer listing={listing} />
     </>
   )
 }
 
-function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number }) {
+function MarketFeatureBuy({ listing, networkFee, price, total }: BuyProps) {
   const t = useT()
   const { wallet, address } = useSession()
   const qc = useQueryClient()
@@ -310,7 +321,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
     let orderId: string | null = null
     try {
       setStep(t('Reserving the listing...'))
-      const created = await api.createOrder(listing.id, needsEmail ? ticketEmail : undefined)
+      const created = await api.createOrder(listing.id, total, needsEmail ? ticketEmail : undefined)
       orderId = created.order.id
       setStep(t('Approve in wallet...'))
       let signed: string
@@ -319,6 +330,12 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
           base64Tx: created.tx,
           signWith: created.sign_with,
           account: address,
+          intent: {
+            kind: 'buy',
+            price,
+            networkFee,
+            slack: listing.currency ? FIAT_SLACK : 0,
+          },
           signTransactions: wallet.signTransactions,
         })
       } catch (e) {
@@ -326,38 +343,47 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
         throw e
       }
       setStep(t('Locking in escrow...'))
-      // sides-app#665: the first payment confirmed wins; while another one is on its way the API says someone_paying
-      let state = ''
-      for (let i = 0; ; i++) {
-        try {
-          state = (await api.submitOrder(orderId, signed)).state
-          break
-        } catch (e) {
-          if (!(e instanceof ApiError && e.code === 'someone_paying') || i >= 20) throw e
-          setStep(t('Someone is paying · wait'))
-          await sleep(Math.min(10, Number(e.body?.retry_after) || 3) * 1000)
-        }
-      }
-      for (let i = 0; state === 'confirming' && i < 24; i++) {
-        await sleep(2500)
-        const g = await api.order(orderId)
-        if (!g.order.confirming) state = g.order.state === 'pending' ? 'failed' : g.order.state
-      }
-      if (state === 'failed') throw new Error('tx_failed')
-      void qc.invalidateQueries({ queryKey: ['dentro'] })
-      setResult({
-        status: 'success',
-        title: state === 'confirming' ? t('Sent · confirming') : t('Paid · QR unlocked'),
-        description: t('In My tickets'),
+      const id = orderId
+      const state = await sendSigned({
+        submit: () => api.submitOrder(id, signed),
+        read: async () => (await api.order(id)).order,
+        onBusy: () => setStep(t('Someone is paying · wait')),
       })
+      if (state === 'pending' || state === 'expired') throw new Error('tx_failed')
+      void qc.invalidateQueries({ queryKey: ['dentro'] })
+      if (state === 'refund_due') {
+        // Paid after someone else: no ticket, the money comes back from the order screen (tickets-feature-refund.tsx).
+        setResult({
+          status: 'danger',
+          title: t('Someone paid first'),
+          description: t('Your money is safe in escrow'),
+        })
+      } else {
+        setResult({
+          status: 'success',
+          title: state === 'confirming' ? t('Sent · confirming') : t('Paid · QR unlocked'),
+          description: state === 'confirming' ? t("Don't pay again · see My tickets") : t('In My tickets'),
+        })
+      }
       if (state !== 'confirming')
         router.push({ pathname: '/tickets/[id]', params: { id: orderId } }, { withAnchor: true })
     } catch (e) {
       const cancelled = isWalletCancelled(e)
       setWalletClosed(cancelled)
       if (isWalletNotFound(e)) showWalletMissing()
+      // An earlier payment of theirs for this ticket landed, or is still confirming: open it, never charge twice.
+      const paidId = e instanceof ApiError && PAID_ALREADY.has(e.code) ? e.body?.order_id : undefined
+      if (typeof paidId === 'string') {
+        void qc.invalidateQueries({ queryKey: ['dentro'] })
+        setResult({ status: 'success', title: t('In My tickets'), description: errorText(e) })
+        router.push({ pathname: '/tickets/[id]', params: { id: paidId } }, { withAnchor: true })
+        return
+      }
       const sold = e instanceof ApiError && e.code === 'listing_sold'
-      if (sold) void qc.invalidateQueries({ queryKey: ['dentro'] })
+      const changed =
+        (e instanceof ApiError && e.code === 'collateral_changed') ||
+        (e instanceof Error && e.message === 'price_changed')
+      if (sold || changed) void qc.invalidateQueries({ queryKey: ['dentro'] })
       setResult({
         status: 'danger',
         title: cancelled ? t('Payment cancelled') : sold ? t('Sold') : t('Payment not completed'),
@@ -373,7 +399,9 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
     <Card className="gap-3 p-4">
       <Card.Body className="gap-3">
         <View className="flex-row items-center justify-between">
-          <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">{t('Your devnet wallet')}</Text>
+          <Text className="font-sans text-sm text-neutral-600 dark:text-neutral-300">
+            {IS_MAINNET ? t('Your wallet') : t('Your devnet wallet')}
+          </Text>
           <Text className="font-mono text-sm font-bold text-neutral-900 dark:text-white">
             {balance.isLoading ? '...' : usdc(have)}
           </Text>
@@ -417,7 +445,7 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
             </Text>
           </View>
         ) : null}
-        {/* Feedback Redox 15-dic (8): pick a mainnet token and see the estimate; the payment itself stays USDC on devnet. */}
+        {/* Feedback Redox 15-dic (8): pick a mainnet token and see the estimate; the payment itself stays USDC in the escrow. */}
         {address ? (
           <View className="border-neutral-200 dark:border-neutral-800" style={{ borderTopWidth: 1, paddingTop: 12 }}>
             <PayFeaturePreview address={address} need={total} />
@@ -430,6 +458,8 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
           <Button isDisabled={!!step || (needsEmail && !EMAIL_RE.test(ticketEmail))} onPress={() => void buy()}>
             {t('Pay {amount}', { amount: usdc(total) })}
           </Button>
+        ) : IS_MAINNET ? (
+          <Button isDisabled>{balance.isLoading ? '...' : t('Not enough USDC')}</Button>
         ) : (
           <Button isDisabled={!!step || balance.isLoading} onPress={() => void faucet()}>
             {t('Get test USDC · {amount}', { amount: usdc(total) })}
@@ -440,9 +470,9 @@ function MarketFeatureBuy({ listing, total }: { listing: Listing; total: number 
         </Link>
         <Text
           className="font-sans text-xs text-neutral-500 underline dark:text-neutral-400"
-          onPress={() => void Linking.openURL('https://explorer.solana.com/?cluster=devnet')}
+          onPress={() => void Linking.openURL(explorerUrl(API_NETWORK))}
         >
-          {t('Solana devnet')}
+          {IS_MAINNET ? t('Solana Explorer') : t('Solana devnet')}
         </Text>
       </Card.Body>
     </Card>

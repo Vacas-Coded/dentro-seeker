@@ -66,4 +66,6 @@ export const pay: Record<string, string> = {
   'Mainnet balance': 'Saldo mainnet',
   '{s}s ago': 'hace {s} s',
   'Pays USDC · devnet': 'Pagas USDC · devnet',
+  'Pays USDC': 'Pagas USDC',
+  'Simulation · nothing signed': 'Simulación · nada firmado',
 }

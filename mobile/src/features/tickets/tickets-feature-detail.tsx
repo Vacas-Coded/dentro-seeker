@@ -5,6 +5,7 @@ import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Image, Linking, Text, View } from 'react-native'
 
+import { IS_MAINNET } from '@/api/config'
 import { api } from '@/api/client'
 import type { Order } from '@/api/types'
 import { eventOf, itemName } from '@/features/catalog/catalog'
@@ -143,7 +144,9 @@ function Ticket({ id }: { id: string }) {
       <Card className="gap-1 p-4">
         <Card.Body className="gap-1">
           <Text className="font-sans text-sm text-neutral-700 dark:text-neutral-300">
-            {t('Paid {amount} · devnet', { amount: usdc(o.price) })}
+            {IS_MAINNET
+              ? t('Paid {amount}', { amount: usdc(o.price) })
+              : t('Paid {amount} · devnet', { amount: usdc(o.price) })}
           </Text>
           {o.state === 'paid' ? (
             <Text className="font-sans text-xs text-neutral-500 dark:text-neutral-400">
