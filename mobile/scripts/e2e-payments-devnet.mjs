@@ -1,10 +1,11 @@
 // Devnet side of the payments run on the emulator (scripts/e2e-payments.sh, workflow e2e-payments). Test app only.
 //
 //   seed             a second TEST wallet (the seller) puts four «TEST» listings on sale, so the run never takes a ticket from
-//                    the shared test market. Writes their ids to E2E_STATE.
+//                    the shared test market. Writes their ids to E2E_STATE. The seller also writes to the buyer (1:1 chat)
 //   reprice <n> <$>  the seller changes the price of listing <n> while the app has the old one on screen
 //   verify <logcat>  the transactions the app signed (ids printed by src/e2e/wallet-e2e.ts), read back from the network, go
-//                    through the app's own guard with the prices of this run, and the orders must be in the right state
+//                    through the app's own guard with the prices of this run, and the orders must be in the right state;
+//                    the chat message written in the app must have reached the seller
 //   cleanup          removes what is left: TEST listings, offers, and the open report (the buyer withdraws it)
 //
 // Buyer = the TEST wallet of e2e-app-api (E2E_WALLET, repo secret). Seller = a key derived from it, so there is no second
@@ -126,8 +127,14 @@ async function signIn({ keys, address, name }) {
   return token
 }
 
+/** The 1:1 room of the two TEST wallets, seen by the seller. */
+async function dmWithBuyer(sellerToken, buyer) {
+  const { profile } = await call(await signIn(buyer), '/me')
+  return (await call(sellerToken, `/chat?dm=${profile.id}`)).room
+}
+
 async function seed() {
-  const { seller } = await wallets()
+  const { buyer, seller } = await wallets()
   const token = await signIn(seller)
   await removeListings(token)
   const ids = {}
@@ -150,7 +157,12 @@ async function seed() {
     ids[key] = { id: listing.id, usdc: listing.price_usdc }
     console.log(`listed ${key}: ${price} ${currency ?? 'USDC'} → ${listing.price_usdc} USDC · ${listing.id}`)
   }
-  writeFileSync(STATE, JSON.stringify({ at: new Date().toISOString(), seller: seller.address, ids }))
+  // New texts each run: the server refuses a repeat within 10 minutes, and old messages stay in the room.
+  const run = Date.now() % 1e8
+  const chat = { hello: `TEST e2e hello ${run}`, reply: `TEST e2e reply ${run}` }
+  writeFileSync(STATE, JSON.stringify({ at: new Date().toISOString(), seller: seller.address, ids, chat }))
+  await call(token, '/chat', { method: 'POST', body: { room: await dmWithBuyer(token, buyer), body: chat.hello } })
+  console.log(`the seller wrote «${chat.hello}»`)
 }
 
 async function reprice(key, price) {
@@ -216,8 +228,8 @@ async function onChain(sig) {
 const url = (sig) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`
 
 async function verify(logcat) {
-  const { ids } = JSON.parse(readFileSync(STATE, 'utf8'))
-  const { buyer } = await wallets()
+  const { ids, chat } = JSON.parse(readFileSync(STATE, 'utf8'))
+  const { buyer, seller } = await wallets()
   const token = await signIn(buyer)
   let failed = 0
   const say = (ok, text) => {
@@ -300,6 +312,13 @@ async function verify(logcat) {
   say(
     txs.length === 4 && txs.every((t) => expected.has(t.name)),
     `chain total: the app signed ${txs.length} payments (expected 4: ${txs.map((t) => t.name).join(', ')})`,
+  )
+
+  const sellerToken = await signIn(seller)
+  const { messages } = await call(sellerToken, `/chat?room=${await dmWithBuyer(sellerToken, buyer)}`)
+  say(
+    messages.some((m) => !m.mine && m.body === chat.reply),
+    `chat: the seller got «${chat.reply}», written in the app`,
   )
   process.exitCode = failed ? 1 : 0
 }

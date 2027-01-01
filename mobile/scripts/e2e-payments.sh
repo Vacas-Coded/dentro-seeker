@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Buy, offer and report on the CI emulator, signed in, on devnet (workflow e2e-payments). Needs the TEST build
+# Buy, offer, report and chat on the CI emulator, signed in, on devnet (workflow e2e-payments). Needs the TEST build
 # (DENTRO_E2E=1: the wallet is a devnet TEST key that signs by itself, src/e2e/wallet-e2e.ts), never the release APK.
 # Usage: e2e-payments.sh <e2e.apk> <out-dir>. Taps with adb + UI Automator, like store-screenshots.sh. The listings are
 # the TEST ones of e2e-payments-devnet.mjs (E2E_STATE). A step passes when the text that proves it is on screen; each one
@@ -125,6 +125,9 @@ check() {
   if seen "$secs" "$@"; then pass "$name"; else fail "$name · none of: $* (${secs}s)"; return 1; fi
 }
 listing() { node -p "JSON.parse(require('fs').readFileSync(process.env.E2E_STATE)).ids['$1'].id"; }
+chat() { node -p "JSON.parse(require('fs').readFileSync(process.env.E2E_STATE)).chat['$1']"; }
+# A button of an Android dialog, which may show its text in capitals.
+press() { sleep 1; tap "re:(?i)^$1\$" 0; }
 open_listing() { link "dentro:///market/listing/$(listing "$1")"; seen 40 "You pay"; }
 
 adb wait-for-device
@@ -208,6 +211,33 @@ shot 06b-offer-sent
 tap "Withdraw offer"
 check "withdraw offer" 90 "Offer withdrawn"
 shot 06c-offer-withdrawn
+
+# 7. dApp Store policy (#109), signed in: report a listing, write to the seller, block, unblock and report a person.
+# The listing's report stops at the question: a new listing each run would leave a new report in Dentro's Admin each time.
+open_listing offer
+tap "Report this listing"
+check "report a listing: asks first" 15 "Report this listing?" && shot 07a-report-listing 0
+press Cancel
+tap "Message the seller"
+check "private chat: the seller's message" 40 "~$(chat hello)"
+tap "~Write to " || tap edit:0
+type_text "$(chat reply | sed 's/ /%s/g')"
+tap Send
+# The field empties, and shows its hint again, only once the server has the message. verify looks for it on the seller's side.
+check "private chat: message sent" 30 "~Write to "
+shot 07b-private-chat
+tap Block
+press Block
+check "block the seller" 15 "~You blocked this person"
+shot 07c-blocked 0
+if [ -z "$(find_xy "~$(chat hello)")" ]; then pass "blocked: the messages are gone"; else fail "blocked: a message is still there"; fi
+tap Unblock
+check "unblock: the messages are back" 30 "~$(chat hello)"
+# The seller is the same TEST profile every run and the server keeps one report per person and target: one row in all.
+tap Report
+press "Spam or scam"
+check "report a person" 12 "Reported"
+shot 07d-person-reported 0
 
 kill "$LOGCAT" 2> /dev/null
 echo "$FAIL failed on screen" | tee -a "$OUT/result.txt"
